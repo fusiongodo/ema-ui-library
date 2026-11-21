@@ -360,6 +360,62 @@ REFERENCE = {
         "tile_icon_width": 0.45,                 # tablet width / tile width (protocol-pill 0.55)
         "set_compare": ("protocol-pill", "protocol-capsule", "protocol-softgel"),
     },
+    # #39 to #46 symptom icons, round 1 (Alex, 21 Nov 2026); busts reuse the pain head
+    "brain-fog": {
+        "tile": "#D3CEE5",                       # lavender
+        "coral": {"lit": "#F09A88", "mid": "#E98A78", "shadow": "#DB8270"},  # coral-pink brain
+        "grey": {"mid": "#BDB4A8"},                                          # warm-grey cloud
+        "tile_icon_width": 0.64,
+        "set_compare": ("pain", "sleep", "thirst"),
+    },
+    "memory": {
+        "tile": "#F1E2B3",                       # butter yellow
+        "cream": {"lit": "#F3EEE8", "mid": "#E3DED8", "shadow": "#C2BAB1"},  # bust
+        "lilac": {"lit": "#C2AFCF", "mid": "#9389A1", "shadow": "#736481"},  # puzzle piece
+        "tile_icon_width": 0.76,                 # larger extent of bust + piece: bust height ~0.64 of the tile
+        "set_compare": ("pain", "sleep", "thirst"),
+    },
+    "confusion": {
+        "tile": "#B9D6C8",                       # sage mint
+        "cream": {"lit": "#F3EEE8", "mid": "#E3DED8", "shadow": "#C2BAB1"},  # bust
+        "lilac": {"lit": "#C2AFCF", "mid": "#9389A1", "shadow": "#736481"},  # tangled loop
+        "tile_icon_width": 0.78,                 # framed height (bust + loop): bust height ~0.64 of the tile
+        "set_compare": ("pain", "sleep", "thirst"),
+    },
+    "thirst-drink": {
+        "tile": "#A8D8DF",                       # aqua, as thirst
+        "cream": {"lit": "#F3EEE8", "mid": "#E3DED8", "shadow": "#C2BAB1"},  # bust, glass
+        "water": {"lit": "#B2DDF3", "mid": "#86C1E4", "shadow": "#5F9CC4"},
+        "tile_icon_width": 0.66,                 # framed height (bust): ~0.64 of the tile
+        "set_compare": ("thirst", "pain", "sleep"),
+    },
+    "cough": {
+        "tile": "#A9C6E8",                       # soft blue
+        "cream": {"lit": "#F3EEE8", "mid": "#E3DED8", "shadow": "#C2BAB1"},  # bust
+        "puff": {"lit": "#F7FAFD", "mid": "#E6F0F9", "shadow": "#B9D3EC"},   # white / pale-blue cloud
+        "tile_icon_width": 0.64,
+        "set_compare": ("pain", "thirst-drink", "sleep"),
+    },
+    "crash": {
+        "tile": "#F2CDB0",                       # apricot
+        "coral": {"lit": "#F09A88", "mid": "#E98A78", "shadow": "#DB8270"},  # arrow
+        "tile_icon_width": 0.64,
+        "set_compare": ("steps", "pain", "fatigue"),
+    },
+    "dizziness": {
+        "tile": "#CFC8EC",                       # pale lavender
+        "lilac": {"lit": "#C2AFCF", "mid": "#9389A1", "shadow": "#736481"},  # spiral
+        "butter": {"lit": "#F8DC8C", "mid": "#F0C866", "shadow": "#D4A84A"},  # stars
+        "tile_icon_width": 0.64,
+        "set_compare": ("pain", "sleep", "fatigue"),
+    },
+    "heart-racing": {
+        "tile": "#F4DBD6",                       # pale pink
+        "heart": {"lit": "#F5A59B", "mid": "#E67F73", "shadow": "#C66257"},  # as resting-heart
+        "coral": {"lit": "#F09A88", "mid": "#E98A78", "shadow": "#DB8270"},  # motion marks
+        "tile_icon_width": 0.64,
+        "set_compare": ("resting-heart", "hrv", "pain"),
+    },
 }
 
 
