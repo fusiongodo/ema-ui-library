@@ -1,5 +1,5 @@
 """Icon thirst, final (brief 52, sketch T1 without spilling): memory head with neck and base tilted back rigidly, gulping from a large pale-blue glass whose rim rests on the lips; water in the glass runs to the
-mouth; small sweat drop at the temple. No flying or dripping drops.
+mouth. No drops at all (Alex: no sweat drop, no spilling).
 Run: Blender -b --factory-startup --python icons/thirst_drink.py -- <out_dir>
 """
 import math
@@ -31,7 +31,7 @@ def main():
     R = (hs.G_BOT - hs.G_WALL / 2 + (hs.G_TOP - hs.G_BOT)) * hs.GS       # rim ring radius
     low = mouth + fwd * LIP_OFF - edge * LIP_UP                          # lower rim edge, in front of the chin
     rim_c = low + edge * R
-    objs = [head, hs.drop("Sweat", sweat, 0.030)] + hs.glass(rim_c, UP, level=mouth[2] + 0.05)
+    objs = [head] + hs.glass(rim_c, UP, level=mouth[2] + 0.05)
     mask = {"Head": (1, 0, 0), "Glass": (0, 0, 1), "Rim": (0, 0, 1), "Water": (0, 0, 1), "Sweat": (0, 1, 0)}
     hs.final(objs, hs.out_arg("thirst-drink"), "thirst-drink", mask, glass=True)
 
