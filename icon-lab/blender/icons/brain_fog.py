@@ -1,213 +1,190 @@
-"""Icon #39 brain fog, round 1d (rope-like gyri, taller brain, see-through fog with wisps, smooth cerebellum), round 1b (close to ref-trouble-focusing.png): a realistic pink brain in
-lateral side view (frontal lobe left, cerebellum and brainstem bottom right) with many rounded
-gyri and soft sulci (zero set of a band-limited random wave field), a Sylvian fissure above the
-temporal lobe, and a semi-opaque puffy cloud band (round lobes, white to grey-lavender, slight glow, see-through edges)
-crossing the middle horizontally. Round 1c: cloud lobes instead of a slab, short brainstem.
-Run: Blender -b --factory-startup --python icons/brain_fog.py -- <out_dir>
+"""Icon #39 brain fog, final (brief 54): sketch G1 of icons/brain_fog_sketches.py. The brain is built by that
+code unchanged (traced from refs/symptoms/ref-trouble-focusing.png). The fog is new: a soft, low relief card
+in front of the brain whose mask (incl. the thin streaks), colour, brightness and alpha come straight from
+the reference crop; very matte, semi-transparent, blurred edges.
+  python3 icons/brain_fog.py trace     -> icons/brain_fog_trace/fog2.npz   (system python: numpy, scipy, PIL)
+  python3 icons/brain_fog.py compare   -> out/fog-vs-ref.png               (reference left, ours right)
+  ./render.sh brain_fog
 """
-import math
 import os
 import sys
 
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(HERE))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, ROOT)
+sys.path.insert(0, HERE)
+REF = os.path.join(HERE, "..", "..", "refs", "symptoms", "ref-trouble-focusing.png")
+TR = os.path.join(HERE, "brain_fog_trace")
+FS = 3                                # fog fields at 3x reference resolution
+CROP = (68, 112, 322, 232)            # cloud crop in the reference (x0, y0, x1, y1)
+ALPHA_CORE, ALPHA_EDGE = 0.90, 0.84   # opacity in the body / at thin streaks and edges
+H_PX, LOBE_PX = 7.0, 3.0              # relief of the card in reference px
+FOG_Y = -0.245                        # card plane in front of the brain (camera = -Y)
+SAT, VAL, WARM = 1.12, 1.02, (1.0, 1.0, 0.99)
+STREAKS = ((262, 311, 160.0, 5.2), (262, 311, 188.5, 8.5), (256, 301, 213.0, 5.0),      # right: top, middle, bottom
+           (83, 135, 178.0, 5.2), (101, 140, 201.0, 4.5))                                # left: top, bottom
+EMIT = 0.65                           # share of the reference colour shown unlit (keeps its brightness)
+
+
+def trace():
+    from scipy import ndimage as ndi
+    import trace_kit as tk
+    a = tk.load_rgb(REF)
+    h, w = a.shape[:2]
+    r, g = a[..., 0], a[..., 1]
+    L = a.mean(axis=2)
+    box = np.zeros((h, w), bool)
+    box[CROP[1]:CROP[3], CROP[0]:CROP[2]] = True
+    white = ndi.binary_dilation(a.min(axis=2) >= 246, iterations=2)
+    raw = (((r - g <= 30) & (a.min(axis=2) < 244)) | ((r - g <= 48) & ~white)) & box   # incl. the pink-tinted, see-through
+    # streaks over the brain, but not the brain's own antialiased outline against the white tile
+    raw = ndi.binary_closing(raw, structure=np.ones((1, 9), bool)) | raw   # bridge streaks along their direction
+    lab, n = ndi.label(ndi.binary_dilation(raw, iterations=2))        # keep the cloud and the streaks near it
+    big = lab == (1 + np.argmax(ndi.sum(raw, lab, range(1, n + 1))))
+    fog = raw & big
+    fog = ndi.binary_closing(fog, iterations=1) | fog
+    # streaks: the traced ones are ragged (see-through in the reference), so the thin parts are dropped and
+    # each streak is redrawn as a clean rounded wisp measured on the reference (x0, x1, y, radius in ref px)
+    Y, X = np.mgrid[0:h, 0:w]
+    disc = np.hypot(*np.mgrid[-4:5, -4:5]) <= 4.2
+    fog = ndi.binary_fill_holes(ndi.binary_opening(fog, structure=disc))
+    wisp = np.zeros((h, w), bool)
+    for x0, x1, y, rad in STREAKS:
+        wisp |= np.hypot(X - np.clip(X, x0 + rad, x1 - rad), Y - y) <= rad
+    fog[:, 284:] = False                                             # right of the body: only the three clean streaks
+    fog = ndi.gaussian_filter((fog | wisp).astype(float), 2.2) > 0.5   # fillets where the streaks leave the body
+    fog |= ndi.binary_erosion(wisp)
+    fog = ndi.binary_fill_holes(fog)
+    d = ndi.distance_transform_edt(fog)
+    core = np.clip(d / 7.0, 0, 1)
+    thin = ndi.gaussian_filter(np.clip((66 - (r - g)) / 40.0, 0.5, 1.0), 2.0)   # the pinker the reference pixel, the thinner the fog
+    thin = np.maximum(thin, ndi.gaussian_filter(wisp.astype(float), 1.5))  # the redrawn streaks stay visible
+    alpha = ndi.gaussian_filter(fog * thin, 0.9) * (ALPHA_EDGE + (ALPHA_CORE - ALPHA_EDGE) * core)
+    inner = ndi.binary_erosion(fog, iterations=1) & (r - g <= 20) & (a.min(axis=2) < 231)   # colour: pure fog pixels only, spread outward
+    idx = ndi.distance_transform_edt(~inner, return_distances=False, return_indices=True)
+    rgb = np.stack([ndi.gaussian_filter(a[..., c][idx[0], idx[1]].astype(float), 1.0) for c in range(3)], -1) / 255.0
+    grey = rgb.mean(axis=2, keepdims=True)
+    rgb = np.clip((grey + (rgb - grey) * SAT) * VAL * np.array(WARM), 0, 1)           # the lit render washes the tint out a little
+    m = fog.astype(float)
+    hp = L - ndi.gaussian_filter(L * m, 12.0) / np.maximum(ndi.gaussian_filter(m, 12.0), 1e-3)
+    hp = ndi.gaussian_filter(np.where(fog, hp, 0), 2.5)
+    lobes = np.clip(hp / np.percentile(np.abs(hp[fog]), 92), -1, 1) * np.clip(d / 6.0, 0, 1)
+    t = np.clip(ndi.gaussian_filter(m, 3.0) * 1.15, 0, 1)
+    height = H_PX * np.sqrt(t * (2 - t)) * np.clip(d / 3.0, 0.35, 1) + LOBE_PX * lobes
+    up = lambda F: np.clip(ndi.zoom(F.astype(float), FS, order=3), F.min(), F.max()).astype(np.float32)
+    np.savez_compressed(os.path.join(TR, "fog2.npz"), alpha=up(alpha), height=up(ndi.gaussian_filter(height, 1.0)),
+                        rgb=np.stack([up(rgb[..., c]) for c in range(3)], -1))
+    ys, xs = np.nonzero(fog)
+    print("fog px", int(fog.sum()), "bbox", xs.min(), ys.min(), xs.max(), ys.max())
+
+
+def compare():
+    """out/fog-vs-ref.png: cloud crop of the reference (left) next to the same crop of our tile (right)."""
+    from PIL import Image, ImageDraw, ImageFont
+    Z = 5
+    ref = Image.open(REF).convert("RGB")
+    ours = Image.open(os.path.join(ROOT, "out", "brain-fog", "brain-fog.png")).convert("RGBA")
+    bb = ours.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
+    ours = ours.crop(bb)
+    # our render shows brain + fog: place it on the same union box (traced masks) in reference px
+    F, G = np.load(os.path.join(TR, "fields.npz")), np.load(os.path.join(TR, "fog2.npz"))
+    m = F["brain"] > 0
+    m[np.nonzero(G["alpha"] > 0.03)[0] // FS, np.nonzero(G["alpha"] > 0.03)[1] // FS] = True
+    ys, xs = np.nonzero(m)
+    ux0, uy0, ux1, uy1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+    f = (ux1 - ux0) / ours.width
+    o = Image.new("RGBA", ref.size, (255, 255, 255, 255))
+    small = ours.resize((int(round(ours.width * f)), int(round(ours.height * f))), Image.LANCZOS)
+    o.alpha_composite(small, (ux0, uy0 + ((uy1 - uy0) - small.height) // 2))
+    cw, ch = (CROP[2] - CROP[0]) * Z, (CROP[3] - CROP[1]) * Z
+    im = Image.new("RGB", (2 * cw + 60, ch + 80), "#F3F2EF")
+    d = ImageDraw.Draw(im)
+    font = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 30)
+    for i, (src, name) in enumerate(((ref, "reference"), (o.convert("RGB"), "ours"))):
+        im.paste(src.crop(CROP).resize((cw, ch), Image.LANCZOS), (20 + i * (cw + 20), 60))
+        d.text((20 + i * (cw + 20), 16), name, font=font, fill="#222222")
+    im.save(os.path.join(ROOT, "out", "fog-vs-ref.png"))
+    print("compare", os.path.join(ROOT, "out", "fog-vs-ref.png"))
+
+
+if len(sys.argv) > 1 and sys.argv[-1] in ("trace", "compare") and "--" not in sys.argv:
+    trace() if sys.argv[-1] == "trace" else compare()
+    sys.exit(0)
+
+import bpy  # noqa: E402
+import brain_fog_sketches as s  # noqa: E402  (brain code, unchanged)
 import clay_theme as ct  # noqa: E402
 import sdf_kit as k  # noqa: E402
 import symptom_kit as sk  # noqa: E402
 
-ELEV = 6.0
-PINK, PINK_MID = "#F5B3C0", "#E99AA9"   # round 1f: lighter pastel pink, less salmon
-FOG, FOG_CORE = "#EEEAF3", "#C9C2DA"      # round 1f: soft white-grey, lavender tint, mostly opaque
-PINK_LIGHT = "#FBD3DB"
-GYRUS_R = 0.054                            # round 1e: 4 % of brain width
 
-
-def cerebrum_base(P):
-    x, y, z = P[..., 0], P[..., 1], P[..., 2]
-    d = sk.ell(P, sk._v(0.0, 0, 0.12), sk._v(0.49, 0.33, 0.38))     # round 1f: width:height ~1.3:1
-    d = k.smin(d, sk.ell(P, sk._v(-0.31, 0, 0.04), sk._v(0.18, 0.30, 0.27)), 0.10)   # frontal
-    d = k.smin(d, sk.ell(P, sk._v(-0.06, 0, -0.14), sk._v(0.30, 0.28, 0.15)), 0.10)  # temporal
-    d = k.smin(d, sk.ell(P, sk._v(0.36, 0, 0.08), sk._v(0.16, 0.26, 0.22)), 0.10)    # occipital
-    # Sylvian fissure: slanted groove above the temporal lobe on both sides
-    s = k.seg2(x, z, -0.32, -0.08, 0.16, 0.02) - 0.012
-    d = sk.smax(d, -np.maximum(s, 0.14 - np.abs(y)), 0.012)
-    # flat-ish underside behind the temporal lobe (cerebellum sits there)
-    d = sk.smax(d, -sk.ell(P, sk._v(0.33, 0, -0.30), sk._v(0.25, 0.40, 0.16)), 0.05)
-    return d
-
-
-def core(P):
-    """Round 1e: smooth core, slightly inset; its darker pink shows in the gaps between gyri."""
-    return cerebrum_base(P) + 0.022
-
-
-def _grad(f, p, e=1e-4):
-    g = np.array([(f(p + d) - f(p - d))[0] for d in np.eye(3)[:, None, :] * e]) / (2 * e)
-    return g / max(np.linalg.norm(g), 1e-9)
-
-
-def gyri_paths(n_max=40, spacing=0.120, step=0.008, seed=11):
-    """Round 1e: rope gyri as tubes. Greedy streamline packing on the cerebrum surface: each
-    tube walks both ways from a seed with a sinusoidally varying turn rate (meander) and stops
-    where it would come closer than `spacing` to another tube (or to its own older part)."""
-    r_ = np.random.default_rng(seed)
-    f = cerebrum_base
-    placed = np.zeros((0, 3))
-    paths = []
-
-    lag = 0.16
-
-    def walk(p, t, own, sign):
-        out = []
-        ph, A = r_.uniform(0, 2 * math.pi), r_.uniform(12, 20)
-        lam = r_.uniform(0.20, 0.30)
-        s = 0.0
-        while s < 1.10:
-            n = _grad(f, p[None])
-            t = t - (t @ n) * n
-            t /= np.linalg.norm(t)
-            kap = A * math.sin(2 * math.pi * s / lam + ph)
-            b = np.cross(n, t)
-            ang = kap * step
-            s += step
-            arc = sign * s
-            old = [pp for pp, aa in own if abs(aa - arc) > lag]
-            chk = np.vstack([placed] + ([np.array(old)] if old else []))
-            q = None
-            for dz in (0.0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05):     # blocked: try turning first
-                tt = math.cos(ang + dz) * t + math.sin(ang + dz) * b
-                qq = k.project((p + tt * step)[None], f, iters=4)[0]
-                if qq[1] > 0.22 or qq[2] < -0.40:
-                    continue
-                if len(chk) and np.min(np.linalg.norm(chk - qq, axis=1)) < spacing:
-                    continue
-                q, t = qq, tt
-                break
-            if q is None:
-                break
-            out.append(q)
-            own.append((q, arc))
-            p = q
-        return out
-
-    dirs = r_.normal(size=(4000, 3))
-    dirs /= np.linalg.norm(dirs, axis=1, keepdims=True)
-    cand = k.project(dirs * np.array([0.5, 0.4, 0.45]) + np.array([0.0, 0.0, 0.13]), f, iters=20)
-    cand = cand[(cand[:, 1] < 0.14) & (cand[:, 2] > -0.38)]
-    for p in cand:
-        if len(paths) >= n_max:
-            break
-        if len(placed) and np.min(np.linalg.norm(placed - p, axis=1)) < 1.0 * spacing:
-            continue
-        n = _grad(f, p[None])
-        t = np.cross(n, r_.normal(size=3))
-        t /= np.linalg.norm(t)
-        own = [(p, 0.0)]
-        fw = walk(p, t, own, 1)
-        bw = walk(p, -t, own, -1)
-        path = np.array(bw[::-1] + [p] + fw)
-        if len(path) * step < 0.09:
-            continue
-        paths.append(path)
-        placed = np.vstack([placed, path])
-    return paths
-
-
-def cerebellum(P):
-    """Round 1f: rounded lobe with a few soft folds (shallow ripples that follow the lobe), short stem."""
-    lobe = sk.ell(P, sk._v(0.31, 0, -0.23), sk._v(0.19, 0.25, 0.135))
-    rr = np.sqrt(((P[..., 0] - 0.30) / 2.2) ** 2 + (P[..., 2] - 0.10) ** 2)   # gentle, near-horizontal arcs
-    d = lobe + 0.0034 * np.sin(rr * 2 * math.pi / 0.060) * k.ss(0.10, 0.0, lobe)
-    stem = sk.cone(P, sk._v(0.13, 0, -0.17), sk._v(0.19, 0, -0.34), 0.085, 0.075)   # short, below
-    return k.smin(d, stem, 0.04)
-
-
-# puffy cloud band (round 1f): mostly opaque, covers the middle band of the brain; (x, z, r)
-FOG_LOBES = ((-0.20, 0.10, 0.09), (-0.04, 0.17, 0.11), (0.14, 0.21, 0.12), (0.32, 0.16, 0.10),
-             (0.46, 0.08, 0.08), (-0.12, 0.00, 0.10), (0.06, 0.02, 0.12), (0.25, 0.01, 0.12),
-             (0.42, -0.01, 0.09))
-# smeared tails (x_body, x_tip, z, r): flat horizontal tails of the cloud itself, thinning to a blunt end
-WISPS = ((0.40, 0.68, 0.10, 0.045), (0.45, 0.74, 0.02, 0.050), (0.38, 0.62, -0.06, 0.040),
-         (-0.20, -0.44, 0.06, 0.045), (-0.16, -0.40, -0.04, 0.040))
-WISP_FLAT = 0.50
-FOG_Y, FOG_DEPTH = -0.40, 0.62
-
-
-def fog(P):
-    d = None
-    for x, z, r in FOG_LOBES:
-        q = (P - np.array([x, FOG_Y, z])) / np.array([1.0, FOG_DEPTH, 1.0])
-        e = (np.sqrt((q * q).sum(-1)) - r) * FOG_DEPTH
-        d = e if d is None else k.smin(d, e, 0.03)
-    for x0, x1, z, r in WISPS:
-        t = np.clip((P[..., 0] - x0) / (x1 - x0), 0, 1)
-        rr = r * (1 - 0.55 * t)                                   # thins to a blunt, smeared end
-        cx = x0 + t * (x1 - x0)
-        e = (np.sqrt((P[..., 0] - cx) ** 2 + ((P[..., 1] - FOG_Y) / 1.4) ** 2
-                     + ((P[..., 2] - z) / WISP_FLAT) ** 2) - rr / WISP_FLAT) * WISP_FLAT
-        d = k.smin(d, e, 0.06)
-    return sk.smax(d, -0.10 - P[..., 2], 0.04)            # flat-ish bottom
-
-
-def fog_material():
-    mat = k.zone_material("ClayFog", 0.3)
+def fog_card(F):
+    al, hg, rgb = F["alpha"], F["height"], F["rgb"]
+    ys, xs = np.nonzero(al > 0.004)
+    y0, y1, x0, x1 = ys.min() - 2, ys.max() + 3, xs.min() - 2, xs.max() + 3
+    al, hg, rgb = al[y0:y1, x0:x1], hg[y0:y1, x0:x1], rgb[y0:y1, x0:x1]
+    H, W = al.shape
+    Y, X = np.mgrid[0:H, 0:W]
+    px, py = (X + x0 + 0.5) / FS, (Y + y0 + 0.5) / FS
+    co = np.stack([(px - s.ORIGIN[0]) * s.SCALE, FOG_Y - hg * s.SCALE, (s.ORIGIN[1] - py) * s.SCALE], -1).reshape(-1, 3)
+    i = (Y[:-1, :-1] * W + X[:-1, :-1]).ravel()
+    faces = np.stack([i, i + W, i + W + 1, i + 1], 1)
+    keep = (al.ravel()[faces] > 0.004).any(axis=1)
+    faces = faces[keep]
+    used = np.unique(faces)
+    remap = -np.ones(H * W, int)
+    remap[used] = np.arange(len(used))
+    me = bpy.data.meshes.new("Fog")
+    me.from_pydata(co[used].tolist(), [], remap[faces].tolist())
+    me.update()
+    me.shade_smooth()
+    col = np.ones((len(used), 4), dtype=np.float32)
+    c = rgb.reshape(-1, 3)[used]
+    col[:, :3] = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    col[:, 3] = np.clip(al.ravel()[used], 0, 1)
+    me.color_attributes.new("fog", "FLOAT_COLOR", "POINT").data.foreach_set("color", col.ravel())
+    obj = bpy.data.objects.new("Fog", me)
+    bpy.context.scene.collection.objects.link(obj)
+    mat = bpy.data.materials.new("FogMatte")
+    mat.use_nodes = True
     nt = mat.node_tree
-    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
-    bsdf = nt.nodes["Principled BSDF"]
-    attr = next(n for n in nt.nodes if n.type == "ATTRIBUTE" and n.attribute_name == "zone")
-    bsdf.inputs["Emission Color"].default_value = (1, 1, 1, 1)
-    nt.links.new(attr.outputs["Color"], bsdf.inputs["Emission Color"])
-    bsdf.inputs["Emission Strength"].default_value = 0.05     # slight glow
-    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
-    lw = nt.nodes.new("ShaderNodeLayerWeight")
-    lw.inputs["Blend"].default_value = 0.35
-    mr = nt.nodes.new("ShaderNodeMapRange")                  # thin edges see-through, core opaque-ish
-    mr.inputs["From Min"].default_value = 0.0
-    mr.inputs["From Max"].default_value = 1.0
-    mr.inputs["To Min"].default_value = 0.0              # round 1f: transparency 0 facing camera (opaque core)
-    mr.inputs["To Max"].default_value = 0.40             # only the grazing edge slightly translucent
-    nt.links.new(lw.outputs["Facing"], mr.inputs["Value"])
-    mix = nt.nodes.new("ShaderNodeMixShader")
-    nt.links.new(mr.outputs["Result"], mix.inputs["Fac"])
-    nt.links.new(bsdf.outputs["BSDF"], mix.inputs[1])
-    nt.links.new(tr.outputs["BSDF"], mix.inputs[2])
-    nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
-    return mat
+    nt.nodes.clear()
+    N, L = nt.nodes.new, nt.links.new
+    out, attr = N("ShaderNodeOutputMaterial"), N("ShaderNodeAttribute")
+    attr.attribute_name = "fog"
+    dif, em, tr = N("ShaderNodeBsdfDiffuse"), N("ShaderNodeEmission"), N("ShaderNodeBsdfTransparent")
+    L(attr.outputs["Color"], dif.inputs["Color"])
+    L(attr.outputs["Color"], em.inputs["Color"])
+    body, mix = N("ShaderNodeMixShader"), N("ShaderNodeMixShader")
+    body.inputs["Fac"].default_value = EMIT
+    L(dif.outputs["BSDF"], body.inputs[1])
+    L(em.outputs["Emission"], body.inputs[2])
+    L(attr.outputs["Alpha"], mix.inputs["Fac"])
+    L(tr.outputs["BSDF"], mix.inputs[1])
+    L(body.outputs["Shader"], mix.inputs[2])
+    L(mix.outputs["Shader"], out.inputs["Surface"])
+    obj.data.materials.append(mat)
+    return obj
 
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    out_dir = argv[0] if argv else os.path.join(os.path.dirname(HERE), "out", "brain-fog")
+    out_dir = argv[0] if argv else os.path.join(ROOT, "out", "brain-fog")
     os.makedirs(out_dir, exist_ok=True)
     ct.reset_scene()
-    br = sk.sdf_mesh("Brain", core, (-0.62, -0.42, -0.40), (0.62, 0.42, 0.66), 0.012, 0.0065)
-    k.set_colors(br, k.graded(PINK_MID, (PINK_MID, 0.0), (PINK_MID, 0.3), k.normals(br.data)[:, 2]), (1, 0, 0))
-    paths = gyri_paths()
-    print("GYRI", len(paths), [round(len(p) * 0.008, 2) for p in paths])
-    tubes = [sk.open_tube_mesh("G%d" % i, sk.smooth_path(p[::3], n=max(12, len(p))), GYRUS_R, sides=14, subd=0, cap_rows=5)
-             for i, p in enumerate(paths)]
-    gy = k.join("Gyri", tubes)
-    k.set_colors(gy, k.graded(PINK, (PINK_LIGHT, 0.35), (PINK_MID, 0.45), k.normals(gy.data)[:, 2]), (1, 0, 0))
-    cb = sk.sdf_mesh("Cerebellum", cerebellum, (-0.05, -0.34, -0.64), (0.58, 0.34, -0.06), 0.01, 0.005)
-    k.set_colors(cb, k.graded(PINK, (PINK_LIGHT, 0.3), (PINK_MID, 0.45), k.normals(cb.data)[:, 2]), (0, 1, 0))
-    fg = sk.sdf_mesh("Fog", fog, (-0.62, -0.62, -0.22), (0.80, -0.18, 0.40), 0.008, 0.0045)
-    Pf = k.get_co(fg.data)
-    nf = k.normals(fg.data)
-    fc = (0.30 + 0.65 * k.ss(0.24, -0.04, Pf[:, 2]))[:, None]           # lavender-grey body, white puff tops
-    fc = np.maximum(fc, k.ss(0.0, -0.7, nf[:, 2])[:, None] * 0.6)        # undersides grey-lavender
-    k.set_colors(fg, k.lin(FOG) * (1 - fc) + k.lin(FOG_CORE) * fc, (0, 0, 1))
-    mat = k.zone_material("ClayBrain", 0.25)
-    br.data.materials.append(mat)
-    gy.data.materials.append(mat)
-    cb.data.materials.append(mat)
-    fg.data.materials.append(fog_material())
-    objs = [br, gy, cb, fg]
-    k.tilt(objs, ELEV)
+    brain = s.build("G0")[0]                                 # the G1 brain, exactly as in the sketch
+    fog = fog_card(np.load(os.path.join(TR, "fog2.npz")))
+    objs = [brain, fog]
+    k.tilt(objs, 0.0)
     ct.setup_scene(objs)
-    sk.pain_lights()
-    sk.finish(objs, out_dir, "brain-fog", {"Brain": (1, 0, 0), "Gyri": (1, 0, 0), "Cerebellum": (0, 1, 0), "Fog": (0, 0, 1)})
+    sk.pain_lights()                                         # scene as in brain_fog_sketches.main
+    bpy.data.objects["Fill"].data.energy *= 2.1
+    bpy.data.objects["Key"].data.energy *= 0.85
+    ramp = next(n for n in bpy.context.scene.world.node_tree.nodes if n.type == "VALTORGB")
+    ramp.color_ramp.elements[0].color = ct.srgb_hex_to_linear("#D8D4D0")
+    sk.finish(objs, out_dir, "brain-fog", {"Brain": (1, 0, 0), "Fog": (0, 0, 1)})
 
 
 main()
