@@ -21,23 +21,24 @@ HEAD_ONLY = bool(os.environ.get("HEAD_ONLY"))
 ELEV = 4.0
 YAW = -14.0                               # head turned a little away: more skull, as the reference
 LILAC = ("#B7A6EA", ("#D2C7F4", 0.45), ("#8F7BD0", 0.55))
-PIECE_S = 0.74                            # jigsaw size (1.0: knob centres 0.21 from the middle)
+PIECE_S = 0.84                            # jigsaw size (1.0: knob centres 0.21 from the middle)
 # socket frame on the skull: outward normal N (top, a little to the camera side), in-plane roll
-SOCKET_N = np.array([0.34, -0.60, 0.72])
-SOCKET_ROLL = 40.0
-SOCKET_GROW = 1.25                        # socket a little larger than the piece
-PIECE_C = np.array([0.47, -0.30, 1.16])
+SOCKET_N = np.array([0.10, -0.55, 0.83])
+SOCKET_ROLL = 20.0
+SOCKET_GROW = 1.22                        # socket a little larger than the piece
+PIECE_C = np.array([0.46, -0.30, 1.17])
 PIECE_ROT = (-35.0, 8.0)                 # in-plane roll (deg), turn about Z (deg)
 
 
 def piece_sdf2(u, v, s=PIECE_S):
-    """Jigsaw piece outline as the reference: a plus with a round knob on each arm."""
+    """Jigsaw cross as the reference: square-ish centre, four arms, each a slight neck that
+    ends in a round knob."""
     u, v = u / s, v / s
-    a = 0.21
-    d = k.rrect(u, v, a, 0.09, 0.06)
-    d = k.smin(d, k.rrect(u, v, 0.09, a, 0.06), 0.03)
-    for cu, cv in ((a, 0), (-a, 0), (0, a), (0, -a)):
-        d = k.smin(d, np.hypot(u - cu, v - cv) - 0.105, 0.05)
+    d = k.rrect(u, v, 0.13, 0.13, 0.05)
+    d = k.smin(d, k.rrect(u, v, 0.20, 0.078, 0.03), 0.03)
+    d = k.smin(d, k.rrect(u, v, 0.078, 0.20, 0.03), 0.03)
+    for cu, cv in ((0.225, 0), (-0.225, 0), (0, 0.225), (0, -0.225)):
+        d = k.smin(d, np.hypot(u - cu, v - cv) - 0.105, 0.03)
     return d * s
 
 

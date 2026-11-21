@@ -454,3 +454,7 @@ Next (round 31): the front part in Alex's model: length of the turning cloud as 
 - Loop: I sets the start at the playhead, O the end, L switches the loop off and on (with or without Shift). Two handles on the time axis, a button "Schleife" under the axis. The film keeps looping while sliders are changed. Kept across reloads.
 - At Alex's wish "Geben" is now "Von aussen nach innen" and "Antworten" is "Von innen nach aussen" everywhere (in the page with the German sharp s).
 - No reviewer for this round, at Alex's wish: small control tasks go without one.
+
+## Round 32: "Letzter startet" had no effect (21 Nov)
+
+Cause: by default the last start lies only 0.12 s after the last hit, so the rule "no start before the own hit" held almost all stars when the slider went earlier. Fix: the stagger leads, the broadcast follows. If the last start is earlier, the broadcast ends earlier automatically (hint under "Broadcast endet"). Towards later the slider already worked.

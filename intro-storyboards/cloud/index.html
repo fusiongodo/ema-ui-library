@@ -296,7 +296,14 @@ function spinFilm(tf){
 }   // film end (film time)
 var TT = {};                            // chain times on the inner clock (giving always at 3.30 there)
 var STREAM = { nA: 0, T0: 4.65, TB: 4.65, TE: 7.20 }, ANSDEP = [];   // ANSDEP: departures of the single answers (inner clock)   // inner times of the two stream phases
-function hitLastEff(){ return TT.hitLast; }
+// the start stagger leads, the broadcast follows: is "last starts" earlier than the last hit + START_GAP, the broadcast
+// is squeezed so that its last hit lies START_GAP before it, but it lasts at least BC_MIN from its first hit
+var START_GAP = 0.12, BC_MIN = 0.60;
+function hitLastEff(){
+  if (!(TT.startLast < TT.hitLast + START_GAP - 1e-9)) return TT.hitLast;
+  var H0 = STREAM_T0 + (TT.streamShift - 4.20), TBb = P.bcStart === 0 ? H0 : TT.bcStart + STREAM_TRAVEL;
+  return Math.min(TT.hitLast, Math.max(TT.startLast - START_GAP, TBb + BC_MIN));
+}
 // the tilt starts 1.550583 s before the first arrival on the line (today 6.20 / 7.750583)
 function camSet(a0){ var c = (a0 === undefined ? TT.topFirst : a0) - LT0_; SW_T1 = 6.20 + SHIFT + c; SW_T2 = 8.2 + SHIFT + c; SPIN_T1 = 7.2 + SHIFT + c; SPIN_T2 = 8.9 + SHIFT + c; }
 var tmp = [0,0,0], tmp2 = [0,0,0];
@@ -1700,6 +1707,7 @@ function pHintList(k){
     else h.push((nA === 0 ? 'Kein Stern einzeln' : nA === 1 ? '1 Stern einzeln' : nA + ' Sterne einzeln') + ' von innen nach au\u00dfen in ' + (STREAM.TB - STREAM.T0).toFixed(2).replace('.', ',') + ' s, dann der Broadcast an ' + (N - nA) + ' Sterne');
   }
   var nS = function(n, one, many){ return n === 1 ? one : n + many; };
+  if (k === 'hitLast' && hitLastEff() < TT.hitLast - 1e-9) h.push('gilt als ' + PLAN.hit1.toFixed(2) + ': der Broadcast endet, bevor der letzte Stern startet');
   if (k === 'startFirst' && START_HELD > 0) h.push(nS(START_HELD, '1 Stern startet sp\u00e4ter: er ist noch nicht getroffen', ' Sterne starten sp\u00e4ter: sie sind noch nicht getroffen'));
   if (k === 'topFirst' && TOP_CLAMPED > 0) h.push(nS(TOP_CLAMPED, '1 Stern trifft sp\u00e4ter ein: der Weg braucht mindestens 0,35 s', ' Sterne treffen sp\u00e4ter ein: der Weg braucht mindestens 0,35 s'));
   if (k === 'fallFirst' && NOWAIT > 0) h.push(nS(NOWAIT, '1 Stern verl\u00e4sst sofort bei seinem Eintreffen', ' Sterne verlassen sofort bei ihrem Eintreffen'));
