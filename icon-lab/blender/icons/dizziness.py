@@ -1,19 +1,17 @@
-"""Icon #45 dizziness: a plump lilac clay spiral, a soft rolled tube coiled flat like a
-snail-shell disc, seen 3/4, with two soft butter-yellow stars at its edge (reference "Vertigo").
+"""Icon #45 dizziness, round 1b (close to ref-vertigo.png): a flat frontal lilac spiral like a
+galaxy swirl, one soft tube spiralling about 2.5 turns into the centre (thin at the centre,
+thickest on the outer main turn), continuing as a tapered outer arm around it; three soft
+butter-yellow five-point stars at upper right, left and lower right, on the outer arm.
 
-Geometry only; look from clay_theme (theme untouched, icon-level light overrides as heart).
-Run: Blender -b --factory-startup --python icons/dizziness.py -- <out_dir>
-Spiral: implicit tube around an Archimedean spiral (rho = A + B t) in the disc plane x-z; each
-point takes the coil candidates at its polar angle (t = phi + 2 pi n, clamped to the ends, so
-both ends get round caps) and smooth-unions them (soft grooves between the coils); the inner
-coils rise toward the viewer (snail-shell dome). Stars: soft 5-point 2D star (polar cosine
-outline), puffy rounded extrusion, facing the camera. Mesh via sdf_kit.build.
-Units: disc diameter ~1.1; X right, Z up, front at -Y.
+Seen nearly head-on. Look from clay_theme. Run: Blender -b --factory-startup --python icons/dizziness.py -- <out_dir>
+Units: outer arm radius ~1.0 (reference: 200 px at 732 px), X right, Z up, front at -Y.
+Screen direction: the spiral runs clockwise outward, as the reference.
 """
 import math
 import os
 import sys
 
+import bpy
 import numpy as np
 from mathutils import Matrix
 
@@ -23,75 +21,75 @@ import clay_theme as ct  # noqa: E402
 import sdf_kit as k  # noqa: E402
 import symptom_kit as sk  # noqa: E402
 
-VIEW_ELEVATION_DEG = 8.0
-TURNS = 2.2
-R0, R1 = 0.102, 0.116            # tube radius at the centre / at the outer end
-PITCH = 0.20                      # coil spacing per turn (r + r' less a little overlap)
-A = 0.085
-DOME = 0.12                       # centre raised toward the viewer
-COIL_K = 0.028
-NUB_R = float(os.environ.get("CLAY_DZ_NUB", "0.17"))     # round 2: larger centre fill
-INNER_K = float(os.environ.get("CLAY_DZ_INNER_K", "0.07"))
-NUB_K = float(os.environ.get("CLAY_DZ_NUB_K", "0.12"))   # round 2: soft blend of the inner tube end into the centre
-DISC_TURN = (16.0, -16.0)         # disc normal: about X (top away), about Z (3/4)
-SPIRAL_HEX = ("#9D8EB2", ("#CDBCDD", 0.45), ("#715F86", 0.40))   # lilac, a touch more chroma than sk.LILAC_ZONE
-STAR_HEX = ("#F0C866", ("#F6DC96", 0.30), ("#C99A3E", 0.40))
-STARS = (((0.60, -0.20, 0.52), 0.19, 12.0), ((-0.60, -0.12, -0.32), 0.16, -8.0))   # world centre, outer R, spin
-STAR_IN = 0.58                    # inner / outer radius
-STAR_HALF, STAR_EDGE = 0.055, 0.05
-T_END = TURNS * 2 * math.pi
-B = PITCH / (2 * math.pi)
+ELEV = 4.0
+YAW = 6.0
+# (turns from the centre, centre-line radius, tube radius), reference pixels / 200
+CTRL = ((0.00, 6, 14), (0.5, 32, 17), (1.0, 58, 20.5), (1.5, 86, 25), (2.0, 120, 30), (2.35, 141, 29),
+        (2.55, 163, 24), (2.8, 192, 19), (3.0, 203, 20), (3.15, 203, 20), (3.3, 198, 12), (3.42, 193, 4))
+PHI_END = 0.0                                   # outer arm ends at 3 o'clock
+DEPTH = 0.80                                    # tube squashed in depth (pillowy, flat disc)
+STARS = (((0.73, 0.0, 0.93), 0.29, 12.0), ((-1.00, 0.0, 0.0), 0.28, -8.0), ((0.85, 0.0, -0.58), 0.29, 20.0))
+STAR_INNER = 0.58
+STAR_HALF = 0.075
+STAR_ROUND = 0.065
+
+LILAC = ("#B3A2EA", ("#CFC4F5", 0.40), ("#8E7AD2", 0.50))
+BUTTER = ("#F6D263", ("#FBE597", 0.40), ("#D9A93E", 0.45))
 
 
-def _coil_point(t):
-    s = t / T_END
-    rho = A + B * t
-    return np.array([rho * math.cos(t), -DOME * (1 - s) ** 1.5, rho * math.sin(t)]), R0 + (R1 - R0) * s
+def spiral_path(n=520):
+    C = np.array(CTRL, float)
+    t = np.linspace(0, C[-1, 0], n)
+    r = np.interp(t, C[:, 0], C[:, 1]) / 200.0
+    w = np.interp(t, C[:, 0], C[:, 2]) / 200.0
+    phi = PHI_END + 2 * math.pi * (C[-1, 0] - t)     # decreasing angle outward: clockwise on screen
+    pts = np.stack([r * np.cos(phi), np.zeros_like(r), r * np.sin(phi)], 1)
+    return pts, w
 
 
-def spiral_sdf(P):
-    """Round 2: each coil turn appears once (unclamped candidates only, radial distance, soft
-    union, the outer end as round 1); the inner end is a sphere tangent to the tube, joined by
-    a hard min. Round 1 also
-    smooth-unioned a clamped duplicate of the inner end, which bulged the surface on one side
-    of the phi = 0 line (the seam across the centre)."""
-    x, y, z = P[:, 0], P[:, 1], P[:, 2]
-    phi = np.mod(np.arctan2(z, x), 2 * math.pi)
-    rp = np.hypot(x, z)
-    d = None
-    for n in range(0, int(TURNS) + 2):
-        tu = phi + 2 * math.pi * n
-        ok = tu <= T_END
-        t = np.minimum(tu, T_END)
-        rho = A + B * t
-        s = t / T_END
-        cy = -DOME * (1 - s) ** 1.5
-        c1, r1 = _coil_point(T_END)                  # past the outer end: distance to the end point
-        e_end = np.linalg.norm(P - c1, axis=1) - r1
-        e = np.where(ok, np.sqrt((rp - rho) ** 2 + (y - cy) ** 2) - (R0 + (R1 - R0) * s), e_end)
-        kk = COIL_K + INNER_K * np.clip(1 - t / (2 * math.pi * 0.9), 0, 1)
-        kk = np.maximum(kk * k.ss(0.0, 1.4, t), 1e-4)   # no blend at the very start: continuous at phi = 0
-        d = e if d is None else k.smin(d, e, kk)
-    c0, r0 = _coil_point(0.0)                       # inner end: tangent sphere, hard min
-    d = np.minimum(d, np.linalg.norm(P - c0, axis=1) - r0)
-    nub = np.sqrt(x * x + z * z + ((y + DOME) / 0.8) ** 2) - NUB_R     # fills the coil's centre
-    return k.smin(d, nub, NUB_K)
+def star2(px, pz, r, rf):
+    """Inigo Quilez 5-point star (inside < 0), one point up."""
+    k1x, k1y = 0.809016994375, -0.587785252292
+    k2x, k2y = -k1x, k1y
+    x, y = np.abs(px), pz.copy()
+    d1 = np.maximum(k1x * x + k1y * y, 0)
+    x, y = x - 2 * d1 * k1x, y - 2 * d1 * k1y
+    d2 = np.maximum(k2x * x + k2y * y, 0)
+    x, y = x - 2 * d2 * k2x, y - 2 * d2 * k2y
+    x = np.abs(x)
+    y = y - r
+    bax, bay = rf * -k1y, rf * k1x - 1
+    h = np.clip((x * bax + y * bay) / (bax * bax + bay * bay), 0, r)
+    return np.hypot(x - bax * h, y - bay * h) * np.sign(y * bax - x * bay)
 
 
-def star_sdf(c, R, spin):
+def star_sdf(c, R, rot):
     c = np.array(c)
-    sp = math.radians(spin)
+    a = math.radians(rot)
+    ca, sa = math.cos(a), math.sin(a)
 
     def f(P):
         q = P - c
-        th = np.arctan2(q[:, 2], q[:, 0]) - sp - math.pi / 2
-        rho = np.hypot(q[:, 0], q[:, 2])
-        a = (1 - STAR_IN) / (1 + STAR_IN)
-        Rt = R * (1 + STAR_IN) / 2 * (1 + a * np.cos(5 * th))
-        s = (rho - Rt) * 0.75
-        return k.extrude(s, q[:, 1], 0.0, STAR_HALF, STAR_EDGE)
+        x = ca * q[:, 0] + sa * q[:, 2]
+        z = -sa * q[:, 0] + ca * q[:, 2]
+        s = star2(x, z, R - STAR_ROUND * 0.6, STAR_INNER) - STAR_ROUND * 0.6
+        # pillow: thick in the middle, thinner toward the points
+        half = STAR_HALF + 0.05 * np.clip(-s / R, 0, 1)
+        wx, wy = s + STAR_ROUND, np.abs(q[:, 1]) - half + STAR_ROUND
+        return (np.minimum(np.maximum(wx, wy), 0)
+                + np.hypot(np.maximum(wx, 0), np.maximum(wy, 0)) - STAR_ROUND)
 
     return f
+
+
+def bake(o):
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+    o.modifiers.clear()
+    old = o.data
+    o.data = me
+    bpy.data.meshes.remove(old)
+    me.shade_smooth()
 
 
 def main():
@@ -99,31 +97,35 @@ def main():
     out_dir = argv[0] if argv else os.path.join(os.path.dirname(HERE), "out", "dizziness")
     os.makedirs(out_dir, exist_ok=True)
     ct.reset_scene()
-    m = A + PITCH * TURNS + R1 + 0.05
-    spiral = k.build("Spiral", spiral_sdf, (-m, -0.30, -m), (m, 0.20, m), 0.0045, 0.014)
-    D = (Matrix.Rotation(math.radians(DISC_TURN[1]), 4, "Z") @ Matrix.Rotation(math.radians(DISC_TURN[0]), 4, "X"))
-    R3 = np.array(D.to_3x3())
-    k.set_colors(spiral, k.graded(*SPIRAL_HEX, (k.normals(spiral.data) @ R3.T)[:, 2]), (0, 0, 1))
+    pts, w = spiral_path()
+    spiral = sk.open_tube_mesh("Spiral", pts, w, sides=32, subd=1, cap_rows=8)
+    bake(spiral)
+    co = k.get_co(spiral.data)
+    co[:, 1] *= DEPTH
+    k.set_co(spiral.data, co)
+    spiral.data.shade_smooth()
+    k.set_colors(spiral, k.graded(*LILAC, k.normals(spiral.data)[:, 2]), (0, 0, 1))
     stars = []
-    for i, (c, R, spin) in enumerate(STARS):
-        lo, hi = np.array(c) - R - 0.08, np.array(c) + R + 0.08
-        st = k.build(f"Star{i}", star_sdf(c, R, spin), lo, hi, 0.003, 0.01)
-        k.set_colors(st, k.graded(*STAR_HEX, k.normals(st.data)[:, 2]), (0, 1, 0))
-        stars.append(st)
-    tilt = Matrix.Rotation(math.radians(VIEW_ELEVATION_DEG - ct.CAM_ELEVATION_DEG), 4, "X")
-    spiral.matrix_world = tilt @ D
-    for st in stars:
-        st.matrix_world = tilt
-    import bpy
-    bpy.context.view_layer.update()
-    spiral.data.materials.append(k.zone_material("ClaySpiral", 0.15))
-    smat = k.zone_material("ClayStar", 0.10)
-    for st in stars:
-        st.data.materials.append(smat)
+    for i, (c, R, rot) in enumerate(STARS):
+        c = np.array(c) + np.array([0.0, -0.10, 0.0])    # in front of the arm
+        lo, hi = c - R - 0.05, c + R + 0.05
+        o = k.build(f"Star{i}", star_sdf(c, R, rot), lo, hi, 0.004, 0.012)
+        k.set_colors(o, k.graded(*BUTTER, k.normals(o.data)[:, 2]), (1, 1, 0))
+        stars.append(o)
     objs = [spiral] + stars
+    Y = Matrix.Rotation(math.radians(-YAW), 4, "Z")
+    for o in objs:
+        o.data.transform(Y)
+    k.tilt(objs, ELEV)
+    mat = k.zone_material("ClayDizzy", 0.15)
+    for o in objs:
+        o.data.materials.clear()
+        o.data.materials.append(mat)
     ct.setup_scene(objs)
-    k.light_overrides()
-    sk.finish(objs, out_dir, "dizziness", {"Spiral": (0, 0, 1), "Star0": (0, 1, 0), "Star1": (0, 1, 0)})
+    sk.pain_lights()
+    mask = {"Spiral": (0, 0, 1)}
+    mask.update({o.name: (1, 1, 0) for o in stars})
+    sk.finish(objs, out_dir, "dizziness", mask)
 
 
 main()

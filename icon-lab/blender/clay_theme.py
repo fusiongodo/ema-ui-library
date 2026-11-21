@@ -386,7 +386,7 @@ REFERENCE = {
         "tile": "#A8D8DF",                       # aqua, as thirst
         "cream": {"lit": "#F3EEE8", "mid": "#E3DED8", "shadow": "#C2BAB1"},  # bust, glass
         "water": {"lit": "#B2DDF3", "mid": "#86C1E4", "shadow": "#5F9CC4"},
-        "tile_icon_width": 0.66,                 # framed height (bust): ~0.64 of the tile
+        "tile_icon_width": 0.74,                 # head + tipped glass width / tile width
         "set_compare": ("thirst", "pain", "sleep"),
     },
     "cough": {
@@ -398,15 +398,15 @@ REFERENCE = {
     },
     "crash": {
         "tile": "#F2CDB0",                       # apricot
-        "coral": {"lit": "#F09A88", "mid": "#E98A78", "shadow": "#DB8270"},  # arrow
-        "tile_icon_width": 0.64,
+        "coral": {"lit": "#F8AC9B", "mid": "#F28B78", "shadow": "#D46F5D"},  # salmon arrow (ref)
+        "tile_icon_width": 0.68,                 # shoe width ~0.68 of the tile, as the reference
         "set_compare": ("steps", "pain", "fatigue"),
     },
     "dizziness": {
         "tile": "#CFC8EC",                       # pale lavender
-        "lilac": {"lit": "#C2AFCF", "mid": "#9389A1", "shadow": "#736481"},  # spiral
-        "butter": {"lit": "#F8DC8C", "mid": "#F0C866", "shadow": "#D4A84A"},  # stars
-        "tile_icon_width": 0.64,
+        "lilac": {"lit": "#CFC4F5", "mid": "#B3A2EA", "shadow": "#8E7AD2"},  # spiral (ref lilac)
+        "butter": {"lit": "#FBE597", "mid": "#F6D263", "shadow": "#D9A93E"},  # stars
+        "tile_icon_width": 0.68,                 # spiral + stars width, as the reference
         "set_compare": ("pain", "sleep", "fatigue"),
     },
     "heart-racing": {

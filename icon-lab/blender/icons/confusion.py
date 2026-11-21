@@ -1,14 +1,7 @@
-"""Icon #41 confusion: the frontal cream pain bust (pose and framing as icons/pain.py); above
-the head floats a loose tangled loop, one soft lilac clay tube coiled in four clearly
-separated loops, about 0.7 of the head width (reference "Confusion").
-
-Geometry only; look from clay_theme and pain.py's head material and light overrides.
+"""Icon #41 confusion, round 1e (dense scribble ball of 10 open curls drifting around an ellipse, thinner tube), round 1d (one continuous scribble, loops of different sizes, thinner), round 1b (close to ref-confusion.png): the mannequin profile head
+(symptom_kit.profile_head, facing right), a little smaller and low, and above it a lilac
+scribble ball: one thick soft closed tube in six tangled overlapping loops, about as wide as the head.
 Run: Blender -b --factory-startup --python icons/confusion.py -- <out_dir>
-Bust: symptom_kit.front_bust() = pain's own ray mesh (identical geometry).
-Loop: prolate cycloid in the view plane (x = a t - b sin t, z = -b cos t, b > a: one loop per
-turn) with a depth wave y = d sin t so every crossing clears the tube, loop size varying a
-little; swept round tube with round caps.
-Units as pain.py (head width 1.0, chin z 0, crown z 1.10); X right, Z up, front at -Y.
 """
 import math
 import os
@@ -23,33 +16,32 @@ import clay_theme as ct  # noqa: E402
 import sdf_kit as k  # noqa: E402
 import symptom_kit as sk  # noqa: E402
 
-VIEW_ELEVATION_DEG = 8.0                 # as pain.py
-TURNS = 3.0                              # loops
-LOOP_A = 0.0300                          # advance per radian
-LOOP_B = 0.108                           # loop radius
-LOOP_D = 0.085                           # depth wave (crossings clear the tube)
-LOOP_ROLL = -7.0                         # in-plane rotation (deg)
-LOOP_CENTRE = (0.0, 0.02, 1.10 + 0.27)
-TUBE_R = 0.032
-N = 480
+ELEV = 4.0
+YAW = 8.0
+LILAC = ("#B7A6EA", ("#D6CCF6", 0.45), ("#9886D4", 0.5))   # round 1f: lighter, less saturated
+BALL_C = np.array([-0.05, 0.0, 1.47])      # tangle centre, lowest loop just above the crown
+TUBE_R = 0.050                             # round 1f: thick tube as in the crop (1e: 0.027)
+SCALE = 1.20
 
 
-def loop_points():
-    t = np.linspace(-0.9, 2 * math.pi * TURNS + 0.2, N)
-    b = LOOP_B * (1 + 0.10 * np.sin(t / 3.3 + 0.8))
-    x = LOOP_A * t - b * np.sin(t)
-    z = -b * np.cos(t) + 0.012 * np.sin(t / 2.1)
-    y = LOOP_D * np.sin(t)
-    P = np.stack([x - x.mean(), y, z - 0.5 * (z.min() + z.max())], 1)
-    r = math.radians(LOOP_ROLL)
-    P = np.stack([P[:, 0] * math.cos(r) - P[:, 2] * math.sin(r), P[:, 1],
-                  P[:, 0] * math.sin(r) + P[:, 2] * math.cos(r)], 1)
-    D = np.linalg.norm(P[:, None] - P[None], axis=2)
-    i = np.arange(N)
-    D[np.abs(i[:, None] - i[None]) < N // (2 * TURNS + 1)] = 9
-    print("LOOP width", round(float(np.ptp(P[:, 0])), 3), "height", round(float(np.ptp(P[:, 2])), 3),
-          "min crossing centre distance", round(float(D.min()), 3), "tube", 2 * TUBE_R)
-    return P + np.array(LOOP_CENTRE)
+def scribble(n=1400, loops=6, R=0.14, seed=1.0):
+    """Round 1f: compact cloud-shaped knot of 5-6 overlapping loops. The curl centre goes once
+    around a flat ellipse while the tube makes `loops` curls (a prolate trochoid), so neighbouring
+    loops overlap. Each curl is tilted in depth (y follows the curl phase): the top of a loop sits
+    in front, its bottom behind, so loops pass over and under each other. ~1.6x wider than tall."""
+    u = np.linspace(0, 1.03, int(n * 1.03))                # closed knot: the end runs 3 % over the start
+    w = 2 * math.pi * loops * u
+    a = 2 * math.pi * u + 0.4
+    cx = 0.21 * np.cos(a) + 0.03 * np.cos(3 * a)
+    cz = 0.095 * np.sin(a) + 0.02 * np.sin(2 * a)
+    r = R * (1 + 0.28 * np.sin(2 * math.pi * 2 * u + seed) + 0.12 * np.sin(2 * math.pi * 3 * u))
+    env = 1.0
+    th = 0.75 * np.sin(2 * math.pi * 2 * u + 0.3)              # each loop leans a different way
+    lx, lz = env * r * 1.15 * np.cos(w), env * r * 0.85 * np.sin(w)
+    x = cx + lx * np.cos(th) - lz * np.sin(th)
+    z = cz + lx * np.sin(th) + lz * np.cos(th)
+    y = 0.14 * np.sin(w + 0.6 + 2.2 * np.sin(2 * math.pi * u)) + 0.05 * np.sin(a)   # over/under varies
+    return np.stack([x, y, z], 1) * SCALE + BALL_C
 
 
 def main():
@@ -57,19 +49,29 @@ def main():
     out_dir = argv[0] if argv else os.path.join(os.path.dirname(HERE), "out", "confusion")
     os.makedirs(out_dir, exist_ok=True)
     ct.reset_scene()
-    head = sk.front_bust()
-    tube = sk.open_tube_mesh("Loop", loop_points(), TUBE_R, sides=24, subd=1)
-    k.set_colors(tube, k.graded("#958AA4", ("#CDBEDB", 0.35), ("#6E6080", 0.45), k.normals(tube.data)[:, 2]),
-                 (0, 0, 1))
-    tilt = Matrix.Rotation(math.radians(VIEW_ELEVATION_DEG - ct.CAM_ELEVATION_DEG), 4, "X")
-    for o in (head, tube):
-        o.matrix_world = tilt
+    head, f = sk.profile_head(bust=0.62, base_z=-0.36)
+    pts = scribble()
+    uu = np.linspace(0, 1.03, len(pts))
+    rad = TUBE_R * (1 - 0.12 * np.clip((uu - 1.0) / 0.03, 0, 1))   # overlap end slips inside the start: no seam
+    loop = sk.open_tube_mesh("Loop", pts, rad, sides=20, subd=1, cap_rows=5)
     import bpy
-    bpy.context.view_layer.update()
-    head.data.materials.append(sk.head_material())
-    tube.data.materials.append(k.zone_material("ClayLoop", 0.15))
-    objs = [head, tube]
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(loop.evaluated_get(dg))
+    loop.modifiers.clear()
+    old = loop.data
+    loop.data = me
+    bpy.data.meshes.remove(old)
+    me.shade_smooth()
+    k.set_colors(loop, k.graded(LILAC[0], LILAC[1], LILAC[2], k.normals(me)[:, 2]), (0, 0, 1))
+    loop.data.materials.append(k.zone_material("ClayLilac", 0.2))
+    objs = [head, loop]
+    Y = Matrix.Rotation(math.radians(-YAW), 4, "Z")
+    for o in objs:
+        o.data.transform(Y)
+    k.tilt(objs, ELEV)
     ct.setup_scene(objs)
+    import bpy as _b
+    _b.context.scene.camera.data.ortho_scale /= 0.92        # round 1f: whole group ~8 % smaller
     sk.pain_lights()
     sk.finish(objs, out_dir, "confusion", {"Head": (1, 0, 0), "Loop": (0, 0, 1)})
 

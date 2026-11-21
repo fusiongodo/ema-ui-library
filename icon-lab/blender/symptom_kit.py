@@ -493,3 +493,90 @@ def smooth_path(ctrl, n=200):
 # accent colour sets (render targets in clay_theme.REFERENCE); zone base / light / dark
 CORAL_ZONE = ("#E98A78", ("#F3A796", 0.35), ("#C8705F", 0.40))
 LILAC_ZONE = ("#958AA4", ("#CDBEDB", 0.35), ("#6E6080", 0.45))
+
+
+# ---------------------------------------------------------------- round 1b: mannequin profile head
+# Reference mannequin (ref-memory-problems / ref-dry-cough): bald, smooth, cream-grey, profile
+# facing right, soft nose, lips, chin, ear, short neck, small rounded bust base cut flat.
+# Local units: head height crown-to-chin ~1.0 (chin z 0, crown z ~1.04); X = face direction
+# (right on screen), Z up, Y lateral (camera at -Y sees the left cheek and the left ear).
+def _v(*a):
+    return np.array(a, float)
+
+
+def ell(P, c, h):
+    q = (P - c) / h
+    return (np.sqrt((q * q).sum(-1)) - 1) * np.min(h)
+
+
+def cone(P, a, b, r1, r2):
+    ba = b - a
+    t = np.clip(((P - a) * ba).sum(-1) / (ba @ ba), 0, 1)
+    Q = a + t[..., None] * ba
+    return np.sqrt(((P - Q) ** 2).sum(-1)) - (r1 + t * (r2 - r1))
+
+
+def smax(a, b, k):
+    import sdf_kit as k_
+    return -k_.smin(-a, -b, k)
+
+
+def profile_head_f(mouth_open=0.0, bust=1.0, base_z=-0.40, cut=None, cut_k=0.02):
+    """Mannequin head in profile (< 0 inside). mouth_open 0..1 parts the lips; bust scales the
+    base (1.0 = cough-like shoulders, ~0.75 = small base as memory); cut(P) -> SDF of a carved region."""
+    import sdf_kit as k_
+    sm = k_.smin
+
+    def f(P):
+        y = P[..., 1]
+        Pa = P.copy()
+        Pa[..., 1] = -np.abs(y)                 # mirror: both ears / cheeks the same
+        d = ell(P, _v(-0.10, 0, 0.60), _v(0.56, 0.43, 0.44))           # cranium
+        d = sm(d, ell(P, _v(0.17, 0, 0.36), _v(0.30, 0.31, 0.36)), 0.15)  # face mass
+        d = sm(d, ell(P, _v(0.04, 0, 0.18), _v(0.30, 0.32, 0.20)), 0.10)  # jaw
+        d = sm(d, ell(P, _v(0.36, 0, 0.07), _v(0.11, 0.13, 0.08)), 0.06)  # chin
+        d = sm(d, ell(P, _v(0.37, 0, 0.67), _v(0.08, 0.25, 0.05)), 0.08)  # brow
+        d = sm(d, cone(P, _v(0.40, 0, 0.56), _v(0.515, 0, 0.435), 0.045, 0.038), 0.05)  # nose
+        d = sm(d, ell(P, _v(0.45, 0, 0.275), _v(0.04, 0.10, 0.032)), 0.035)  # upper lip
+        d = sm(d, ell(P, _v(0.435, 0, 0.20 - 0.02 * mouth_open), _v(0.04, 0.09, 0.032)), 0.035)  # lower lip
+        d = smax(d, -ell(P, _v(0.51, 0, 0.237 - 0.01 * mouth_open),
+                         _v(0.10, 0.07, 0.010 + 0.022 * mouth_open)), 0.012)    # mouth line / opening
+        d = smax(d, -ell(Pa, _v(0.44, -0.17, 0.55), _v(0.05, 0.06, 0.04)), 0.06)  # soft eye socket
+        # ear: soft oval with a shallow bowl
+        e = ell(Pa, _v(-0.11, -0.39, 0.42), _v(0.085, 0.07, 0.135))
+        e = smax(e, -ell(Pa, _v(-0.095, -0.465, 0.41), _v(0.05, 0.05, 0.085)), 0.025)
+        d = sm(d, e, 0.03)
+        # neck and bust base
+        nk = cone(P, _v(-0.12, 0, base_z), _v(0.02, 0, 0.32), 0.23, 0.20)
+        b = ell(P, _v(-0.10, 0, base_z + 0.02), _v(0.40 * bust, 0.32 * bust, 0.10 + 0.10 * bust))
+        nk = sm(nk, b, 0.12)
+        d = sm(d, nk, 0.10)
+        d = np.maximum(d, base_z - P[..., 2])
+        if cut is not None:
+            d = smax(d, -cut(P), cut_k)
+        return d
+
+    return f
+
+
+def sdf_mesh(name, f, lo, hi, h=0.012, voxel=0.006, iters=24):
+    """Any implicit -> surface nets start mesh -> projection -> voxel remesh -> projection."""
+    import sdf_kit as k_
+    obj = surface_nets(name, f, lo, hi, h)
+    k_.set_co(obj.data, k_.project(k_.get_co(obj.data), f, iters=iters))
+    k_._remesh(obj, voxel)
+    keep_largest_part(obj)
+    k_.set_co(obj.data, k_.project(k_.get_co(obj.data), f, iters=iters))
+    obj.data.shade_smooth()
+    return obj
+
+
+HEAD_LO = (-0.72, -0.62, -0.56)
+HEAD_HI = (0.72, 0.62, 1.10)
+
+
+def profile_head(name="Head", voxel=0.0065, **kw):
+    f = profile_head_f(**kw)
+    obj = sdf_mesh(name, f, HEAD_LO, HEAD_HI, 0.012, voxel)
+    obj.data.materials.append(head_material())
+    return obj, f
