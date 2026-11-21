@@ -409,3 +409,9 @@ Built (Claude's decisions):
 - The section "Fahrplan" is first in the panel, its picture directly under the heading.
 
 Known: with a long pause 2 to 4 of the 18 givers are outside the frame when they give (to be fixed when the choice of givers becomes dynamic). A short pause (0.5 s) shows a slight hesitation of the camera.
+
+## Round 28: answers and broadcast as two phases (21 Nov)
+
+Built (Claude's decisions): the stream outward has two phases. Answers: single packages from "Antworten beginnen" (`streamShift`) until the broadcast, with a mean rate `ansRate` (1 to 20 per second, default 5) and irregular gaps. Broadcast: starts at `bcStart` "Broadcast beginnt" (default +0.00 after the answers, so by default there is no separate answers phase and the film is as before) and ends at `hitLast`; it reaches all remaining stars with today's swelling curve. Rise and camera tilt now hang on the broadcast. Stars hit by an answer light up and wait until the rise begins.
+
+Reviewer: the single answers are hard to see as single packages; the chart lines appear at a fixed time instead of following the first arrival when everything is later. Both go into round 29.

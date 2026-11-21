@@ -51,7 +51,7 @@ body{overflow-x:hidden}
 .phead{display:flex;align-items:baseline;gap:8px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink)}
 .phead .ptime{font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)}
 .prow{display:grid;grid-template-columns:1fr auto 32px;align-items:center;column-gap:6px;margin-top:6px}
-.prow label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow label{min-width:0;overflow:hidden;line-height:1.25}   /* a long label wraps to a second line instead of being cut */
 .prow .val{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right}
 .prow input{grid-column:1 / 3;width:100%;min-width:0;height:32px;margin:0;accent-color:var(--accent)}
 .prow .rs{grid-column:3;grid-row:1 / 3;width:32px;height:32px;padding:0}
@@ -88,6 +88,9 @@ body{overflow-x:hidden}
 .val small{font-size:10px;color:var(--muted);margin-left:5px}
 .pchain{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.35}
 .pbar-stream{background:rgba(226,196,120,0.45)}
+.pbar-ans{background:rgba(255,226,160,0.30)}
+.pticks{position:absolute;left:0;right:0;top:0;height:10px;pointer-events:none}
+.ptick{position:absolute;top:-2px;width:1px;height:14px;background:rgba(255,232,180,0.85);pointer-events:none}
 .pbar-cam{background:rgba(160,166,178,0.40)}
 .pck{grid-column:auto !important;width:14px !important;height:14px !important;margin:0 !important;flex:none;accent-color:var(--accent)}
 .plabw{display:flex;align-items:center;gap:6px;min-width:0}
@@ -272,6 +275,7 @@ function spinFilm(tf){
   return SPIN_DIR * (up - dn);
 }   // film end (film time)
 var TT = {};                            // chain times on the inner clock (giving always at 3.30 there)
+var STREAM = { nA: 0, T0: 4.65, TB: 4.65, TE: 7.20 };   // inner times of the two stream phases
 function hitLastEff(){ return TT.hitLast; }
 function camSet(){ var c = TT.camStart - 6.20; SW_T1 = 6.20 + SHIFT + c; SW_T2 = 8.2 + SHIFT + c; SPIN_T1 = 7.2 + SHIFT + c; SPIN_T2 = 8.9 + SHIFT + c; }
 var tmp = [0,0,0], tmp2 = [0,0,0];
@@ -414,15 +418,17 @@ var PDEF = [
   ['riseVmax',  'Aufstieg: H\u00f6chsttempo',          0.5, 3.0, 0.1,  1.0],
   // the timetable chain: each slider sets the distance to its predecessor (defaults: today's exact times, set below)
   ['giveStart', 'Geben beginnt',                   0,     3.00, 0.05, 0],
-  ['streamShift', 'Strahlen nach au\u00dfen ab',    0.75,  3.00, 0.05, 0],
-  ['hitLast',   'Letzter Treffer bei',             1.60,  4.50, 0.05, 0],
+  ['streamShift', 'Antworten beginnen',            0.75,  3.00, 0.05, 0],
+  ['ansRate',   'Antworten pro Sekunde',           1,     20,   0.5,  5],
+  ['bcStart',   'Broadcast beginnt',               0,     4.00, 0.05, 0],
+  ['hitLast',   'Broadcast endet (letzter Treffer)', 1.60, 5.00, 0.05, 0],
   ['riseFrom',  'Aufstieg ab',                     -0.10, 2.30, 0.05, 0],
   ['camStart',  'Kamera kippt ab',                 0.60,  4.00, 0.05, 0],
   ['topFirst',  'Erste oben bei',                  0.65,  3.50, 0.05, 0],
   ['topLast',   'Letzte oben bei',                 0.20,  3.00, 0.05, 0],
   ['fallFirst', 'Erste fallen bei',                0,     3.00, 0.05, 0],
   ['fallLast',  'Letzte fallen bei',               0.20,  3.50, 0.05, 0],
-  ['raysOut',   'Sichtbare Strahlen nach au\u00dfen (%)', 10, 100, 5,  100],
+  ['raysOut',   'Sichtbare Strahlen (Anteil, %)', 10, 100, 5,  100],
   ['cSize',     'Zentrum: Gr\u00f6\u00dfe',               0.5, 2.0, 0.05, 1.0],
   ['cBright',   'Zentrum: Helligkeit',             0.5, 1.5, 0.05, 1.0],
   ['cPulse',    'Zentrum: Puls bei Treffer',       0,   4.0, 0.1,  1.0],
@@ -692,17 +698,17 @@ function cenAt(t){
 }
 function cenSet(){
   var ld = -1e9; for (var j = 0; j < N; j++) ld = Math.max(ld, S[j].dep);
-  var E = ld - LD1_, Ss = TT.streamShift - 4.20;   // the growth 5.60..6.50 moves with the start of the stream
+  var E = ld - LD1_, Ss = TT.bcStart - 4.20;   // the growth 5.60..6.50 moves with the start of the broadcast
   if (E === 0 && Ss === 0){ CEN = { e: 0, g0: 5.60, from: [104, 1.15], g1: 6.50, d0: 6.75, d1: 7.35, f0: 7.20, f1: 7.70, squeezed: false, early: false }; return; }
   var d0 = 6.75 + E, g0 = 5.60 + Ss, g1 = 6.50 + Ss;
   CEN = { e: E, g0: g0, from: Ss === 0 ? [104, 1.15] : cenBase(g0), g1: d0 < g1 && d0 >= g0 ? d0 : g1, d0: d0, d1: 7.35 + E, f0: 7.20 + E, f1: 7.70 + E,
     squeezed: d0 < g1 && d0 >= g0, early: d0 < g0 };
 }
 // timetable sliders: defaults are today's exact first / last arrival and first / last leave
-var TDEF = { streamShift: 4.20, hitLast: LH1_, riseFrom: 5.08, camStart: 6.20, topFirst: LT0_, topLast: LT1_, fallFirst: LF0_, fallLast: LV1_ };
-var CHAIN = [['giveStart', null], ['streamShift', 'giveStart'], ['hitLast', 'streamShift'], ['riseFrom', 'streamShift'], ['camStart', 'streamShift'],
+var TDEF = { streamShift: 4.20, bcStart: 4.20, hitLast: LH1_, riseFrom: 5.08, camStart: 6.20, topFirst: LT0_, topLast: LT1_, fallFirst: LF0_, fallLast: LV1_ };
+var CHAIN = [['giveStart', null], ['streamShift', 'giveStart'], ['bcStart', 'streamShift'], ['hitLast', 'bcStart'], ['riseFrom', 'bcStart'], ['camStart', 'bcStart'],
   ['topFirst', 'camStart'], ['topLast', 'topFirst'], ['fallFirst', 'topFirst'], ['fallLast', 'fallFirst']];
-var CPAR = {}, DDEF = { giveStart: 0 }, CIND = { giveStart: 0, streamShift: 0, hitLast: 10, riseFrom: 10, camStart: 10, topFirst: 20, topLast: 30, fallFirst: 30, fallLast: 30 };
+var CPAR = {}, DDEF = { giveStart: 0 }, CIND = { giveStart: 0, streamShift: 0, ansRate: 10, bcStart: 10, hitLast: 20, riseFrom: 20, camStart: 20, topFirst: 30, topLast: 30, fallFirst: 30, fallLast: 30 };
 CHAIN.forEach(function(c){ CPAR[c[0]] = c[1]; if (c[1]) DDEF[c[0]] = TDEF[c[0]] - (c[1] === 'giveStart' ? 3.30 : TDEF[c[1]]); });
 PDEF.forEach(function(d){ if (d[0] in DDEF){ d[5] = DDEF[d[0]]; P[d[0]] = d[5]; } });
 // inner times from the distances; a default distance behind a default predecessor gives today's exact time
@@ -728,6 +734,7 @@ function planCompute(){
   PLAN = { give0: GIVE_T[0] + G, give1: GIVE_A[GIVE_N - 1] + G, riseStart: rs + G, a0: a0 + G, a1: a1 + G, f0: T_FALL0 + G, f1: f1 + G, tLand: T_LAND + G, tEnd: T_END + G,
     overlap: a1 - T_FALL0, maxOnLine: mx,
     streamDep0: d0 + G, streamHit0: h0 + G, streamArr1: h1 + G, hit0: h0 + G, hit1: h1 + G, camT1: SW_T1 + G, camT2: SW_T2 + G, heldGivers: HELD,
+    nAns: STREAM.nA, tB: STREAM.TB + G, bcDur: h1 - STREAM.TB, ansTimes: S.filter(function(x){ return x.slot < STREAM.nA; }).map(function(x){ return x.arr + G; }).sort(function(a, b){ return a - b; }),
     riseDurMin: rd[0], riseDurMed: (rd[(N - 1) >> 1] + rd[N >> 1]) / 2, riseDurMax: rd[N - 1] };
 }
 planCompute();
@@ -748,7 +755,9 @@ function stepsBuild(){
   var G = GSH; STEPS.length = 0;
   STEPS.push([0.0, 'Ein Stern'], [1.5, 'Mehr und mehr']);
   if (G >= 0.30) STEPS.push([3.30, 'Die Wolke kreist']);
-  STEPS.push([3.30 + G, 'Einige geben'], [TT.streamShift + G, 'Das Zentrum antwortet'],
+  STEPS.push([3.30 + G, 'Einige geben'], [TT.streamShift + G, 'Das Zentrum antwortet']);
+  if (P.bcStart >= 0.30 - 1e-9) STEPS.push([TT.bcStart + G, 'Der Broadcast']);
+  STEPS.push(
     [Math.round(rs * 10) / 10 + G, 'Getroffen, aufsteigen'], [Math.round(T_FALL0 * 10) / 10 + G, 'Regen, zwei Glocken'],
     [Math.round(R0 * 10) / 10 + G, 'Der Kreis'], [Math.round(WORD_T0 * 100) / 100 + G, 'MEjority']);
 }
@@ -763,17 +772,28 @@ function rebuild(){
     RL = G0.RL; R1 = G0.R1; T_END = G0.T_END; CH_T0 = 6.9 + SHIFT; CH_T1 = 8.0 + SHIFT; RUN.min = G0.RUN_MIN; RUN.max = G0.RUN_MAX; NSPI = G0.NSPI;
     STEPS.length = 0; G0.STEPS.forEach(function(x){ STEPS.push(x.slice()); });
     TOP_CLAMPED = 0; NOWAIT = 0; HELD = 0; EFF = { a0: LT0_, a1: LT1_, f0: LF0_, f1: LV1_ };
+    STREAM = { nA: 0, T0: 4.65, TB: 4.65, TE: LH1_ };
   } else {
     TOP_CLAMPED = 0; NOWAIT = 0; HELD = 0;
     // outbound stream shifted by sh (departure, arrival, ray, glow); a giver never leaves before its own package
     // has reached the centre + 0.10 s: it keeps max(shifted, that bound)
     // the stream is spread anew between the first hit H0 (4.65 + shift) and the last hit H1: slot k hits at
     // H0 + (H1 - H0) (k/599)^0.45. H1 moves with the shift while hitLast is untouched, else hitLast holds.
+    // two phases: single answers [T0, TB) on a jittered grid (ansRate per s, slots 0..nA-1, first one exactly at T0),
+    // then the broadcast [TB, H1] with today's curve over the remaining M slots, its look counted from its own start
     var sh = TT.streamShift - 4.20, H0 = STREAM_T0 + sh, H1 = hitLastEff();
+    var TBb = P.bcStart === 0 ? H0 : TT.bcStart + STREAM_TRAVEL;
+    var nA = TBb > H0 ? Math.min(150, Math.round(P.ansRate * (TBb - H0))) : 0, dA = nA > 0 ? (TBb - H0) / nA : 0, M = N - nA;
+    STREAM = { nA: nA, T0: H0, TB: TBb, TE: H1 };
     for (j = 0; j < N; j++){
-      s = S[j]; var q0 = SNAP[j], dp = H0 + (H1 - H0) * Math.pow(s.slot / (N - 1), STREAM_EXP) - STREAM_TRAVEL;
+      s = S[j]; var q0 = SNAP[j], k = s.slot, hit;
+      if (k < nA) hit = H0 + k * dA + (k === 0 ? 0 : (hash01(k * 7907 + 11) - 0.5) * 0.9 * dA);   // jitter up to +-45 % of the grid
+      else hit = TBb + (H1 - TBb) * Math.pow((k - nA) / (M - 1), STREAM_EXP);
+      var dp = hit - STREAM_TRAVEL;
       if (s.give !== undefined){ var need = s.give + SPARK_DUR + 0.10; if (dp < need){ dp = need; HELD++; } }
       s.dep = dp; s.arr = dp + STREAM_TRAVEL; s.rayOn = q0.rayOn + (dp - q0.dep); s.glowT = s.arr;
+      var wk = k < nA ? 0 : sstep((k - nA - 60) / 180);
+      s.pkLen = lerp(0.22, 0.16, wk); s.pkB = lerp(0.8, 0.5, wk); s.pkGs = lerp(6, 3.5, wk); s.pkGb = lerp(0.8, 0.35, wk);
     }
     // effective timetable: arrivals A0..A1 (at least 0.20 s), falls F0..F1 (not before A0, at least 0.20 s, not before A1 ends)
     var A0 = TT.topFirst < TT.camStart + 0.65 - 1e-9 ? TT.camStart + 0.65 : TT.topFirst, A1 = Math.max(TT.topLast, A0 + 0.20), F0 = Math.max(TT.fallFirst, A0), F1 = Math.max(TT.fallLast, F0 + 0.20, A1);
@@ -1414,12 +1434,17 @@ function pShow(){
 }
 // written-out notes under the timetable sliders (only when they apply; the value on the right keeps the set number)
 var pHints = {};
-var CPNAME = { giveStart: 'der Kamerafahrt', streamShift: 'Geben', hitLast: 'Strahlen', riseFrom: 'Strahlen', camStart: 'Strahlen', topFirst: 'Kamera',
+var CPNAME = { giveStart: 'der Kamerafahrt', streamShift: 'Geben', bcStart: 'Antworten', hitLast: 'Broadcast', riseFrom: 'Broadcast', camStart: 'Broadcast', topFirst: 'Kamera',
   topLast: 'Erste oben', fallFirst: 'Erste oben', fallLast: 'Erste fallen' };
 function pHintList(k){
   var h = [], effV = { topFirst: EFF.a0, topLast: EFF.a1, fallFirst: EFF.f0, fallLast: EFF.f1 }[k], dif = effV !== undefined && Math.abs(effV - TT[k]) > 0.005;
   if (effV !== undefined) effV += GSH;   // shown as film time
   if (k === 'streamShift' && HELD > 0) h.push(HELD === 1 ? '1 Geber startet sp\u00e4ter: erst kommt sein eigenes Paket an' : HELD + ' Geber starten sp\u00e4ter: erst kommt ihr eigenes Paket an');
+  if (k === 'ansRate'){
+    var nA = STREAM.nA;
+    if (P.bcStart === 0) h.push('Wirkt erst, wenn der Broadcast sp\u00e4ter beginnt als die Antworten.');
+    else h.push((nA === 0 ? 'Keine einzelne Antwort' : nA === 1 ? '1 einzelne Antwort' : nA + ' einzelne Antworten') + ' in ' + (STREAM.TB - STREAM.T0).toFixed(2).replace('.', ',') + ' s, dann der Broadcast an ' + (N - nA) + ' Sterne');
+  }
   if (k === 'riseFrom') h.push('Wirkt nur auf Sterne, die vor diesem Zeitpunkt getroffen werden. Alle anderen steigen 0,12 s nach ihrem Treffer.');
   if (k === 'riseFrom' && TT.riseFrom + GSH < PLAN.streamHit0) h.push('Vor dem ersten Treffer (' + PLAN.streamHit0.toFixed(2) + ' s) steigt kein Stern: fr\u00fcher geht nur mit fr\u00fcheren Strahlen');
   if (k === 'topFirst' && dif) h.push('gilt als ' + effV.toFixed(2) + ': fr\u00fchestens 0,65 s nach Beginn des Kamera-Kippens');
@@ -1449,6 +1474,8 @@ function planBuild(host){
     var lab = document.createElement('span'); lab.className = 'plab'; lab.textContent = r[0];
     var bar = document.createElement('span'); bar.className = 'pbar pbar-' + r[1];
     row.appendChild(lab); row.appendChild(bar); body.appendChild(row); planParts[r[1]] = bar;
+    if (r[1] === 'stream'){ var ba = document.createElement('span'); ba.className = 'pbar pbar-ans'; row.appendChild(ba); planParts.ans = ba;
+      var tk = document.createElement('span'); tk.className = 'pticks'; row.appendChild(tk); planParts.ticks = tk; }
     if (r[1] === 'fall'){ var b2 = document.createElement('span'); b2.className = 'pbar pbar-fall2'; row.appendChild(b2); planParts.fall2 = b2; }
   });
   var band = document.createElement('span'); band.className = 'pband'; body.appendChild(band); planParts.band = band;
@@ -1467,13 +1494,19 @@ function planBuild(host){
 function planNum(x){ return x.toFixed(2).replace('.', ','); }
 function planDraw(){
   if (!planEl) return;
-  planPos(planParts.give, PLAN.give0, PLAN.give1); planPos(planParts.stream, PLAN.streamDep0, PLAN.streamArr1); planPos(planParts.cam, PLAN.camT1, PLAN.camT2);
+  planPos(planParts.give, PLAN.give0, PLAN.give1); 
+  var tbD = PLAN.tB - STREAM_TRAVEL;   // departure of the first broadcast package
+  if (PLAN.nAns > 0){ planParts.ans.style.display = ''; planPos(planParts.ans, PLAN.streamDep0, tbD); planPos(planParts.stream, tbD, PLAN.streamArr1); }
+  else { planParts.ans.style.display = 'none'; planPos(planParts.stream, PLAN.streamDep0, PLAN.streamArr1); }
+  planParts.ticks.textContent = '';
+  PLAN.ansTimes.forEach(function(ta){ var m = document.createElement('span'); m.className = 'ptick';
+    m.style.left = 'calc(var(--pl) + (100% - var(--pl)) * ' + planX(ta - STREAM_TRAVEL).toFixed(5) + ')'; planParts.ticks.appendChild(m); }); planPos(planParts.cam, PLAN.camT1, PLAN.camT2);
   planPos(planParts.rise, PLAN.riseStart, PLAN.a1); planPos(planParts.top, PLAN.a0, PLAN.a1); planPos(planParts.fall, PLAN.f0, PLAN.f1); planPos(planParts.fall2, PLAN.f1, PLAN.tLand);
   if (PLAN.overlap > 0){ planParts.band.style.display = ''; planPos(planParts.band, PLAN.f0, PLAN.a1); } else planParts.band.style.display = 'none';
   var tA = PLAN_TA, tB = Math.max(11.0, PLAN.tLand + 0.2), k0 = Math.ceil(tA), k1 = Math.floor(tB), st = (k1 - k0 + 1) > 9 ? 2 : 1;
   planParts.axis.textContent = '';
   for (var k = k0; k <= k1; k += st){ var m = document.createElement('span'); m.textContent = String(k); m.style.left = (planX(k) * 100).toFixed(3) + '%'; planParts.axis.appendChild(m); }
-  planParts.text.textContent = 'Aufstieg dauert ' + planNum(PLAN.riseDurMin) + ' bis ' + planNum(PLAN.riseDurMax) + ' s (Mitte ' + planNum(PLAN.riseDurMed) + ') \u00b7 ' + (PLAN.overlap > 0
+  planParts.text.textContent = (PLAN.nAns > 0 ? PLAN.nAns + (PLAN.nAns === 1 ? ' Antwort' : ' Antworten') + ', ' : '') + 'Broadcast ' + planNum(PLAN.bcDur) + ' s \u00b7 ' + 'Aufstieg dauert ' + planNum(PLAN.riseDurMin) + ' bis ' + planNum(PLAN.riseDurMax) + ' s (Mitte ' + planNum(PLAN.riseDurMed) + ') \u00b7 ' + (PLAN.overlap > 0
     ? '\u00dcberlappung ' + planNum(PLAN.overlap) + ' s \u00b7 h\u00f6chstens ' + PLAN.maxOnLine + ' Sterne gleichzeitig oben \u00b7 Regen endet ' + planNum(PLAN.tLand) + ' s \u00b7 Film endet ' + planNum(PLAN.tEnd) + ' s'
     : 'Keine \u00dcberlappung: ' + planNum(-PLAN.overlap) + ' s Pause zwischen letzter Ankunft und erstem Fall');
   planHead();
@@ -1485,7 +1518,7 @@ function planHead(){
 }
 function pApply(){
   riseCurveSet(); rebuild(); capEnsure();
-  try { localStorage.setItem(PKEY, JSON.stringify(Object.assign({ _v: 27 }, P))); } catch (e) {}
+  try { localStorage.setItem(PKEY, JSON.stringify(Object.assign({ _v: 28 }, P))); } catch (e) {}
   render(cur); ui(); pShow();
 }
 // timetable keys come as film times and are turned into distances in chain order (a key not given keeps its distance)
@@ -1518,7 +1551,7 @@ function setParams(obj){ paramsIn(obj); pApply(); }
   var prows = document.getElementById('prows'), box = null, secOf = {};
   // sections in film order (the copy line keeps the PDEF order)
   var PGROUPS = [
-    ['Fahrplan', '', ['giveStart', 'streamShift', 'hitLast', 'riseFrom', 'camStart', 'topFirst', 'topLast', 'fallFirst', 'fallLast']],
+    ['Fahrplan', '', ['giveStart', 'streamShift', 'ansRate', 'bcStart', 'hitLast', 'riseFrom', 'camStart', 'topFirst', 'topLast', 'fallFirst', 'fallLast']],
     ['Pakete nach innen', '', ['inThick', 'inLen']],
     ['Zentrum', '', ['cSize', 'cBright', 'cPulse', 'cHalo', 'cHaloSize']],
     ['Strahlen nach au\u00dfen', '', ['raysOut', 'outThick', 'outLen']],
@@ -1558,7 +1591,7 @@ function setParams(obj){ paramsIn(obj); pApply(); }
     if (d[0] in CIND && CIND[d[0]]) row.style.paddingLeft = CIND[d[0]] + 'px';   // who hangs on whom
     row.appendChild(val); row.appendChild(rs); row.appendChild(inp); box.appendChild(row);
     pInputs[d[0]] = inp; pVals[d[0]] = val;
-    if (d[0] in DDEF){ var hb = document.createElement('div'); hb.className = 'phints'; hb.style.display = 'none'; if (CIND[d[0]]) hb.style.marginLeft = CIND[d[0]] + 'px'; box.appendChild(hb); pHints[d[0]] = hb; }
+    if (d[0] in DDEF || d[0] === 'ansRate'){ var hb = document.createElement('div'); hb.className = 'phints'; hb.style.display = 'none'; if (CIND[d[0]]) hb.style.marginLeft = CIND[d[0]] + 'px'; box.appendChild(hb); pHints[d[0]] = hb; }
   });
   if (planHost) planBuild(planHost);
   document.getElementById('pReset').addEventListener('click', function(){ PDEF.forEach(function(d){ P[d[0]] = d[5]; }); pApply(); });
@@ -1570,7 +1603,7 @@ function setParams(obj){ paramsIn(obj); pApply(); }
   try { saved = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) { saved = null; }
   try { localStorage.removeItem('cloud.couple.v1'); } catch (e) {}   // the coupling of round 26 is gone
   if (saved && typeof saved === 'object'){
-    if (saved._v === 27){
+    if (saved._v === 27 || saved._v === 28){   // 27: same distances (the broadcast then started with the answers)
       PDEF.forEach(function(d){ var v = +saved[d[0]]; if (d[0] in saved && isFinite(v)) P[d[0]] = Math.min(d[3], Math.max(d[2], v)); });
       chainApply();
     } else {
@@ -1579,6 +1612,7 @@ function setParams(obj){ paramsIn(obj); pApply(); }
       var oSp = +saved.topSpan;   // even older: topSpan becomes the first arrival, topDwell is dropped
       if (!('topFirst' in saved) && 'topSpan' in saved && isFinite(oSp) && oSp !== 0.7)
         old.topFirst = Math.min(8.40, Math.max(6.85, LT1_ - oSp / 0.70 * (LT1_ - LT0_)));
+      if (!('bcStart' in old) && 'streamShift' in old) old.bcStart = old.streamShift;   // no answers phase back then
       for (var kt in TDEF) if (!(kt in old) || !isFinite(+old[kt])) old[kt] = TDEF[kt];
       paramsIn(old);
     }
