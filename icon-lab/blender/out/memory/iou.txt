@@ -1,0 +1,3 @@
+head IoU 0.8763
+piece IoU 0.5716
+frame: union bbox of head + piece scaled to the reference bbox; head = traced body mask (socket notch included)

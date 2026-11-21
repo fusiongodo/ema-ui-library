@@ -1,7 +1,10 @@
-"""Icon #40 memory, round 2 (close to ref-memory-problems.png): the shared soft head
-(symptom_kit.soft_head, profile facing right) with a clean, shallow jigsaw socket in the top of
-the skull (even walls, smooth floor), and the matching lilac jigsaw piece floating above right,
-slightly tilted. HEAD_ONLY=1 renders the head alone (soft-head test).
+"""Icon #40 memory, final (brief 50): classic jigsaw piece (2 tabs, 2 blanks; memory_sketches.make_piece)
+and a hole of the same outline at the old socket place. The head outline has the old traced X notch
+closed (icons/memory_fill.py -> memory_trace/head_fill.npz); the hole re-cuts the notch.
+Round 3 (brief 48): head and jigsaw piece TRACED from
+ref-memory-problems.png (icons/memory_trace.py -> icons/memory_trace/fields.npz) and inflated to
+clay (symptom_kit.inflate_outline). Camera looks straight at the traced plane, so the silhouette
+is the reference 1:1. Socket: traced dark area, carved shallow with even walls. Ear: traced relief pad (symptom_kit.ref_ear).
 Run: Blender -b --factory-startup --python icons/memory.py -- <out_dir>
 """
 import math
@@ -9,92 +12,76 @@ import os
 import sys
 
 import numpy as np
-from mathutils import Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import clay_theme as ct  # noqa: E402
 import sdf_kit as k  # noqa: E402
 import symptom_kit as sk  # noqa: E402
+sys.path.insert(0, HERE)
+import memory_sketches as ms  # noqa: E402
 
-HEAD_ONLY = bool(os.environ.get("HEAD_ONLY"))
-ELEV = 4.0
-YAW = -14.0                               # head turned a little away: more skull, as the reference
 LILAC = ("#B7A6EA", ("#D2C7F4", 0.45), ("#8F7BD0", 0.55))
-PIECE_S = 0.84                            # jigsaw size (1.0: knob centres 0.21 from the middle)
-# socket frame on the skull: outward normal N (top, a little to the camera side), in-plane roll
-SOCKET_N = np.array([0.10, -0.55, 0.83])
-SOCKET_ROLL = 20.0
-SOCKET_GROW = 1.22                        # socket a little larger than the piece
-PIECE_C = np.array([0.46, -0.30, 1.17])
-PIECE_ROT = (-35.0, 8.0)                 # in-plane roll (deg), turn about Z (deg)
-
-
-def piece_sdf2(u, v, s=PIECE_S):
-    """Jigsaw cross as the reference: square-ish centre, four arms, each a slight neck that
-    ends in a round knob."""
-    u, v = u / s, v / s
-    d = k.rrect(u, v, 0.13, 0.13, 0.05)
-    d = k.smin(d, k.rrect(u, v, 0.20, 0.078, 0.03), 0.03)
-    d = k.smin(d, k.rrect(u, v, 0.078, 0.20, 0.03), 0.03)
-    for cu, cv in ((0.225, 0), (-0.225, 0), (0, 0.225), (0, -0.225)):
-        d = k.smin(d, np.hypot(u - cu, v - cv) - 0.105, 0.03)
-    return d * s
-
-
-def _frame():
-    n = SOCKET_N / np.linalg.norm(SOCKET_N)
-    e1 = np.array([1.0, 0.0, 0.0])
-    e1 = e1 - (e1 @ n) * n
-    e1 /= np.linalg.norm(e1)
-    e2 = np.cross(n, e1)
-    a = math.radians(SOCKET_ROLL)
-    return n, math.cos(a) * e1 + math.sin(a) * e2, -math.sin(a) * e1 + math.cos(a) * e2
-
-
-def socket_sdf(P):
-    n, e1, e2 = _frame()
-    Q = P - sk.SOFT_CRAN_C
-    d2 = piece_sdf2(Q @ e1, Q @ e2, PIECE_S * SOCKET_GROW)
-    return np.maximum(d2, 0.1 - Q @ n)          # only the outer side of the skull
-
-
-def piece_sdf(P):
-    Q = P - PIECE_C
-    r, t = (math.radians(a) for a in PIECE_ROT)
-    x = math.cos(t) * Q[..., 0] + math.sin(t) * Q[..., 1]
-    y = -math.sin(t) * Q[..., 0] + math.cos(t) * Q[..., 1]
-    z = Q[..., 2]
-    u = math.cos(r) * x + math.sin(r) * z
-    v = -math.sin(r) * x + math.cos(r) * z
-    return sk.smax(piece_sdf2(u, v), np.abs(y) - 0.045, 0.035)
+SCALE = 1.5 / 366                 # world units per reference px
+ORIGIN = (183.0, 183.0)
+SOCKET_GROW = 1.0                 # px: hole outline incl. walls
+PIECE_ROT = (-12, 0, 21)          # half of sketch A2 (-22, 0, 38): a little thickness shows
+PIECE_SHIFT = (10.0, -24.0)       # px from the reference bbox centre: clear gap above the closed skull
+BBOX = 1.31                       # classic piece: bbox side / square side (one tab per axis)
+HOLE_C = (188.0, 139.0)           # px: square centre of the hole (old socket place; top tab crosses the outline,
+                                  # notch cut into the outline by icons/memory_fill.py with the same numbers)
+HOLE_K = 0.9                      # hole size / piece size
+SOCKET_DEPTH = 0.10
 
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     out_dir = argv[0] if argv else os.path.join(os.path.dirname(HERE), "out", "memory")
     os.makedirs(out_dir, exist_ok=True)
+    F = np.load(os.path.join(HERE, "memory_trace", "fields.npz"))
     ct.reset_scene()
-    head, f = sk.soft_head(socket=None if HEAD_ONLY else socket_sdf)
-    objs = [head]
-    if not HEAD_ONLY:
-        sk.add_cavity(head.data.materials[0], sk.SOFT_CRAN_C + 0.45 * _frame()[0], 0.42,
-                      strength=0.35, dist=0.08)
-        piece = sk.sdf_mesh("Piece", piece_sdf, PIECE_C - 0.4, PIECE_C + 0.4, 0.01, 0.004)
-        k.set_colors(piece, k.graded(LILAC[0], LILAC[1], LILAC[2], k.normals(piece.data)[:, 2]), (0, 0, 1))
-        piece.data.materials.append(k.zone_material("ClayLilac", 0.2))
-        objs.append(piece)
-    Y = Matrix.Rotation(math.radians(-YAW), 4, "Z")
-    for o in objs:
-        o.matrix_world = Y
-    import bpy
-    bpy.context.view_layer.update()
-    for o in objs:
-        o.data.transform(o.matrix_world)
-        o.matrix_world = Matrix()
-    k.tilt(objs, ELEV)
+    FH = np.load(os.path.join(HERE, "memory_trace", "head_fill.npz"))
+    ys, xs = np.nonzero(F["piece"] > 0)                   # reference piece bbox -> centre, size
+    side = 0.5 * ((xs.max() - xs.min()) + (ys.max() - ys.min())) / BBOX          # px, square side
+    pc = (0.5 * (xs.max() + xs.min()), 0.5 * (ys.max() + ys.min()))
+    off = 0.5 * (BBOX - 1) * side                         # square centre sits left / below the bbox centre
+    hole = ms.signed_distance(ms.jigsaw_mask(HOLE_C, HOLE_K * side, ms.CLASSIC), 1.0)
+    sock = sk.field_sampler(hole + SOCKET_GROW, SCALE, ORIGIN)
+
+    E = np.load(os.path.join(HERE, "memory_trace", "ear.npz"))
+    ear = sk.ref_ear(E["relief"], int(E["ss"]), SCALE, ORIGIN)   # traced relief ear (trace step)
+    _, height, _ = sk.pillow_f(FH["head_h2"], SCALE, ORIGIN)
+
+    def extra(f):
+        def g(P):
+            d = f(P)
+            d = ear(P, d)
+            hh = height(P)
+            floor = -sk.smax(hh - SOCKET_DEPTH, 0.45 * hh, 0.04)     # shallow, even depth, no crease in the floor
+            carve = np.maximum(-sock(P), P[..., 1] - floor)
+            return sk.smax(d, -carve, 0.012)
+        return g
+
+    head, _ = sk.inflate_outline("Head", FH["head"], SCALE, ORIGIN, extra=extra, h2=FH["head_h2"], voxel=0.0038, h=0.0076)
+    head.data.materials.append(sk.head_material())
+    sk.ref_ear_tint(head, head.data.materials[0], E["light"], E["dark"], int(E["ss"]), SCALE, ORIGIN)
+    c = np.array([(HOLE_C[0] - ORIGIN[0]) * SCALE, 0.0, (ORIGIN[1] - HOLE_C[1]) * SCALE])
+    co = k.get_co(head.data)
+    near = co[np.hypot(co[:, 0] - c[0], co[:, 2] - c[2]) < 0.03]
+    c[1] = near[:, 1].min()
+    sk.add_cavity(head.data.materials[0], c, 0.16, strength=0.9, dist=0.09)
+
+    piece = ms.make_piece(ms.CLASSIC, side * SCALE, PIECE_ROT,
+                          ms.world((pc[0] - off + PIECE_SHIFT[0], pc[1] + off + PIECE_SHIFT[1]), -0.32))      # floats in front of the head
+    objs = [head, piece]
+    k.tilt(objs, 0.0)                                     # camera straight onto the traced plane
     ct.setup_scene(objs)
     sk.pain_lights()
+    import bpy                                            # icon-level light: softer, brighter below
+    bpy.data.objects["Fill"].data.energy *= 2.1
+    bpy.data.objects["Key"].data.energy *= 0.85
+    ramp = next(n for n in bpy.context.scene.world.node_tree.nodes if n.type == "VALTORGB")
+    ramp.color_ramp.elements[0].color = ct.srgb_hex_to_linear("#D8D4D0")
     sk.finish(objs, out_dir, "memory", {"Head": (1, 0, 0), "Piece": (0, 0, 1)})
 
 

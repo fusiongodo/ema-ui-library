@@ -631,3 +631,129 @@ def soft_head(name="Head", voxel=0.0065, **kw):
     obj = sdf_mesh(name, f, HEAD_LO, HEAD_HI, 0.012, voxel)
     obj.data.materials.append(head_material("ClaySoftHead"))
     return obj, f
+
+
+# ---------------------------------------------------------------- trace + inflate (brief 48)
+def trace_mask(png, rule, **kw):
+    """Mask from a reference png (see trace_kit.trace_mask; needs PIL + scipy, so run it with the
+    system python in icons/<id>_trace.py and hand the saved fields to inflate_outline)."""
+    import trace_kit
+    return trace_kit.trace_mask(png, rule, **kw)
+
+
+def field_sampler(F, scale, origin):
+    """Bilinear lookup of an image field (h, w) at world points: image x -> X, image up -> Z,
+    `origin` (px x, px y) -> world origin, `scale` world units per px."""
+    F = np.asarray(F, dtype=np.float64)
+    h, w = F.shape
+
+    def s(P):
+        x = np.clip(P[..., 0] / scale + origin[0], 0, w - 1.001)
+        y = np.clip(origin[1] - P[..., 2] / scale, 0, h - 1.001)
+        x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int)
+        fx, fy = x - x0, y - y0
+        return ((F[y0, x0] * (1 - fx) + F[y0, x0 + 1] * fx) * (1 - fy)
+                + (F[y0 + 1, x0] * (1 - fx) + F[y0 + 1, x0 + 1] * fx) * fy) * scale
+    return s
+
+
+def inflate_f(sd, scale, origin, R=None, half=None):
+    """Implicit of a traced outline inflated to clay. sd: distance field in px, positive inside.
+    Cross-section: quarter circle of radius R at the rim (z = sqrt(d(2R - d))), flat beyond;
+    half = half thickness (default R: a pillow). R default = 0.9 x the largest inside distance.
+    Depth is along Y, the outline lies in the XZ plane (camera looks straight at it)."""
+    d2 = field_sampler(sd, scale, origin)
+    R = R if R is not None else 0.9 * float(np.max(sd)) * scale
+    half = half if half is not None else R
+
+    def f(P):
+        qa = R - d2(P)
+        qb = np.abs(P[..., 1]) - (half - R)
+        return np.hypot(np.maximum(qa, 0), np.maximum(qb, 0)) + np.minimum(np.maximum(qa, qb), 0) - R
+    return f, R, half
+
+
+def pillow_f(h2, scale, origin):
+    """Implicit of a smooth pillow from trace_kit.pillow_h2 (squared height, px^2): the body is
+    y^2 <= h^2(x, z). Returned as a first-order distance (f / |grad f|), so it projects and blends
+    like the SDFs. Also returns the height sampler (world units, 0 outside) and the max height."""
+    h2 = np.asarray(h2, dtype=np.float64)
+    gy, gx = np.gradient(h2)
+    s2 = field_sampler(h2, scale, origin)
+    sg = field_sampler(np.hypot(gx, gy), scale, origin)
+
+    def f(P):
+        v = P[..., 1] ** 2 - s2(P) * scale
+        return v / np.sqrt(4 * P[..., 1] ** 2 + sg(P) ** 2 + 1e-9)
+
+    def height(P):
+        return np.sqrt(np.maximum(s2(P) * scale, 0))
+    return f, height, math.sqrt(float(h2.max())) * scale
+
+
+def inflate_outline(name, sd, scale, origin, R=None, half=None, extra=None, voxel=0.006, h=0.012,
+                    h2=None):
+    """Mesh of inflate_f (rounded slab), or of pillow_f when h2 is given (soft body without
+    creases). extra(f) -> f lets the icon carve or add (socket, ear)."""
+    if h2 is not None:
+        f, _, half = pillow_f(h2, scale, origin)
+    else:
+        f, R, half = inflate_f(sd, scale, origin, R, half)
+    if extra:
+        f = extra(f)
+    ys, xs = np.nonzero(np.asarray(sd) > 0)
+    m = 0.06
+    lo = ((xs.min() - origin[0]) * scale - m, -half - m, (origin[1] - ys.max()) * scale - m)
+    hi = ((xs.max() - origin[0]) * scale + m, half + m, (origin[1] - ys.min()) * scale + m)
+    return sdf_mesh(name, f, np.array(lo), np.array(hi), h, voxel), f
+
+
+def ref_ear(relief, ss, scale, origin):
+    """Ear as on the reference tiles: a soft low pad traced from the reference
+    (trace_kit.ear_relief -> height field in ref px at ss x resolution), laid onto the camera
+    side (y < 0) of a traced head. Returns add(P, d) -> d with the ear on it; use it inside the
+    `extra` of inflate_outline: the head surface is pushed out by the relief height."""
+    e = field_sampler(np.asarray(relief, dtype=np.float64), scale / ss, (origin[0] * ss - 0.5, origin[1] * ss - 0.5))
+
+    def add(P, d):
+        return np.where(P[..., 1] < 0, d - e(P) * ss, d)
+    return add
+
+
+def ref_ear_tint(obj, mat, light, dark, ss, scale, origin, light_w=0.9, dark_w=0.75,
+                 hex_light="#FFFFFF", hex_dark="#A99C91"):
+    """Local paint for ref_ear (trace_kit.ear_tint fields): base colour of `mat` mixed toward
+    hex_dark by dark_w x dark and toward hex_light by light_w x light, on the camera side only.
+    Stored per vertex in the colour attribute 'ear' (R = dark, G = light)."""
+    import sdf_kit as k
+    org = (origin[0] * ss - 0.5, origin[1] * ss - 0.5)
+    me = obj.data
+    co = k.get_co(me)
+    col = np.zeros((len(co), 4), dtype=np.float32)
+    front = co[:, 1] < 0
+    for i, F in ((0, dark), (1, light)):
+        col[:, i] = np.where(front, field_sampler(np.asarray(F, dtype=np.float64), scale / ss, org)(co) / (scale / ss), 0)
+    col[:, 3] = 1
+    a = me.color_attributes.new("ear", "FLOAT_COLOR", "POINT")
+    a.data.foreach_set("color", np.clip(col, 0, 1).ravel())
+    nt = mat.node_tree
+    L = nt.links
+    bsdf = nt.nodes["Principled BSDF"]
+    attr = nt.nodes.new("ShaderNodeAttribute")
+    attr.attribute_name = "ear"
+    sep = nt.nodes.new("ShaderNodeSeparateColor")
+    L.new(attr.outputs["Color"], sep.inputs["Color"])
+    for ch, w, hx in (("Red", dark_w, hex_dark), ("Green", light_w, hex_light)):
+        src = bsdf.inputs["Base Color"].links[0].from_socket
+        f = nt.nodes.new("ShaderNodeMath")
+        f.operation = "MULTIPLY"
+        f.use_clamp = True
+        f.inputs[1].default_value = w
+        L.new(sep.outputs[ch], f.inputs[0])
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        mix.inputs["B"].default_value = ct.srgb_hex_to_linear(hex_dark if ch == "Red" else hex_light)
+        L.new(f.outputs["Value"], mix.inputs["Factor"])
+        L.new(src, mix.inputs["A"])
+        L.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
+    return mat
