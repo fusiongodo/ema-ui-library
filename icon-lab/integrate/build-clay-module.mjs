@@ -27,13 +27,14 @@ const CLAY = {
   "word-game": 52, "arithmetic": 52,
   "morning": 52, "noon": 52, "evening": 52, "fatigue": 52, "thirst": 52,
   "resting-heart": 60, "hrv": 60, "finding": 52, "flask": 52,
+  "memory": 52, "cough": 52, "confusion": 52,
   "protocols-folder": 52, "protocol-capsule": 52, "protocol-supplement-tab": 52, "protocol-softgel": 52, "protocol-group": 52,
 };
 /* a render other than <id>-on-tile.png: the approved variant (B for the three times of day) */
 const FILE = { "morning": "morning-on-tile-b.png", "noon": "noon-on-tile-b.png", "evening": "evening-on-tile-b.png",
-  "protocol-group": "protocol-group-c4-on-tile.png" };
+  "protocol-group": "protocol-group-c4-on-tile.png", "thirst": "thirst-drink-on-tile.png" };
 /* a render in another folder than out/<id>/: the approved variant (group tile: idea C4, the floating cluster) */
-const DIR = { "protocol-group": "protocol-group-c4" };
+const DIR = { "protocol-group": "protocol-group-c4", "thirst": "thirst-drink" };   // thirst: the person drinking (Alex, 21 Nov), not the glass
 
 /* object renders without a tile, by display box in Studio (px, width × height): the setup card on Protocols (week-box) and,
    closed, the status card after setup ("Today · all as planned", week-box-closed, the same box),
