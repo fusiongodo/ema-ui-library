@@ -448,3 +448,9 @@ Measured for Alex's case (leaving pair equal to arriving pair): no star lies; at
 Known: falls last up to 1.3 s in that case because landing still keeps its old order. Leaving the distribution late lets the heaps stand still. The panel is 2.6 screens long.
 
 Next (round 31): the front part in Alex's model: length of the turning cloud as a duration, cadence for outside to inside.
+
+## Round 31: loop over a range, renaming (21 Nov)
+
+- Loop: I sets the start at the playhead, O the end, L switches the loop off and on (with or without Shift). Two handles on the time axis, a button "Schleife" under the axis. The film keeps looping while sliders are changed. Kept across reloads.
+- At Alex's wish "Geben" is now "Von aussen nach innen" and "Antworten" is "Von innen nach aussen" everywhere (in the page with the German sharp s).
+- No reviewer for this round, at Alex's wish: small control tasks go without one.

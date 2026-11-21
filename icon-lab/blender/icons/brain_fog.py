@@ -21,7 +21,7 @@ ELEV = 6.0
 PINK, PINK_MID = "#F5B3C0", "#E99AA9"   # round 1f: lighter pastel pink, less salmon
 FOG, FOG_CORE = "#EEEAF3", "#C9C2DA"      # round 1f: soft white-grey, lavender tint, mostly opaque
 PINK_LIGHT = "#FBD3DB"
-GYRUS_R = 0.040                            # round 1e: 4 % of brain width
+GYRUS_R = 0.054                            # round 1e: 4 % of brain width
 
 
 def cerebrum_base(P):
@@ -48,7 +48,7 @@ def _grad(f, p, e=1e-4):
     return g / max(np.linalg.norm(g), 1e-9)
 
 
-def gyri_paths(n_max=40, spacing=0.090, step=0.008, seed=11):
+def gyri_paths(n_max=40, spacing=0.120, step=0.008, seed=11):
     """Round 1e: rope gyri as tubes. Greedy streamline packing on the cerebrum surface: each
     tube walks both ways from a seed with a sinusoidally varying turn rate (meander) and stops
     where it would come closer than `spacing` to another tube (or to its own older part)."""

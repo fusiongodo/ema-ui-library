@@ -36,6 +36,17 @@ body{overflow-x:hidden}
   text-align:center;pointer-events:none;font-variant-numeric:tabular-nums}
 .mark::after{content:"";display:block;width:1px;height:3px;margin:1px auto 0;background:currentColor}
 .keys{display:none}
+.loopw{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;--th:8px}
+.loopw[hidden]{display:none}
+.lstrip{position:absolute;top:50%;height:8px;transform:translateY(-50%);background:var(--accent);opacity:.22;border-radius:2px}
+.lh{position:absolute;top:50%;width:24px;height:28px;transform:translate(-50%,-50%);cursor:ew-resize;touch-action:none;pointer-events:auto}
+.lh::before{content:"";position:absolute;top:7px;bottom:7px;width:4px;border:2px solid var(--accent)}
+.lh-a::before{left:10px;border-right:none}
+.lh-b::before{right:10px;border-left:none}
+.r2btns{display:flex;gap:6px;flex:none}
+#step{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn.loopb{font-variant-numeric:tabular-nums}
+.btn.loopb.on{color:var(--accent);border-color:var(--accent)}
 .btn{font:inherit;font-size:12px;color:var(--ink);background:var(--btn);border:1px solid var(--btnline);
   border-radius:999px;height:28px;padding:0 12px;cursor:pointer;white-space:nowrap}
 .btn.icon{width:28px;padding:0;display:inline-flex;align-items:center;justify-content:center}
@@ -133,12 +144,12 @@ body{overflow-x:hidden}
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path id="playIcon" fill="currentColor" d="M2 1l9 5-9 5z"/></svg>
       </button>
       <button class="btn speed" id="speed" aria-label="Geschwindigkeit 1&times;">1&times;</button>
-      <span class="scrubw"><input type="range" id="scrub" min="0" max="13.8" step="0.01" value="0" aria-label="Zeit"><span class="marks" id="marks" aria-hidden="true"></span></span>
+      <span class="scrubw"><input type="range" id="scrub" min="0" max="13.8" step="0.01" value="0" aria-label="Zeit"><span class="marks" id="marks" aria-hidden="true"></span><span class="loopw" id="loopw" hidden><span class="lstrip" id="lstrip"></span><span class="lh lh-a" id="lhA" aria-label="Schleife Anfang"></span><span class="lh lh-b" id="lhB" aria-label="Schleife Ende"></span></span></span>
       <span class="time" id="time">0.0 s</span>
     </div>
     <div class="row2">
       <span id="step">Ein Stern</span>
-      <button class="btn again" id="again" hidden>Noch mal</button>
+      <span class="r2btns"><button class="btn loopb" id="loopBtn" aria-pressed="false">Schleife</button><button class="btn again" id="again" hidden>Noch mal</button></span>
     </div>
     <div class="side">
     <details class="panel" id="panel" open>
@@ -150,7 +161,7 @@ body{overflow-x:hidden}
         <button class="btn" id="pCopy">Werte kopieren</button>
       </div>
       <div class="pline" id="pLine">alles Standard</div>
-      <div class="keys">Leertaste Play/Pause &middot; Pfeile 0,1 s &middot; Shift+1 bis 9 Marke setzen &middot; 1 bis 9 springen</div>
+      <div class="keys">Leertaste Play/Pause &middot; Pfeile 0,1 s &middot; Shift+1 bis 9 Marke setzen &middot; 1 bis 9 springen &middot; I / O Schleife von / bis &middot; L Schleife aus</div>
       </div>
     </details>
     </div>
@@ -180,7 +191,7 @@ var COL_WARM = hex('#FFD27A'), COL_CHARGED = hex('#FFF1C9'),
 var BG = hex('#0B1120');
 
 var STEPS = [
-  [0.0,'Ein Stern'],[1.5,'Mehr und mehr'],[3.3,'Einige geben']
+  [0.0,'Ein Stern'],[1.5,'Mehr und mehr'],[3.3,'Von au\u00dfen nach innen']
 ];  // the later steps are appended once the rain / ring times are known (see T_FALL0, R0)
 
 function hex(h){ var n = parseInt(h.slice(1),16); return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]; }
@@ -400,7 +411,7 @@ givers.forEach(function(g, k){ S[g].give = GIVE_T[k]; });
 var CEN_SZ = [30, 12.5, 12.5, 10, 10], CEN_B = [0.5, 0.2, 0.2, 0.1, 0.1];
 var GIVE_A = GIVE_T.map(function(x){ return x + SPARK_DUR; });
 GIVE_LOG.forEach(function(g, k){ g.arr = GIVE_A[k]; });
-STEPS.push([4.2, 'Das Zentrum antwortet'], [5.2, 'Getroffen, aufsteigen']);
+STEPS.push([4.2, 'Von innen nach au\u00dfen'], [5.2, 'Getroffen, aufsteigen']);
 // a giver is fully lit 0.3 s before it gives (its ray starts 0.15 s before): move only its fade-in earlier,
 // same 0.5 s duration, never before 1.2 s (the hero stays alone until then)
 var fadeMoved = [];
@@ -431,11 +442,11 @@ var PDEF = [
   ['riseAcc',   'Aufstieg: Beschleunigung',        0.5, 3.0, 0.1,  1.0],
   ['riseVmax',  'Aufstieg: H\u00f6chsttempo',          0.5, 3.0, 0.1,  1.0],
   // the timetable chain: each slider sets the distance to its predecessor (defaults: today's exact times, set below)
-  ['giveStart', 'Geben beginnt',                   0,     3.00, 0.05, 0],
-  ['giveCount', 'Wie viele geben',                 4,     40,   1,    18],
-  ['giveSpan',  'Geben dauert',                    0.50,  5.00, 0.05, GIVE_SPAN],
-  ['streamShift', 'Antworten beginnen',            0.75,  3.00, 0.05, 0],
-  ['ansRate',   'Antworten pro Sekunde',           1,     20,   0.5,  5],
+  ['giveStart', 'Von au\u00dfen nach innen: Beginn', 0,     3.00, 0.05, 0],
+  ['giveCount', 'Von au\u00dfen nach innen: wie viele', 4,     40,   1,    18],
+  ['giveSpan',  'Von au\u00dfen nach innen: Dauer', 0.50,  5.00, 0.05, GIVE_SPAN],
+  ['streamShift', 'Von innen nach au\u00dfen: Beginn', 0.75,  3.00, 0.05, 0],
+  ['ansRate',   'Von innen nach au\u00dfen: pro Sekunde', 1,     20,   0.5,  5],
   ['bcStart',   'Broadcast beginnt',               0,     4.00, 0.05, 0],
   ['hitLast',   'Broadcast endet (letzter Treffer)', 1.60, 5.00, 0.05, 0],
   // five staggers (first / last each): leaving the cloud, at the line, leaving the line, in the heaps, leaving the heaps
@@ -862,7 +873,7 @@ function stepsBuild(){
   var G = GSH; STEPS.length = 0;
   STEPS.push([0.0, 'Ein Stern'], [1.5, 'Mehr und mehr']);
   if (G >= 0.30) STEPS.push([3.30, 'Die Wolke kreist']);
-  STEPS.push([3.30 + G, 'Einige geben'], [TT.streamShift + G, 'Das Zentrum antwortet']);
+  STEPS.push([3.30 + G, 'Von au\u00dfen nach innen'], [TT.streamShift + G, 'Von innen nach au\u00dfen']);
   if (P.bcStart >= 0.30 - 1e-9) STEPS.push([TT.bcStart + G, 'Der Broadcast']);
   STEPS.push(
     [Math.round(rs * 10) / 10 + G, 'Getroffen, aufsteigen'], [Math.round(T_FALL0 * 10) / 10 + G, 'Regen, zwei Glocken'],
@@ -1603,19 +1614,30 @@ function ui(){
   stepEl.textContent = performance.now() < markMsgUntil ? markMsg : name;
   playIcon.setAttribute('d', playing ? 'M2 1h3v10H2zM7 1h3v10H7z' : 'M2 1l9 5-9 5z');
   playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Abspielen');
-  again.hidden = cur < TEF();
+  again.hidden = loopOn() || cur < TEF();
+  if (typeof loopDraw === 'function') loopDraw();
 }
 function frame(now){
   if (!playing) return;
-  cur = Math.min(TEF(), curAnchor + Math.max(0, now - t0wall) / 1000 * speed);
+  var raw = curAnchor + Math.max(0, now - t0wall) / 1000 * speed;
+  if (loopOn()){
+    // loop: at the range end (or the film end, if the range reaches past it) back to the range start, no pause.
+    // A run started behind the range plays to the film end first, a run started before it plays into it.
+    var la = loopA(), lb = loopB(), endAt = curAnchor < lb ? lb : TEF();
+    if (raw >= endAt){
+      cur = raw >= lb && lb - la > 1e-6 ? la + ((raw - endAt) % (lb - la)) : la;
+      t0wall = now; curAnchor = cur;
+    } else cur = raw;
+  } else cur = Math.min(TEF(), raw);
   render(cur);
-  if (cur >= TEF()) playing = false;
+  if (!loopOn() && cur >= TEF()) playing = false;
   ui();
   if (playing) raf = requestAnimationFrame(frame);
 }
-function play(from){
+function play(from, keep){
   if (from !== undefined) cur = from;
-  if (cur >= TEF()) cur = 0;
+  if (loopOn()){ if (!keep && (cur < loopA() || cur >= loopB())) cur = loopA(); }   // a start outside the loop jumps in
+  else if (cur >= TEF()) cur = 0;
   playing = true;
   anchor();
   cancelAnimationFrame(raf);
@@ -1664,18 +1686,18 @@ function pShow(){
 }
 // written-out notes under the timetable sliders (only when they apply; the value on the right keeps the set number)
 var pHints = {};
-var CPNAME = { giveStart: 'der Kamerafahrt', streamShift: 'Geben', bcStart: 'Antworten', hitLast: 'Broadcast', startFirst: 'Broadcast', startLast: 'Start',
+var CPNAME = { giveStart: 'der Kamerafahrt', streamShift: 'au\u00dfen-innen', bcStart: 'innen-au\u00dfen', hitLast: 'Broadcast', startFirst: 'Broadcast', startLast: 'Start',
   topFirst: 'Start', topLast: 'Linie an', fallFirst: 'Linie an', fallLast: 'Linie ab', landFirst: 'Linie ab',
   landLast: 'Verteilung an', ringFirst: 'Verteilung an', ringLast: 'Verteilung ab' };
 function pHintList(k){
   var h = [];
-  if (k === 'streamShift' && HELD > 0) h.push(HELD === 1 ? '1 Geber startet sp\u00e4ter: erst kommt sein eigenes Paket an' : HELD + ' Geber starten sp\u00e4ter: erst kommt ihr eigenes Paket an');
-  if (k === 'giveCount' && GIVE_NEAR > 0) h.push(GIVE_NEAR === 1 ? '1 Geber steht nah am Bildrand' : GIVE_NEAR + ' Geber stehen nah am Bildrand');
+  if (k === 'streamShift' && HELD > 0) h.push(HELD === 1 ? '1 Stern sendet nach au\u00dfen sp\u00e4ter: erst kommt sein eigenes Paket innen an' : HELD + ' Sterne senden nach au\u00dfen sp\u00e4ter: erst kommt ihr eigenes Paket innen an');
+  if (k === 'giveCount' && GIVE_NEAR > 0) h.push(GIVE_NEAR === 1 ? '1 Stern am Bildrand' : GIVE_NEAR + ' Sterne am Bildrand');
   if (k === 'giveSpan' && GIVE_LATE > 0) h.push(GIVE_LATE === 1 ? '1 Paket kommt an, wenn das Zentrum schon verblasst ist' : GIVE_LATE + ' Pakete kommen an, wenn das Zentrum schon verblasst ist');
   if (k === 'ansRate'){
     var nA = STREAM.nA;
-    if (P.bcStart === 0) h.push('Wirkt erst, wenn der Broadcast sp\u00e4ter beginnt als die Antworten.');
-    else h.push((nA === 0 ? 'Keine einzelne Antwort' : nA === 1 ? '1 einzelne Antwort' : nA + ' einzelne Antworten') + ' in ' + (STREAM.TB - STREAM.T0).toFixed(2).replace('.', ',') + ' s, dann der Broadcast an ' + (N - nA) + ' Sterne');
+    if (P.bcStart === 0) h.push('Wirkt erst, wenn der Broadcast sp\u00e4ter beginnt als "von innen nach au\u00dfen".');
+    else h.push((nA === 0 ? 'Kein Stern einzeln' : nA === 1 ? '1 Stern einzeln' : nA + ' Sterne einzeln') + ' von innen nach au\u00dfen in ' + (STREAM.TB - STREAM.T0).toFixed(2).replace('.', ',') + ' s, dann der Broadcast an ' + (N - nA) + ' Sterne');
   }
   var nS = function(n, one, many){ return n === 1 ? one : n + many; };
   if (k === 'startFirst' && START_HELD > 0) h.push(nS(START_HELD, '1 Stern startet sp\u00e4ter: er ist noch nicht getroffen', ' Sterne starten sp\u00e4ter: sie sind noch nicht getroffen'));
@@ -1705,7 +1727,7 @@ function planPos(el, t0, t1){ var x0 = planX(t0), x1 = planX(t1); el.style.left 
 function planBuild(host){
   planEl = document.createElement('div'); planEl.className = 'plan'; planEl.id = 'plan';
   var body = document.createElement('div'); body.className = 'pbody';
-  [['geben', 'give'], ['Strahlen', 'stream'], ['Start', 'start'], ['Linie an', 'top'], ['Linie ab', 'fall'], ['Verteilung an', 'land'], ['Verteilung ab', 'ring']].forEach(function(r){
+  [['au\u00dfen-innen', 'give'], ['innen-au\u00dfen', 'stream'], ['Start', 'start'], ['Linie an', 'top'], ['Linie ab', 'fall'], ['Verteilung an', 'land'], ['Verteilung ab', 'ring']].forEach(function(r){
     var row = document.createElement('div'); row.className = 'prow2';
     var lab = document.createElement('span'); lab.className = 'plab'; lab.textContent = r[0];
     var bar = document.createElement('span'); bar.className = 'pbar pbar-' + r[1];
@@ -1743,7 +1765,7 @@ function planDraw(){
   var tA = PLAN_TA, tB = planEnd(), k0 = Math.ceil(tA), k1 = Math.floor(tB), st = (k1 - k0 + 1) > 9 ? 2 : 1;
   planParts.axis.textContent = '';
   for (var k = k0; k <= k1; k += st){ var m = document.createElement('span'); m.textContent = String(k); m.style.left = (planX(k) * 100).toFixed(3) + '%'; planParts.axis.appendChild(m); }
-  planParts.text.textContent = PLAN.giveN + ' geben in ' + planNum(PLAN.giveSpan) + ' s \u00b7 ' + (PLAN.nAns > 0 ? PLAN.nAns + (PLAN.nAns === 1 ? ' Antwort' : ' Antworten') + ', ' : '') + 'Broadcast ' + planNum(PLAN.bcDur) + ' s \u00b7 '
+  planParts.text.textContent = PLAN.giveN + ' von au\u00dfen nach innen in ' + planNum(PLAN.giveSpan) + ' s \u00b7 ' + (PLAN.nAns > 0 ? PLAN.nAns + ' von innen nach au\u00dfen, ' : '') + 'Broadcast ' + planNum(PLAN.bcDur) + ' s \u00b7 '
     + 'Flug ' + planNum(PLAN.dur.flight[0]) + ' bis ' + planNum(PLAN.dur.flight[1]) + ' s \u00b7 an der Linie ' + planNum(PLAN.dur.atLine[0]) + ' bis ' + planNum(PLAN.dur.atLine[1])
     + ' s \u00b7 Fall ' + planNum(PLAN.dur.fall[0]) + ' bis ' + planNum(PLAN.dur.fall[1]) + ' s \u00b7 in der Verteilung ' + planNum(PLAN.dur.below[0]) + ' bis ' + planNum(PLAN.dur.below[1])
     + ' s \u00b7 Film endet ' + planNum(PLAN.tEnd) + ' s';
@@ -1792,9 +1814,9 @@ function setParams(obj){ paramsIn(obj); pApply(); }
   // sections in film order (the copy line keeps the PDEF order)
   var PGROUPS = [
     ['Fahrplan', '', ['giveStart', 'giveCount', 'giveSpan', 'streamShift', 'ansRate', 'bcStart', 'hitLast', 'startFirst', 'startLast', 'topFirst', 'topLast', 'fallFirst', 'fallLast', 'landFirst', 'landLast', 'ringFirst', 'ringLast']],
-    ['Pakete nach innen', '', ['inThick', 'inLen']],
+    ['Pakete von au\u00dfen nach innen', '', ['inThick', 'inLen']],
     ['Zentrum', '', ['cSize', 'cBright', 'cPulse', 'cHalo', 'cHaloSize']],
-    ['Strahlen nach au\u00dfen', '', ['raysOut', 'outThick', 'outLen']],
+    ['Pakete von innen nach au\u00dfen', '', ['raysOut', 'outThick', 'outLen']],
     ['Aufstiegskurve', '', ['riseAcc', 'riseVmax'], 'Die Dauer des Aufstiegs steht im Fahrplan. Diese zwei Regler formen nur, wie ein Stern auf dem Weg beschleunigt.'],
     ['Glocken', '', ['bellGloss']]
   ];
@@ -1920,11 +1942,74 @@ function marksDraw(){
 var markMsg = '', markMsgUntil = 0, markTimer = 0;
 function markNote(txt){ markMsg = txt; markMsgUntil = performance.now() + 1000; ui(); clearTimeout(markTimer); markTimer = setTimeout(ui, 1010); }
 marksDraw();
+// loop over a range of the timeline: I / O set start / end to the film time, L switches it off and on (range kept).
+// Only a start: up to the film end; only an end: from 0. a > b swaps, at least LOOP_MIN long. Stored per viewer.
+var LKEY = 'cloud.loop.v1', LOOP = { on: false, a: null, b: null }, LOOP_MIN = 0.2;
+try { var lSaved = JSON.parse(localStorage.getItem(LKEY) || 'null');
+  if (lSaved && typeof lSaved === 'object'){ LOOP.on = !!lSaved.on; LOOP.a = isFinite(lSaved.a) && lSaved.a !== null ? +lSaved.a : null; LOOP.b = isFinite(lSaved.b) && lSaved.b !== null ? +lSaved.b : null; } } catch (er) {}
+function loopHas(){ return !!LOOP && (LOOP.a !== null || LOOP.b !== null); }
+function loopOn(){ return !!LOOP && LOOP.on && loopHas(); }
+function loopA(){ return LOOP.a === null ? 0 : Math.min(LOOP.a, Math.max(0, loopB() - LOOP_MIN)); }
+function loopB(){ return Math.min(TEF(), LOOP.b === null ? TEF() : LOOP.b); }   // a range behind a shorter film ends at the film end
+function loopSave(){ try { localStorage.setItem(LKEY, JSON.stringify(LOOP)); } catch (er) {} }
+function loopFix(fixed){   // swap, then keep LOOP_MIN (the side just set stays where it is if possible)
+  var a = LOOP.a, b = LOOP.b;
+  if (a !== null && b !== null && b < a){ LOOP.a = b; LOOP.b = a; a = LOOP.a; b = LOOP.b; fixed = fixed === 'a' ? 'b' : 'a'; }
+  var A = a === null ? 0 : a, B = b === null ? TEF() : b;
+  if (B - A < LOOP_MIN){
+    if (fixed === 'a'){ if (A + LOOP_MIN <= TEF()) LOOP.b = A + LOOP_MIN; else { LOOP.a = Math.max(0, TEF() - LOOP_MIN); LOOP.b = TEF(); } }
+    else { if (B - LOOP_MIN >= 0) LOOP.a = B - LOOP_MIN; else { LOOP.a = 0; LOOP.b = LOOP_MIN; } }
+  }
+  return fixed;
+}
+var loopBtn = document.getElementById('loopBtn'), loopW = document.getElementById('loopw'), lStrip = document.getElementById('lstrip'),
+    lhA = document.getElementById('lhA'), lhB = document.getElementById('lhB'), loopKey = '';
+function loopX(t){ return 'calc(var(--th) + (100% - 2 * var(--th)) * ' + Math.max(0, Math.min(1, t / TEF())).toFixed(5) + ')'; }
+function loopDraw(){
+  var on = loopOn(), a = on ? loopA() : 0, b = on ? loopB() : 0, key = on + ':' + a.toFixed(3) + ':' + b.toFixed(3) + ':' + TEF().toFixed(3);
+  if (key === loopKey) return; loopKey = key;
+  loopW.hidden = !on;
+  loopBtn.textContent = on ? 'Schleife ' + a.toFixed(1) + '\u2013' + b.toFixed(1) : 'Schleife';
+  loopBtn.classList.toggle('on', on); loopBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  if (on){ lhA.style.left = loopX(a); lhB.style.left = loopX(b); lStrip.style.left = loopX(a);
+    lStrip.style.width = 'calc((100% - 2 * var(--th)) * ' + Math.max(0, (b - a) / TEF()).toFixed(5) + ')'; }
+}
+function loopSet(a, b, on){
+  if (a !== undefined) LOOP.a = a === null ? null : Math.max(0, Math.min(TEF(), +a));
+  if (b !== undefined) LOOP.b = b === null ? null : Math.max(0, Math.min(TEF(), +b));
+  if (on !== undefined) LOOP.on = !!on;
+  loopFix(a !== undefined && b === undefined ? 'a' : 'b'); loopSave(); ui();
+}
+function loopToggle(){
+  if (!loopHas()){ var a = Math.max(0, cur - 1.5), b = Math.min(TEF(), cur + 1.5); LOOP.a = a; LOOP.b = b; LOOP.on = true; loopFix('a'); }
+  else LOOP.on = !LOOP.on;
+  loopSave(); markNote(LOOP.on ? 'Schleife an' : 'Schleife aus');
+}
+loopBtn.addEventListener('click', loopToggle);
+// handles: drag with mouse or touch (pointer capture); the playhead is not moved
+function loopDrag(h, side){
+  h.addEventListener('pointerdown', function(e){
+    e.preventDefault(); e.stopPropagation(); try { h.setPointerCapture(e.pointerId); } catch (er) {}
+    var r = loopW.getBoundingClientRect(), th = 8;
+    function mv(ev){
+      var t = Math.max(0, Math.min(1, (ev.clientX - r.left - th) / Math.max(1, r.width - 2 * th))) * TEF();
+      if (side === 'a'){ if (LOOP.b === null) LOOP.b = TEF(); LOOP.a = Math.min(t, LOOP.b - LOOP_MIN); }
+      else { if (LOOP.a === null) LOOP.a = 0; LOOP.b = Math.max(t, LOOP.a + LOOP_MIN); }
+      LOOP.a = Math.max(0, LOOP.a); LOOP.b = Math.min(TEF(), LOOP.b); loopFix(side); ui();
+    }
+    function up(){ h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); loopSave(); }
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+  });
+}
+loopDrag(lhA, 'a'); loopDrag(lhB, 'b');
+Object.defineProperty(window.__cloud, 'loop', { get: function(){ return { on: loopOn(), a: loopHas() ? loopA() : null, b: loopHas() ? loopB() : null }; } });
+window.__cloud.setLoop = function(a, b, on){ loopSet(a, b, on === undefined ? true : on); };
+loopDraw();
 window.__cloud.marks = function(){ var o = {}; for (var k in marks) o[k] = marks[k]; return o; };
 // time slider: dragging or clicking keeps the play state (playing resumes from the new position on release)
 var scrubResume = false;
 function scrubStart(){ if (playing){ scrubResume = true; pause(); } }
-function scrubEnd(){ if (scrubResume){ scrubResume = false; play(); } }
+function scrubEnd(){ if (scrubResume){ scrubResume = false; play(undefined, true); } }
 scrub.addEventListener('pointerdown', scrubStart);
 scrub.addEventListener('input', function(){ scrubStart(); seek(parseFloat(scrub.value)); });
 scrub.addEventListener('change', scrubEnd);
@@ -1951,6 +2036,16 @@ document.addEventListener('keydown', function(e){
       else { marks[mk] = cur; markNote('Marke ' + mk + ' \u00b7 ' + cur.toFixed(2) + ' s'); }
       marksSave(); marksDraw();
     } else if (marks[mk] !== undefined) seek(marks[mk]);   // play state kept (seek re-anchors while playing)
+    return;
+  }
+  if (e.code === 'KeyI' || e.code === 'KeyO' || e.code === 'KeyL'){
+    var tg = e.target; if (tg && (tg.tagName === 'TEXTAREA' || tg.isContentEditable || (tg.tagName === 'INPUT' && tg.type !== 'range'))) return;
+    e.preventDefault(); e.stopPropagation(); if (e.repeat) return;
+    if (e.code === 'KeyL'){ loopToggle(); return; }
+    var side = e.code === 'KeyI' ? 'a' : 'b';
+    if (side === 'a') LOOP.a = cur; else LOOP.b = cur;
+    LOOP.on = true; side = loopFix(side); loopSave();
+    markNote(side === 'a' ? 'Schleife ab ' + loopA().toFixed(2) + ' s' : 'Schleife bis ' + loopB().toFixed(2) + ' s');
     return;
   }
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){

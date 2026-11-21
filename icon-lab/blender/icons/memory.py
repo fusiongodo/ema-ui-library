@@ -1,7 +1,7 @@
-"""Icon #40 memory, round 1b (close to ref-memory-problems.png): the mannequin profile head
-(symptom_kit.profile_head, facing right) with a classic jigsaw-shaped socket cut into the top
-front of the skull, and a lilac plus-shaped jigsaw piece with round knobs floating above right,
-slightly tilted.
+"""Icon #40 memory, round 2 (close to ref-memory-problems.png): the shared soft head
+(symptom_kit.soft_head, profile facing right) with a clean, shallow jigsaw socket in the top of
+the skull (even walls, smooth floor), and the matching lilac jigsaw piece floating above right,
+slightly tilted. HEAD_ONLY=1 renders the head alone (soft-head test).
 Run: Blender -b --factory-startup --python icons/memory.py -- <out_dir>
 """
 import math
@@ -17,46 +17,56 @@ import clay_theme as ct  # noqa: E402
 import sdf_kit as k  # noqa: E402
 import symptom_kit as sk  # noqa: E402
 
+HEAD_ONLY = bool(os.environ.get("HEAD_ONLY"))
 ELEV = 4.0
-YAW = 8.0                                 # face turned a little toward the camera, as the reference
+YAW = -14.0                               # head turned a little away: more skull, as the reference
 LILAC = ("#B7A6EA", ("#D2C7F4", 0.45), ("#8F7BD0", 0.55))
-# socket outline in the view plane (x, z), carved from the camera side down to y = SOCKET_Y
-SOCKET = dict(x0=-0.06, x1=0.36, z0=0.64, knob_in=(0.15, 0.62, 0.075), tab=(-0.06, 0.82, 0.07))
-SOCKET_Y = 0.02
-PIECE_C = np.array([0.48, -0.14, 1.21])
-PIECE_ROT = (-32.0, 25.0)                  # in-plane roll (deg), turn about Z (deg)
+PIECE_S = 0.74                            # jigsaw size (1.0: knob centres 0.21 from the middle)
+# socket frame on the skull: outward normal N (top, a little to the camera side), in-plane roll
+SOCKET_N = np.array([0.34, -0.60, 0.72])
+SOCKET_ROLL = 40.0
+SOCKET_GROW = 1.25                        # socket a little larger than the piece
+PIECE_C = np.array([0.47, -0.30, 1.16])
+PIECE_ROT = (-35.0, 8.0)                 # in-plane roll (deg), turn about Z (deg)
 
 
-def socket_sdf(P):
-    x, y, z = P[..., 0], P[..., 1], P[..., 2]
-    s = SOCKET
-    d2 = k.rrect(x - (s["x0"] + s["x1"]) / 2, z - 1.0, (s["x1"] - s["x0"]) / 2, 1.0 - s["z0"], 0.04)
-    kx, kz, kr = s["knob_in"]
-    d2 = k.smin(d2, np.hypot(x - kx, z - kz) - kr, 0.02)             # knob socket into the skull
-    tx, tz, tr = s["tab"]
-    d2 = sk.smax(d2, -(np.hypot(x - tx, z - tz) - tr), 0.02)          # skull tab into the hole
-    return k.extrude(d2, y, (SOCKET_Y - 0.8) / 2, (SOCKET_Y + 0.8) / 2, 0.02)
-
-
-def piece_sdf2(u, v):
-    a = 0.21                                   # arm half length to knob centre
+def piece_sdf2(u, v, s=PIECE_S):
+    """Jigsaw piece outline as the reference: a plus with a round knob on each arm."""
+    u, v = u / s, v / s
+    a = 0.21
     d = k.rrect(u, v, a, 0.09, 0.06)
     d = k.smin(d, k.rrect(u, v, 0.09, a, 0.06), 0.03)
     for cu, cv in ((a, 0), (-a, 0), (0, a), (0, -a)):
         d = k.smin(d, np.hypot(u - cu, v - cv) - 0.105, 0.05)
-    return d
+    return d * s
+
+
+def _frame():
+    n = SOCKET_N / np.linalg.norm(SOCKET_N)
+    e1 = np.array([1.0, 0.0, 0.0])
+    e1 = e1 - (e1 @ n) * n
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(n, e1)
+    a = math.radians(SOCKET_ROLL)
+    return n, math.cos(a) * e1 + math.sin(a) * e2, -math.sin(a) * e1 + math.cos(a) * e2
+
+
+def socket_sdf(P):
+    n, e1, e2 = _frame()
+    Q = P - sk.SOFT_CRAN_C
+    d2 = piece_sdf2(Q @ e1, Q @ e2, PIECE_S * SOCKET_GROW)
+    return np.maximum(d2, 0.1 - Q @ n)          # only the outer side of the skull
 
 
 def piece_sdf(P):
     Q = P - PIECE_C
     r, t = (math.radians(a) for a in PIECE_ROT)
-    # undo turn about Z then roll in the (x, z) plane
     x = math.cos(t) * Q[..., 0] + math.sin(t) * Q[..., 1]
     y = -math.sin(t) * Q[..., 0] + math.cos(t) * Q[..., 1]
     z = Q[..., 2]
     u = math.cos(r) * x + math.sin(r) * z
     v = -math.sin(r) * x + math.cos(r) * z
-    return k.extrude(piece_sdf2(u, v), y, 0.0, 0.07, 0.045)
+    return sk.smax(piece_sdf2(u, v), np.abs(y) - 0.045, 0.035)
 
 
 def main():
@@ -64,12 +74,15 @@ def main():
     out_dir = argv[0] if argv else os.path.join(os.path.dirname(HERE), "out", "memory")
     os.makedirs(out_dir, exist_ok=True)
     ct.reset_scene()
-    head, f = sk.profile_head(bust=0.62, base_z=-0.36, cut=socket_sdf, cut_k=0.025)
-    sk.add_cavity(head.data.materials[0], (0.15, -0.1, 0.8), 0.45, strength=0.5, dist=0.12)
-    piece = sk.sdf_mesh("Piece", piece_sdf, PIECE_C - 0.4, PIECE_C + 0.4, 0.01, 0.004)
-    k.set_colors(piece, k.graded(LILAC[0], LILAC[1], LILAC[2], k.normals(piece.data)[:, 2]), (0, 0, 1))
-    piece.data.materials.append(k.zone_material("ClayLilac", 0.2))
-    objs = [head, piece]
+    head, f = sk.soft_head(socket=None if HEAD_ONLY else socket_sdf)
+    objs = [head]
+    if not HEAD_ONLY:
+        sk.add_cavity(head.data.materials[0], sk.SOFT_CRAN_C + 0.45 * _frame()[0], 0.42,
+                      strength=0.35, dist=0.08)
+        piece = sk.sdf_mesh("Piece", piece_sdf, PIECE_C - 0.4, PIECE_C + 0.4, 0.01, 0.004)
+        k.set_colors(piece, k.graded(LILAC[0], LILAC[1], LILAC[2], k.normals(piece.data)[:, 2]), (0, 0, 1))
+        piece.data.materials.append(k.zone_material("ClayLilac", 0.2))
+        objs.append(piece)
     Y = Matrix.Rotation(math.radians(-YAW), 4, "Z")
     for o in objs:
         o.matrix_world = Y

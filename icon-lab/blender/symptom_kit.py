@@ -580,3 +580,54 @@ def profile_head(name="Head", voxel=0.0065, **kw):
     obj = sdf_mesh(name, f, HEAD_LO, HEAD_HI, 0.012, voxel)
     obj.data.materials.append(head_material())
     return obj, f
+
+
+# ---------------------------------------------------------------- round 2: shared soft head
+# Soft toy / designer mannequin in profile (face +X, right on screen): large egg skull, short
+# gentle nose, one hinted lip bump, soft chin, small plain ear, short neck, small rounded base.
+# No eye sockets, brow, cheekbones or mouth slit. Units as profile_head (chin z ~0, crown ~1.07).
+SOFT_CRAN_C = _v(-0.10, 0, 0.60)
+SOFT_CRAN_H = _v(0.53, 0.43, 0.47)
+
+
+def soft_cranium(P):
+    return ell(P, SOFT_CRAN_C, SOFT_CRAN_H)
+
+
+def soft_head_f(base_z=-0.26, bust=1.0, socket=None, socket_depth=0.09, socket_k=0.013):
+    """Soft head implicit (< 0 inside). socket(P) -> SDF of a prism (any outline, long along the
+    skull normal): carved only socket_depth deep, so the floor is an even offset of the skull
+    (smooth, no wound) and the walls have one height."""
+    import sdf_kit as k_
+    sm = k_.smin
+
+    def f(P):
+        Pa = P.copy()
+        Pa[..., 1] = -np.abs(P[..., 1])
+        cr = soft_cranium(P)
+        d = cr
+        d = sm(d, ell(P, _v(0.21, 0, 0.36), _v(0.30, 0.29, 0.33)), 0.16)     # face mass
+        d = sm(d, ell(P, _v(0.10, 0, 0.19), _v(0.29, 0.29, 0.19)), 0.12)     # jaw
+        d = sm(d, ell(P, _v(0.37, 0, 0.09), _v(0.12, 0.13, 0.09)), 0.08)     # soft chin
+        d = sm(d, cone(P, _v(0.44, 0, 0.52), _v(0.512, 0, 0.42), 0.045, 0.052), 0.09)  # short nose
+        d = sm(d, ell(P, _v(0.465, 0, 0.25), _v(0.04, 0.09, 0.04)), 0.05)    # lips: one hint
+        e = ell(Pa, _v(-0.04, -0.385, 0.38), _v(0.10, 0.055, 0.13))            # small plain ear
+        e = smax(e, -ell(Pa, _v(-0.02, -0.45, 0.375), _v(0.06, 0.04, 0.085)), 0.03)  # shallow bowl
+        d = sm(d, e, 0.035)
+        nk = cone(P, _v(-0.12, 0, base_z), _v(0.02, 0, 0.26), 0.22, 0.21)
+        b = ell(P, _v(-0.13, 0, base_z + 0.03), _v(0.29 * bust, 0.26 * bust, 0.10))
+        d = sm(d, sm(nk, b, 0.08), 0.10)
+        d = smax(d, base_z - P[..., 2], 0.025)                                # flat base, soft rim
+        if socket is not None:
+            d = smax(d, -smax(socket(P), -(cr + socket_depth), socket_k), socket_k)
+        return d
+
+    return f
+
+
+def soft_head(name="Head", voxel=0.0065, **kw):
+    """The shared soft head for every head icon: (object with the cream clay material, implicit)."""
+    f = soft_head_f(**kw)
+    obj = sdf_mesh(name, f, HEAD_LO, HEAD_HI, 0.012, voxel)
+    obj.data.materials.append(head_material("ClaySoftHead"))
+    return obj, f
