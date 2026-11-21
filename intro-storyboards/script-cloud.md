@@ -415,3 +415,16 @@ Known: with a long pause 2 to 4 of the 18 givers are outside the frame when they
 Built (Claude's decisions): the stream outward has two phases. Answers: single packages from "Antworten beginnen" (`streamShift`) until the broadcast, with a mean rate `ansRate` (1 to 20 per second, default 5) and irregular gaps. Broadcast: starts at `bcStart` "Broadcast beginnt" (default +0.00 after the answers, so by default there is no separate answers phase and the film is as before) and ends at `hitLast`; it reaches all remaining stars with today's swelling curve. Rise and camera tilt now hang on the broadcast. Stars hit by an answer light up and wait until the rise begins.
 
 Reviewer: the single answers are hard to see as single packages; the chart lines appear at a fixed time instead of following the first arrival when everything is later. Both go into round 29.
+
+## Round 29: giving adjustable, answers easier to see (21 Nov)
+
+Built (Claude's decisions):
+- `giveCount` "Wie viele geben" (4 to 40, default 18) and `giveSpan` "Geben dauert" (0.5 to 5.0 s, default 1.45). Nothing in the chain hangs on the span, so giving may run on into answers and broadcast. Givers are chosen for their actual give time so that all are in the frame, also after a long pause (15 of 18 stay the same). The centre grows with the share of arrived packages.
+- Answer packages are longer and brighter than broadcast packages; the hit star lights up stronger for a quarter second (soft, no white flash); the centre pulses slightly with each answer.
+- The chart lines follow the first arrival in both directions.
+
+State of the timetable after rounds 27 to 29, in chain order: Geben beginnt, Wie viele geben, Geben dauert, Antworten beginnen, Antworten pro Sekunde, Broadcast beginnt, Broadcast endet, Aufstieg ab, Kamera kippt ab, Erste oben, Letzte oben, Erste fallen, Letzte fallen. At default everything is the film of round 17, bit for bit.
+
+Known: the panel is 2.3 screens long, the timetable alone is higher than the window. Before 5.2 s the answers get lost among the incoming packages. 40 givers in 0.5 s is a dramatic star burst. The hint "n Geber starten später" is hard to understand.
+
+Next: Alex tunes and sends his values line; Claude makes them the defaults and removes settled sliders.
