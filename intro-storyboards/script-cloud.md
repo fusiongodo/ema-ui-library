@@ -428,3 +428,23 @@ State of the timetable after rounds 27 to 29, in chain order: Geben beginnt, Wie
 Known: the panel is 2.3 screens long, the timetable alone is higher than the window. Before 5.2 s the answers get lost among the incoming packages. 40 givers in 0.5 s is a dramatic star burst. The hint "n Geber starten später" is hard to understand.
 
 Next: Alex tunes and sends his values line; Claude makes them the defaults and removes settled sliders.
+
+## Round 30: Alex's model, five staggers (21 Nov)
+
+Trigger: with "Erste fallen" and "Letzte fallen" at the left stop all stars still gathered at the top before the first fell. Three causes, found one after the other: (1) with a steep rise curve a star crept the last percent for up to 1.7 s and only counted as arrived at the end; (2) a star that leaves at once started its fall from rest and hardly moved for 0.2 s; (3) stars did not leave the line in the order they arrived, so early arrivals could lie long. Claude's first two explanations to Alex were wrong.
+
+Alex's model, in his words: a stagger ("Staffelung") is two times, first and last. There are five: rise starts (leaving the cloud), arriving at the line, leaving the line, arriving in the distribution, leaving the distribution. Two limits, the same everywhere: the first cannot leave before the first has arrived; the last cannot leave before the last has arrived. "Arrived" means: you see it there. Before that the story is blocks: the star and the zoom out (never changed), the cloud turning (length adjustable), outside to inside (start, mean cadence, irregular), inside to outside (same), broadcast.
+
+Built:
+- Ten sliders as five pairs side by side: `startFirst/startLast`, `topFirst/topLast`, `fallFirst/fallLast`, `landFirst/landLast`, `ringFirst/ringLast`. Each first hangs on the first before it; each last hangs on its own first. `riseFrom` and `camStart` are gone; the camera tilt follows the first arrival at the line.
+- Leaving the line follows the order of arrival: if the two pairs are equal, every star leaves the moment it touches the line. A later or longer leaving pair adds lying time.
+- Stars without lying time bounce: they hit the line with speed and fall on with a starting speed. Stars that lie behave as before.
+- With a steep rise curve the creeping end is cut off. Side effect: above a middle setting "Beschleunigung" and "Höchsttempo" hardly differ any more.
+- The wordmark hangs on the start of the ring.
+- At default the film is still round 17, bit for bit.
+
+Measured for Alex's case (leaving pair equal to arriving pair): no star lies; at most 198 stars in the top 6 % of the height instead of 429 (default film 548); visible rain 0.15 s after the first arrival instead of 0.38 s.
+
+Known: falls last up to 1.3 s in that case because landing still keeps its old order. Leaving the distribution late lets the heaps stand still. The panel is 2.6 screens long.
+
+Next (round 31): the front part in Alex's model: length of the turning cloud as a duration, cadence for outside to inside.
