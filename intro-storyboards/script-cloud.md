@@ -476,3 +476,13 @@ Reviewer found and the builder fixed: arrow keys moved a selected row instead of
 - Click an edge to mark that end, click a bar to mark both ends; clicks add up, Esc or a click on empty space clears. Dragging a marked end moves exactly the marked ends by the same amount, everything else stays. If one reaches a limit the whole group stops and the status line names it.
 - Cmd+Z undoes, Cmd+Shift+Z redoes, up to 100 steps; each drag and each slider change is one step.
 - Arrow keys always move the playhead.
+
+## Round 35: hardening the timeline (22 Nov)
+
+Alex after round 34: sometimes a drag did nothing, sometimes "alles zerspringt", and Cmd+Z did not bring it back. Round 34 had gone out without a reviewer; that was Claude's mistake.
+
+Causes reproduced by the builder: (1) a lost release (leaving the frame, window blur) left a drag hanging, and the next mouse move without a button kept dragging; (2) the 250 ms click delay swallowed quick clicks and fired a marking into the following drag; (3) a forgotten marking turned a normal drag into a group move; (4) changes made outside a drag were not in the undo history; (5) aligning to the value in effect moved ends that should stay.
+
+Fixed: every drag is computed from its start state and ends on release, cancel, blur or a move without a button; the undo history takes the state at the start of a drag and records every change; every press takes the keyboard focus; an orange bar shows when ends are marked; a body drag is a group move only if both ends are marked; marking is instant; a safety net discards a step that would move a fixed end. Random test of 300 actions: 4 violations before, 0 after.
+
+Not reproducible with a real mouse: the lost release (only with synthetic events). Cmd+Z cannot reach the page while the focus is in the surrounding app; it works from the first click into the page.

@@ -189,7 +189,12 @@ body{overflow-x:hidden}
 .tlstxt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tlsbtn{font:inherit;font-size:11px;background:none;border:0;color:#FFD27A;cursor:pointer;padding:1px 4px;flex:none;text-decoration:underline}
 .tlsbtn[hidden]{display:none}
-.tlur{text-decoration:none;font-size:15px;line-height:16px;border:1px solid rgba(255,255,255,0.25);border-radius:4px;padding:0 5px;color:#E6E9F0}
+.tlur{text-decoration:none;font-size:17px;line-height:26px;min-width:30px;height:28px;border:1px solid rgba(255,255,255,0.45);border-radius:6px;padding:0 6px;color:#FFF;background:rgba(255,255,255,0.08)}
+.tlselbar{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:5px 10px;border-radius:6px;background:#FF9A5C;color:#1A1206;font-weight:600}
+.tlselbar[hidden]{display:none}
+.tlselbar span{flex:1}
+.tlselx{font:inherit;font-size:12px;font-weight:600;border:1px solid #1A1206;background:rgba(255,255,255,0.35);color:#1A1206;border-radius:999px;padding:2px 12px;cursor:pointer}
+body:focus{outline:none}
 .tlur:disabled{opacity:.3;cursor:default}
 .tlend{position:absolute;top:4px;width:3px;height:19px;margin-left:-1.5px;background:#FFF;border-radius:1px;pointer-events:none;z-index:1}
 .tlend::before{content:"";position:absolute;top:-4px;left:-1px;width:5px;height:5px;border-radius:50%;background:#FFF}
@@ -1859,6 +1864,7 @@ function pApply(){
   riseCurveSet(); rebuild(); capEnsure();
   try { localStorage.setItem(PKEY, JSON.stringify(Object.assign({ _v: 30 }, P))); } catch (e) {}
   render(cur); ui(); pShow();
+  if (typeof histAuto === 'function') histAuto();
 }
 // timetable keys come as film times and are turned into distances in chain order (a key not given keeps its distance)
 function distSet(k, d){
@@ -2143,7 +2149,14 @@ document.addEventListener('keydown', function(e){
 document.addEventListener('keyup', function(e){ if (e.code === 'Space' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); } }, true);
 // inside the artifact frame keys only arrive once the document has focus: a press on the stage or the player gives it
 stage.addEventListener('pointerdown', function(){ try { stage.focus({ preventScroll: true }); } catch (er) { stage.focus(); } });
-document.addEventListener('pointerdown', function(){ try { window.focus(); } catch (er) {} }, true);
+document.addEventListener('pointerdown', function(e){
+  try { window.focus(); } catch (er) {}
+  // keys (Cmd+Z, space, I / O / L) must reach this document: a press on anything that does not take focus itself
+  // puts the focus on the page root
+  var t = e.target; if (t && t.closest && !t.closest('input, textarea, select, button, [contenteditable]')){
+    var ae = document.activeElement; if (ae && ae !== document.body && ae.blur && !ae.closest('.stage')) ae.blur();
+    try { document.body.focus({ preventScroll: true }); } catch (er) {} }
+}, true);
 document.addEventListener('visibilitychange', function(){
   if (document.hidden){ resumeOnShow = playing; if (playing) pause(); }
   else if (resumeOnShow){ resumeOnShow = false; play(); }
@@ -2230,17 +2243,76 @@ var tlClickT = 0;
 function tlSelN(){ return Object.keys(tlSel).length; }
 function tlSelHas(r, e){ return !!tlSel[r + ':' + e]; }
 function tlEndKey(r, e){ var d = TL_DEF[r]; return e === 'a' ? (d.first || null) : (d.right || null); }
-function tlClick(r, e){
-  if (tlClickT){ clearTimeout(tlClickT); tlClickT = 0; return; }   // second click of a double click: no toggle
-  tlClickT = setTimeout(function(){
-    tlClickT = 0; var d = TL_DEF[r];
-    var ends = e ? [e] : [d.first ? 'a' : null, d.right ? 'b' : null].filter(Boolean);
-    if (!d.first) ends = ['b'];
-    var all = ends.every(function(x){ return tlSelHas(r, x); });
-    ends.forEach(function(x){ if (all) delete tlSel[r + ':' + x]; else tlSel[r + ':' + x] = true; });
-    tlDraw();
-  }, 250);
+function tlClick(r, e){   // toggles at once (a double click toggles twice: net unchanged)
+  var d = TL_DEF[r], ends = !d.first ? ['b'] : e ? [e] : ['a', 'b'];
+  if (d.first && !d.right) ends = ['a'];
+  var all = ends.every(function(x){ return tlSelHas(r, x); });
+  ends.forEach(function(x){ if (all) delete tlSel[r + ':' + x]; else tlSel[r + ':' + x] = true; });
+  tlDraw();
 }
+// ---- the drag as one state machine: pointerdown arms it, 4 px start it (computed from the pointerdown point), every
+// step is computed from the start state, and it ends on pointerup, pointercancel, lost capture, window blur, hidden
+// page, or a move without a pressed button. Ending always writes the undo entry (if anything changed).
+var TLD = null;
+function tlFilm(){   // film times of every end (chain keys + the end of "von aussen nach innen")
+  chainApply(); var o = {}; CHAIN.forEach(function(c){ o[c[0]] = filmOf(c[0]); }); o.giveSpan = o.giveStart + P.giveSpan; return o;
+}
+function tlDesc(k, out){ out[k] = true; if (k === 'giveStart') out.giveSpan = true; tlKids(k).forEach(function(c){ tlDesc(c, out); }); return out; }
+function tlMoving(g){   // the ends that may move with this kind of drag
+  var d = g.d, m = {};
+  if (g.group){ Object.keys(tlSel).forEach(function(id){ var q = id.split(':'), k = tlEndKey(+q[0], q[1]); if (k) m[k] = true; }); return m; }
+  if (g.mode === 'right'){ var rk = d.right || d.first; return rk === 'giveSpan' ? { giveSpan: true } : tlDesc(rk, {}); }
+  if (g.mode === 'left'){ m[d.first] = true; if (d.first === 'giveStart') m.giveStart = true; return m; }
+  if (g.mode === 'alt'){ m[d.first] = true; if (d.right) m[d.right] = true; if (d.first === 'giveStart') m.giveSpan = true; return m; }
+  return tlDesc(d.first, {});
+}
+function tlBegin(g){
+  g.started = true;
+  var d = g.d, gi = g.mode === 'right' ? 1 : 0, gkey = g.mode === 'right' ? d.right : d.first || d.right;
+  tlDrag = null;
+  g.ks = g.group ? tlGroupKeys() : tlKeys(g.r, g.mode); g.st = {};
+  if (!g.group && d.eff && gkey && gkey in DDEF){   // start from the effective value (only inside a real drag), moved like the drag itself: ends that stand keep their film time
+    var es = d.eff(), ss = d.set(), dl = es[gi] - ss[gi];
+    if (dl > 0.005){ var st0 = {}; g.ks.forEach(function(x){ st0[x[0]] = P[x[0]]; }); tlApply(g.ks, st0, Math.ceil(dl / 0.05 - 1e-9) * 0.05); tlStop = ''; pApply(); }
+  }
+  g.all = histSnap(); g.ks.forEach(function(x){ g.st[x[0]] = P[x[0]]; });
+  g.f0 = tlFilm(); g.mv = tlMoving(g); g.goodN = 0;
+  if (d.eff && gkey && gkey in DDEF){ tlDrag = { r: g.r, i: gi, key: gkey, st: g.st, good: {} }; for (var k3 in g.st) tlDrag.good[k3] = g.st[k3]; }
+  g.hit._drag = true; g.row.classList.add('drag'); g.hit.style.cursor = g.mode === 'body' || g.mode === 'alt' ? 'grabbing' : 'ew-resize';
+}
+function tlStep(g, x){
+  var all = g.all; for (var k in all) P[k] = all[k];   // always from the start state
+  tlApply(g.ks, g.st, (x - g.x0) / Math.max(1, g.w) * g.te);
+  var f = tlFilm(), bad = null;
+  for (var k2 in g.f0) if (!g.mv[k2] && Math.abs(f[k2] - g.f0[k2]) > 1e-6){ bad = k2; break; }
+  if (bad){   // safety net: an end that must stand moved: drop this step
+    console.warn('Zeitleiste: Schritt verworfen, ' + bad + ' h\u00e4tte sich bewegt');
+    for (var k4 in all) P[k4] = all[k4]; tlApply(g.ks, g.st, g.goodN * 0.05);
+  } else g.goodN = Math.round(((x - g.x0) / Math.max(1, g.w) * g.te) / 0.05);
+  tlLater();
+}
+function tlEnd(cancel){
+  var g = TLD; if (!g) return; TLD = null;
+  try { g.hit.releasePointerCapture(g.pid); } catch (er) {}
+  HIST_HOLD--;
+  if (!g.started){ if (!cancel) tlClick(g.r, g.endG); tlStatus(); return; }
+  g.hit._drag = false; g.row.classList.remove('drag');
+  if (tlRaf){ cancelAnimationFrame(tlRaf); tlCommit(); }
+  tlDrag = null; tlStop = '';
+  histBase = g.before; histEnd(g.group ? tlSelN() + ' Enden verschoben' : g.d.lab + ' verschoben'); tlStatus();
+}
+window.addEventListener('pointermove', function(e){
+  var g = TLD; if (!g || e.pointerId !== g.pid) return;
+  if (e.buttons === 0){ tlEnd(true); return; }   // the button was released where we could not see it
+  if (!g.started){ if (Math.abs(e.clientX - g.x0) < 4) return; tlBegin(g); }
+  tlStep(g, e.clientX);
+}, true);
+window.addEventListener('pointerup', function(e){ if (TLD && e.pointerId === TLD.pid) tlEnd(false); }, true);
+window.addEventListener('pointercancel', function(e){ if (TLD && e.pointerId === TLD.pid) tlEnd(true); }, true);
+var tlBlurT = 0;
+window.addEventListener('blur', function(){ if (TLD) tlEnd(true); clearTimeout(tlBlurT); tlBlurT = setTimeout(function(){ if (tlSelN()){ tlSel = {}; tlDraw(); } }, 20000); });
+window.addEventListener('focus', function(){ clearTimeout(tlBlurT); });
+document.addEventListener('visibilitychange', function(){ if (document.hidden && TLD) tlEnd(true); });
 // the selected ends move by the same film time, every other end keeps its film time: a key's distance changes by
 // (own end selected) - (parent end selected); giveSpan hangs on giveStart
 function tlGroupKeys(){
@@ -2259,31 +2331,46 @@ function tlSelText(){
 var HIST = [], HPOS = 0, histBase = null, histMsg = '', histMsgUntil = 0, histMsgT = 0;
 function histSnap(){ var o = {}; PDEF.forEach(function(d){ o[d[0]] = P[d[0]]; }); return o; }
 function histSame(a, b){ for (var k in a) if (a[k] !== b[k]) return false; return true; }
+// every change of a value lands on the stack: actions in progress (a timeline drag, a slider held by the pointer) hold
+// it and write one entry at their end; every other pApply writes its own entry (label from the action, if known)
+var HIST_HOLD = 0, histLabel = '';
 function histBegin(){ histBase = histSnap(); }
+function histPush(before, after, label){
+  if (histSame(before, after)) return;
+  HIST.length = HPOS; HIST.push({ before: before, after: after, label: label }); if (HIST.length > 100) HIST.shift(); HPOS = HIST.length;
+}
 function histEnd(label){
   var before = histBase || HCUR, after = histSnap(); histBase = null;
-  if (!histSame(before, after)){ HIST.length = HPOS; HIST.push({ before: before, after: after, label: label }); if (HIST.length > 100) HIST.shift(); HPOS = HIST.length; }
-  HCUR = after; histUi();
+  histPush(before, after, label); HCUR = after; histUi();
+}
+function histAuto(){
+  if (HIST_HOLD > 0 || typeof HCUR === 'undefined') return;
+  var after = histSnap(); histPush(HCUR, after, histLabel || 'Werte ge\u00e4ndert'); histLabel = ''; HCUR = after; histUi();
 }
 var HCUR = histSnap();
 function histGo(dir){
   var e = dir < 0 ? HIST[HPOS - 1] : HIST[HPOS]; if (!e) return;
   var st = dir < 0 ? e.before : e.after; for (var k in st) P[k] = st[k];
-  HPOS += dir; HCUR = histSnap(); pApply();
+  HPOS += dir; HCUR = histSnap(); HIST_HOLD++; try { pApply(); } finally { HIST_HOLD--; }
   histMsg = (dir < 0 ? 'R\u00fcckg\u00e4ngig: ' : 'Wiederholt: ') + e.label; histMsgUntil = performance.now() + 1500;
   clearTimeout(histMsgT); histMsgT = setTimeout(tlStatus, 1510); histUi();
 }
-function histUi(){ if (!tlUndoB) return; tlUndoB.disabled = HPOS <= 0; tlRedoB.disabled = HPOS >= HIST.length; tlStatus(); }
-var tlUndoB = null, tlRedoB = null, tlStatTxt = null, tlSelB = null;
+function histUi(){ if (!tlUndoB || typeof HPOS === 'undefined') return; tlUndoB.disabled = HPOS <= 0; tlRedoB.disabled = HPOS >= HIST.length; tlStatus(); }
+var tlSelBar = null, tlSelBarT = null, tlUndoB = null, tlRedoB = null, tlStatTxt = null, tlSelB = null;
 function tlStatus(){
   if (!tlStat) return;
   var h = tlHot >= 0 ? tlHints(tlHot) : [], txt = tlStop ? tlStop : performance.now() < histMsgUntil ? histMsg : tlSelN() ? tlSelText() : h.length ? TL_DEF[tlHot].lab + ': ' + h.join(' \u00b7 ')
     : tlHot >= 0 && tlRows[tlHot].zero ? TL_DEF[tlHot].lab + ': nach rechts aufziehen' : TL_HELP;
   if (tlStatTxt.textContent !== txt){ tlStatTxt.textContent = txt; tlStatTxt.title = txt; }
   tlSelB.hidden = !tlSelN();
+  if (tlSelBar){ var nS = tlSelN(); tlSelBar.hidden = !nS; if (nS) tlSelBarT.textContent = nS + (nS === 1 ? ' Ende markiert: es wandert' : ' Enden markiert: sie wandern') + ' gemeinsam'; }
 }
 function tlBuild(){
   tlEl = document.createElement('div'); tlEl.className = 'tl'; tlEl.id = 'timeline';
+  tlSelBar = document.createElement('div'); tlSelBar.className = 'tlselbar'; tlSelBar.id = 'tlSelBar'; tlSelBar.hidden = true;
+  tlSelBarT = document.createElement('span'); tlSelBar.appendChild(tlSelBarT);
+  var sbb = document.createElement('button'); sbb.className = 'tlselx'; sbb.textContent = 'Aufheben'; sbb.addEventListener('click', function(){ tlSel = {}; tlDraw(); }); tlSelBar.appendChild(sbb);
+  tlEl.appendChild(tlSelBar);
   tlGrid = document.createElement('div'); tlGrid.className = 'tlgrid'; tlEl.appendChild(tlGrid);
   tlRul = document.createElement('div'); tlRul.className = 'tlruler'; tlRul.id = 'tlRuler'; tlGrid.appendChild(tlRul);
   TL_DEF.forEach(function(d, r){
@@ -2309,40 +2396,22 @@ function tlBuild(){
     hit.addEventListener('pointermove', function(ev){ if (!hit._drag) hit.style.cursor = zone(ev) === 'body' || zone(ev) === 'alt' ? 'grab' : 'ew-resize'; });
     hit.addEventListener('pointerdown', function(ev){
       if (ev.button !== 0) return;
-      ev.preventDefault(); ev.stopPropagation(); try { hit.setPointerCapture(ev.pointerId); } catch (er) {}
-      var mode = zone(ev), x0 = ev.clientX, w = tr.clientWidth, te = TEF(), started = false, ks = null, st = {};
-      var endG = mode === 'right' ? 'b' : mode === 'left' ? 'a' : null;
-      var group = tlSelN() > 0 && (endG ? tlSelHas(r, endG) : (tlSelHas(r, 'a') || tlSelHas(r, 'b')));
-      tlHot = r; tlStop = '';
-      function begin(){   // the drag starts only after 4 px: a shorter press is a click (selection)
-        started = true; histBegin();
-        var gi = mode === 'right' ? 1 : 0, gkey = mode === 'right' ? d.right : d.first || d.right;
-        tlDrag = null;
-        if (d.eff && gkey && gkey in DDEF){   // start from the effective value (grid 0.05 rounded up, in range)
-          var es = d.eff(), ss = d.set(), dl = es[gi] - ss[gi];
-          if (dl > 0.005){ var pd0 = tlPdef(gkey), n0 = Math.ceil(dl / 0.05 - 1e-9); P[gkey] = Math.min(pd0[3], Math.max(pd0[2], P[gkey] + n0 * 0.05)); pApply(); }
-        }
-        ks = group ? tlGroupKeys() : tlKeys(r, mode);
-        ks.forEach(function(x){ st[x[0]] = P[x[0]]; });
-        if (d.eff && gkey && gkey in DDEF){ tlDrag = { r: r, i: gi, key: gkey, st: st, good: {} }; for (var k3 in st) tlDrag.good[k3] = st[k3]; }
-        hit._drag = true; row.classList.add('drag'); hit.style.cursor = mode === 'body' || mode === 'alt' ? 'grabbing' : 'ew-resize';
-      }
-      function mv(e2){
-        if (!started){ if (Math.abs(e2.clientX - x0) < 4) return; begin(); }
-        tlApply(ks, st, (e2.clientX - x0) / Math.max(1, w) * te); tlLater();
-      }
-      function up(){ hit.removeEventListener('pointermove', mv); hit.removeEventListener('pointerup', up); hit.removeEventListener('pointercancel', up);
-        if (!started){ tlClick(r, endG); return; }
-        hit._drag = false; row.classList.remove('drag');
-        if (tlRaf){ cancelAnimationFrame(tlRaf); tlCommit(); } tlDrag = null; tlStop = '';
-        histEnd(group ? tlSelN() + ' Enden verschoben' : d.lab + ' verschoben'); tlStatus(); }
-      hit.addEventListener('pointermove', mv); hit.addEventListener('pointerup', up); hit.addEventListener('pointercancel', up);
+      ev.preventDefault(); ev.stopPropagation();
+      if (TLD) tlEnd(true);   // never two drags: a leftover one is closed first
+      try { hit.setPointerCapture(ev.pointerId); } catch (er) {}
+      var mode = zone(ev), endG = mode === 'right' ? 'b' : mode === 'left' ? 'a' : null;
+      // group drag only when grabbed at a marked end, or at the body of a bar whose both ends are marked
+      var group = tlSelN() > 0 && (endG ? tlSelHas(r, endG) : (!d.first ? tlSelHas(r, 'b') : tlSelHas(r, 'a') && tlSelHas(r, 'b')));
+      TLD = { pid: ev.pointerId, r: r, d: d, mode: mode, endG: endG, group: group, x0: ev.clientX, w: tr.clientWidth, te: TEF(),
+        started: false, before: histSnap(), hit: hit, row: row, ks: null, st: null, fix: null, n: 0 };
+      HIST_HOLD++; tlHot = r; tlStop = '';
     });
+    hit.addEventListener('lostpointercapture', function(ev){ if (TLD && TLD.hit === hit && ev.pointerId === TLD.pid) tlEnd(true); });
     hit.addEventListener('dblclick', function(ev){
-      ev.preventDefault(); if (tlClickT){ clearTimeout(tlClickT); tlClickT = 0; }
-      histBegin();
+      ev.preventDefault();   // the two clicks before toggled the same ends twice (net unchanged)
+      histLabel = d.lab + ' auf Standard';
       [d.first, d.right].concat(d.extra || []).forEach(function(k){ var pd = k && tlPdef(k); if (pd) P[k] = pd[5]; });
-      pApply(); histEnd(d.lab + ' auf Standard');
+      pApply();
     });
     tr.addEventListener('pointerdown', function(ev){ if (ev.button === 0 && tlSelN() > 0){ tlSel = {}; tlDraw(); } });   // empty place: deselect
     var ea = document.createElement('div'), eb = document.createElement('div'); ea.className = eb.className = 'tlend'; ea.style.display = eb.style.display = 'none';
@@ -2422,16 +2491,24 @@ function tlDraw(){
   if (tlTxt && planParts.text && tlTxt.textContent !== planParts.text.textContent) tlTxt.textContent = planParts.text.textContent;
   tlStatus(); tlHeadPos();
 }
+try { document.body.tabIndex = -1; } catch (er) {}
 tlBuild();
 (TL_MQ.addEventListener ? TL_MQ.addEventListener('change', tlPlace) : TL_MQ.addListener(tlPlace));
 window.addEventListener('resize', tlHeadPos);
 tlPlace();
-document.addEventListener('pointerdown', function(e){ var t = e.target; if (t && t.id && t.id.indexOf('p_') === 0) histBegin(); }, true);
-document.addEventListener('change', function(e){ var t = e.target; if (t && t.id && t.id.indexOf('p_') === 0){ var pd = tlPdef(t.id.slice(2)); histEnd((pd ? pd[1] : t.id) + ' ge\u00e4ndert'); } });
+// a slider held by the pointer: one entry when it is let go; keyboard steps and buttons: one entry each (labelled)
+var histSlider = null;
+function histSliderEnd(){ if (!histSlider) return; var k = histSlider; histSlider = null; HIST_HOLD--; var pd = tlPdef(k); histEnd((pd ? pd[1] : k) + ' ge\u00e4ndert'); }
+document.addEventListener('pointerdown', function(e){ var t = e.target; if (t && t.id && t.id.indexOf('p_') === 0 && !histSlider){ histSlider = t.id.slice(2); HIST_HOLD++; histBegin(); } }, true);
+document.addEventListener('pointerup', histSliderEnd, true);
+document.addEventListener('pointercancel', histSliderEnd, true);
+document.addEventListener('change', function(e){ var t = e.target; if (t && t.id && t.id.indexOf('p_') === 0) histSliderEnd(); }, true);
+document.addEventListener('input', function(e){ var t = e.target; if (t && t.id && t.id.indexOf('p_') === 0 && !histSlider){ var pd = tlPdef(t.id.slice(2)); histLabel = (pd ? pd[1] : t.id) + ' ge\u00e4ndert'; } }, true);
 document.addEventListener('click', function(e){ var t = e.target && e.target.closest ? e.target.closest('.rs, #pReset') : null; if (!t) return;
-  if (t.id === 'pReset') histEnd('Alle zur\u00fcckgesetzt');
-  else { var rw = t.closest('.prow'), lb = rw && rw.querySelector('label'); histEnd((lb ? lb.textContent : 'Regler') + ' ge\u00e4ndert'); } });
+  if (t.id === 'pReset') histLabel = 'Alle zur\u00fcckgesetzt';
+  else { var rw = t.closest('.prow'), lb = rw && rw.querySelector('label'); histLabel = (lb ? lb.textContent : 'Regler') + ' zur\u00fcckgesetzt'; } }, true);
 histUi();
+window.__cloud.tlDragging = function(){ return !!TLD; };
 window.__cloud.tl = { rows: TL_DEF.map(function(d){ return d.lab; }), status: function(){ return tlStatTxt.textContent; }, sel: function(){ return Object.keys(tlSel).sort(); }, hist: function(){ return { n: HIST.length, pos: HPOS }; } };
 
 // start
