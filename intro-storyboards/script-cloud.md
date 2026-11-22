@@ -531,3 +531,5 @@ Effect on Alex's saved setting of 22 Nov: his broadcast is no longer squeezed (e
 ## Round 42: how long the first ones wait (22 Nov)
 
 Alex disliked that the rise starts about 1 s after the broadcast begins: packages fly, nothing happens, then the stars move slowly. The offset is 0.45 s flight of the package + 0.43 s gentle onset (stars hit at the very beginning wait, his wish of round 15) + 0.12 s delay after the hit. New slider `riseWait` "Die ersten warten (s)", default 0.43, 0 to 1.5. At 0 every star starts `riseDelay` after its hit; with both at 0 the rise begins with the first hit, 0.45 s after the broadcast bar begins.
+
+- Round 43 (22 Nov): the left edge of the row "Aufstieg startet" can be dragged; it sets how long stars wait after the hit (first `riseWait` down to 0, then `riseDelay`). A mark in the broadcast bar shows the first hit, a dashed connector shows the wait ("wartet 0,56 s"). Lesson: a control belongs where the user sees the effect, here in the timeline, not in the list below.

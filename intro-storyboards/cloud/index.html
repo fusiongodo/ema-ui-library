@@ -226,6 +226,10 @@ body{overflow-x:hidden}
 .tlselx{font:inherit;font-size:12px;font-weight:600;border:1px solid #1A1206;background:rgba(255,255,255,0.35);color:#1A1206;border-radius:999px;padding:2px 12px;cursor:pointer}
 body:focus{outline:none}
 .tlur:disabled{opacity:.3;cursor:default}
+.tlgrip{position:absolute;top:4px;width:3px;height:19px;margin-left:-1.5px;background:rgba(255,255,255,0.85);border-radius:1px;pointer-events:none;z-index:1}
+.tlwait{position:absolute;top:13px;height:0;border-top:1px dashed rgba(255,255,255,0.55);pointer-events:none}
+.tlwait span{position:absolute;left:50%;transform:translateX(-50%);top:-13px;font-size:9px;line-height:10px;white-space:nowrap;color:#C9D0DC}
+.tlfh{position:absolute;top:3px;width:1px;height:21px;background:rgba(255,255,255,0.9);pointer-events:none;z-index:1}
 .tlend{position:absolute;top:4px;width:3px;height:19px;margin-left:-1.5px;background:#FFF;border-radius:1px;pointer-events:none;z-index:1}
 .tlend::before{content:"";position:absolute;top:-4px;left:-1px;width:5px;height:5px;border-radius:50%;background:#FFF}
 .tlfill.both{box-shadow:0 0 0 1.5px rgba(255,255,255,0.9)}
@@ -2293,10 +2297,10 @@ var TL_DEF = [
     ticks: function(){ return PLAN.giveDep; } },
   { lab: 'Von innen nach au\u00dfen', cls: 'warm', first: 'streamShift', right: 'bcStart', extra: ['ansRate'], set: function(){ return [filmOf('streamShift'), filmOf('bcStart')]; },
     ticks: function(){ return PLAN.ansTimes.map(function(x){ return x - STREAM_TRAVEL; }); } },
-  { lab: 'Broadcast', cls: 'warm', first: 'bcStart', right: 'hitLast', set: function(){ return [filmOf('bcStart'), filmOf('hitLast')]; }, eff: function(){ return [filmOf('bcStart'), PLAN.hit1]; } },
-  { lab: 'Aufstieg startet', cls: 'cam', fixed: true, set: function(){ return PLAN.st.start; },
+  { lab: 'Broadcast', cls: 'warm', fh: true, first: 'bcStart', right: 'hitLast', set: function(){ return [filmOf('bcStart'), filmOf('hitLast')]; }, eff: function(){ return [filmOf('bcStart'), PLAN.hit1]; } },
+  { lab: 'Aufstieg startet', cls: 'cam', lead: true, set: function(){ return PLAN.st.start; },
     hint: function(){ var c = function(x){ return x.toFixed(2).replace('.', ','); };
-      return 'ergibt sich aus dem Broadcast: Paket fliegt ' + c(STREAM_TRAVEL) + ' s, dann wartet der Stern ' + c(P.riseDelay) + ' s'
+      return 'linken Rand ziehen: wie lange die Sterne nach dem Treffer warten \u00b7 ergibt sich aus dem Broadcast: Paket fliegt ' + c(STREAM_TRAVEL) + ' s, dann wartet der Stern ' + c(P.riseDelay) + ' s'
         + (P.riseWait > 0 ? '; die ersten warten zus\u00e4tzlich bis ' + c(P.riseWait) + ' s nach dem ersten Treffer' : ''); } },
   tlStg('Linie: trifft ein', 'topFirst', 'topLast', 'top'),
   tlStg('Linie: verl\u00e4sst', 'fallFirst', 'fallLast', 'fall'),
@@ -2390,6 +2394,10 @@ function tlMoving0(g){   // the ends that may move with this kind of drag
 }
 function tlBegin(g){
   g.started = true;
+  if (g.d.lead){   // the wait after the hit: riseWait first, then riseDelay (left); riseDelay (right)
+    tlDrag = null; g.all = histSnap(); g.w0 = P.riseWait; g.d0 = P.riseDelay; g.lead = true;
+    g.hit._drag = true; g.row.classList.add('drag'); g.hit.style.cursor = 'ew-resize'; return;
+  }
   var d = g.d, gi = g.mode === 'right' ? 1 : 0, gkey = g.mode === 'right' ? d.right : d.first || d.right;
   tlDrag = null;
   g.ks = g.group ? tlGroupKeys() : tlKeys(g.r, g.mode); g.st = {};
@@ -2403,6 +2411,16 @@ function tlBegin(g){
   g.hit._drag = true; g.row.classList.add('drag'); g.hit.style.cursor = g.mode === 'body' || g.mode === 'alt' ? 'grabbing' : 'ew-resize';
 }
 function tlStep(g, x){
+  if (g.lead){
+    var dt = Math.round((x - g.x0) / Math.max(1, g.w) * g.te / 0.01) * 0.01, w = g.w0, dd = g.d0;
+    tlStop = '';
+    if (dt < 0){ var cut = -dt, cw = Math.min(w, cut); w = w - cw; cut -= cw; var cd = Math.min(dd, cut); dd = dd - cd; cut -= cd;
+      if (cut > 0.0049) tlStop = 'fr\u00fcher geht nicht: das Paket fliegt ' + STREAM_TRAVEL.toFixed(2).replace('.', ',') + ' s vom Zentrum zum Stern'; }
+    else { dd = Math.min(2, dd + dt); if (g.d0 + dt > 2.0049) tlStop = 'h\u00e4lt an: Start nach dem Treffer ist am Ende seines Bereichs'; }
+    P.riseWait = Math.round(w * 100) / 100; P.riseDelay = Math.round(dd * 100) / 100;
+    if (Math.abs(P.riseWait - 0.43) < 1e-9) P.riseWait = 0.43; if (Math.abs(P.riseDelay - 0.12) < 1e-9) P.riseDelay = 0.12;
+    tlLater(); return;
+  }
   var all = g.all; for (var k in all) if (k !== '~r') P[k] = all[k];   // always from the start state
   tlApply(g.ks, g.st, (x - g.x0) / Math.max(1, g.w) * g.te);
   var f = tlFilm(), bad = null;
@@ -2424,13 +2442,16 @@ function tlAbort(){
 }
 function tlEnd(cancel){
   var g = TLD; if (!g) return; TLD = null;
+  var keepStop = g.lead ? tlStop : '';
   try { g.hit.releasePointerCapture(g.pid); } catch (er) {}
   HIST_HOLD--;
-  if (!g.started){ if (!cancel) tlClick(g.r, g.endG); tlStatus(); return; }
+  if (!g.started){ if (!cancel && !g.d.lead) tlClick(g.r, g.endG); tlStatus(); return; }
   g.hit._drag = false; g.row.classList.remove('drag');
   if (tlRaf){ cancelAnimationFrame(tlRaf); tlCommit(); }
   tlDrag = null; tlStop = '';
-  histBase = g.before; histEnd(g.group ? tlSelN() + ' Enden verschoben' : g.d.lab + ' verschoben'); tlStatus();
+  histBase = g.before; histEnd(g.group ? tlSelN() + ' Enden verschoben' : g.lead ? 'Warten nach dem Treffer ge\u00e4ndert' : g.d.lab + ' verschoben');
+  if (keepStop){ histMsg = TL_DEF[g.r].lab + ': ' + keepStop; histMsgUntil = performance.now() + 3000; clearTimeout(histMsgT); histMsgT = setTimeout(tlStatus, 3010); }
+  tlStatus();
 }
 window.addEventListener('pointermove', function(e){
   var g = TLD; if (!g || e.pointerId !== g.pid) return;
@@ -2520,13 +2541,20 @@ function tlBuild(){
     row.appendChild(lab); row.appendChild(tr); row.appendChild(val); tlGrid.appendChild(row);
     var o = { row: row, tr: tr, fill: fill, set: set, tk: tk, hit: hit, val: val, ext: ext, tkKey: '' }; tlRows.push(o);
     row.addEventListener('pointerenter', function(){ tlHot = r; tlStatus(); });
+    if (d.lead){   // grip at the left edge and the dashed wait from the first hit to the first start
+      o.grip = document.createElement('div'); o.grip.className = 'tlgrip'; tr.insertBefore(o.grip, hit);
+      o.wait = document.createElement('div'); o.wait.className = 'tlwait'; o.waitT = document.createElement('span'); o.wait.appendChild(o.waitT); tr.insertBefore(o.wait, hit);
+    }
+    if (d.fh){ o.fh = document.createElement('div'); o.fh.className = 'tlfh'; tr.insertBefore(o.fh, hit); }
     if (d.fixed) return;
     function zone(ev){ var b = hit.getBoundingClientRect(), x = ev.clientX - b.left;
+      if (d.lead) return 'left';
       if (!d.first) return 'right';
       if (d.right && b.right - ev.clientX < 10 && x >= b.width / 2) return 'right';
       if (x < 10 && x < b.width / 2) return 'left';
       return ev.altKey ? 'alt' : 'body'; }
-    hit.addEventListener('pointermove', function(ev){ if (!hit._drag) hit.style.cursor = zone(ev) === 'body' || zone(ev) === 'alt' ? 'grab' : 'ew-resize'; });
+    hit.addEventListener('pointermove', function(ev){ if (!hit._drag) hit.style.cursor = zone(ev) === 'body' || zone(ev) === 'alt' ? 'grab' : 'ew-resize';
+      if (d.fh && PLAN.streamDep0 !== undefined){ var tb = tr.getBoundingClientRect(), xh = tb.left + tlX(PLAN.streamDep0 + STREAM_TRAVEL) / 100 * tb.width; hit.title = Math.abs(ev.clientX - xh) < 5 ? 'erster Treffer' : ''; } });
     hit.addEventListener('pointerdown', function(ev){
       if (ev.button !== 0) return;
       ev.preventDefault(); ev.stopPropagation();
@@ -2604,7 +2632,14 @@ function tlDraw(){
     if (d.first){ ha = Math.min(s[0], s[1]); hb = Math.max(s[0], s[1]); }
     o.hit.style.left = 'min(calc(' + tlX(ha) + '% - max(0px, (24px - ' + (tlX(hb) - tlX(ha)) + '%) / 2)), calc(100% - 24px))';
     o.hit.style.width = 'max(24px, ' + (tlX(hb) - tlX(ha)) + '%)';
-    if (!d.first && !d.fixed){ o.hit.style.left = 'calc(' + tlX(s[1]) + '% - 12px)'; o.hit.style.width = '24px'; }
+    if (!d.first && !d.fixed && !d.lead){ o.hit.style.left = 'calc(' + tlX(s[1]) + '% - 12px)'; o.hit.style.width = '24px'; }
+    if (d.lead){   // only the left edge can be grabbed
+      o.hit.style.left = 'calc(' + tlX(a) + '% - 7px)'; o.hit.style.width = '14px'; o.grip.style.left = tlX(a) + '%';
+      var h0_ = PLAN.streamDep0 + STREAM_TRAVEL, wt = a - h0_;
+      o.wait.style.display = wt > 0.005 ? '' : 'none';
+      if (wt > 0.005){ o.wait.style.left = tlX(h0_) + '%'; o.wait.style.width = (tlX(a) - tlX(h0_)) + '%'; o.waitT.textContent = 'wartet ' + wt.toFixed(2).replace('.', ',') + ' s'; }
+    }
+    if (d.fh) o.fh.style.left = tlX(PLAN.streamDep0 + STREAM_TRAVEL) + '%';
     var tks = d.ticks ? d.ticks() : null, tkk = tks ? tks.length + ':' + (tks[0] || 0).toFixed(3) + ':' + (tks[tks.length - 1] || 0).toFixed(3) + ':' + rk : '';
     if (tkk !== o.tkKey){ o.tkKey = tkk; o.tk.textContent = '';
       if (tks) tks.forEach(function(t){ var m = document.createElement('div'); m.className = 'tltk'; m.style.left = tlX(t) + '%'; o.tk.appendChild(m); });
