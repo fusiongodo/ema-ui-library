@@ -1,4 +1,6 @@
-"""Icon #28 hrv: the #27 heart in cream, carrying a raised coral pulse line.
+"""SUPERSEDED 22 Nov 2026: out/hrv/hrv-on-tile.png now comes from overlay_hrv_flat.py.
+
+Icon #28 hrv: the #27 heart in cream, carrying a raised coral pulse line.
 
 Geometry only; look from clay_theme (theme untouched).
 Run: Blender -b --factory-startup --python icons/hrv.py -- <out_dir>
