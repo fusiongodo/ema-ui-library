@@ -159,11 +159,17 @@ body{overflow-x:hidden}
 .tlnum{position:absolute;top:21px;transform:translateX(-50%);font-size:10px;line-height:10px;color:#8C95A8;font-variant-numeric:tabular-nums;pointer-events:none}
 .tltick{position:absolute;bottom:0;width:1px;height:4px;background:rgba(255,255,255,0.25);pointer-events:none}
 .tltick.big{height:8px;background:rgba(255,255,255,0.45)}
-.tlrow{display:grid;grid-template-columns:var(--tlL) minmax(0,1fr) var(--tlR);height:26px;align-items:center;border-radius:4px}
+.tlrow{display:grid;grid-template-columns:var(--tlL) minmax(0,1fr) var(--tlR);height:28px;align-items:center;box-sizing:border-box;border-bottom:1px solid rgba(255,255,255,0.12)}
+.tlrow.alt{background:rgba(255,255,255,0.04)}
+.tlrow:hover, .tlrow.drag{background:rgba(255,255,255,0.10)}
+.tlrow:hover .tllab, .tlrow.drag .tllab, .tlrow:hover .tlval, .tlrow.drag .tlval{color:#FFF}
+.tlvl{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,0.06)}
+.tlvls{position:absolute;left:var(--tlL);right:var(--tlR);top:46px;bottom:0;pointer-events:none;z-index:2}
+.tllab{padding-left:4px}
 .tllab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
 .tlval{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:#8C95A8}
 .tlval b{color:#FF9A5C;margin-right:5px;font-weight:700}
-.tltrack{position:relative;height:26px}
+.tltrack{position:relative;height:27px}
 .tlfill{position:absolute;top:6px;height:14px;border-radius:3px;pointer-events:none;min-width:2px}
 .tlfill.cam{background:rgba(160,166,178,0.35)}
 .tlfill.warm{background:rgba(255,210,122,0.45)}
@@ -171,7 +177,7 @@ body{overflow-x:hidden}
 .tlfill.ext{background:rgba(160,166,178,0.16)}
 .tlfill.zero{width:10px;min-width:10px;top:5px;height:16px;border-radius:5px;border:1px solid rgba(255,255,255,0.85);box-sizing:border-box;background:rgba(255,255,255,0.18);color:#FFF;font-size:8px;line-height:14px;text-align:center}
 .tlset{position:absolute;top:5px;height:16px;border:1px dashed rgba(255,255,255,0.65);border-radius:3px;box-sizing:border-box;pointer-events:none}
-.tlhit{position:absolute;top:0;height:26px;cursor:grab;touch-action:none}
+.tlhit{position:absolute;top:0;height:27px;cursor:grab;touch-action:none}
 .tlhit.fixed{cursor:default}
 .tltk{position:absolute;top:4px;width:1px;height:18px;background:rgba(255,232,180,0.85);pointer-events:none}
 .tlmk{position:absolute;top:4px;height:18px;border-radius:2px;pointer-events:none}
@@ -2134,7 +2140,7 @@ document.addEventListener('visibilitychange', function(){
 // only this row (the distances hanging directly on it take the move back), right edge = "last" / end, left edge = "first"
 // with its own last and the later rows standing. Grid 0.05 s; only the regler values change, the rest is the usual rebuild.
 var TL_MQ = window.matchMedia('(min-width: 1100px)'), tlEl = null, tlRows = [], tlSel = -1, tlHot = -1, tlHeadEl = null, tlRul = null,
-    tlStat = null, tlStop = '', tlTxt = null, tlGrid = null, tlRulKey = '', tlPend = null, tlRaf = 0;
+    tlStat = null, tlVl = null, tlStop = '', tlTxt = null, tlGrid = null, tlRulKey = '', tlPend = null, tlRaf = 0;
 var TL_HELP = 'Balken ziehen = Beginn verschieben, alles Sp\u00e4tere wandert mit \u00b7 Alt + ziehen = nur dieser Balken \u00b7 R\u00e4nder ziehen = Erster / Letzter \u00b7 Doppelklick = Standard';
 function tlOn(){ return !!tlEl && TL_MQ.matches; }
 function tlStg(lab, f, l, st){ return { lab: lab, cls: 'blue', first: f, right: l, set: function(){ return [filmOf(f), filmOf(l)]; }, eff: function(){ return PLAN.st[st]; } }; }
@@ -2216,7 +2222,7 @@ function tlBuild(){
   tlGrid = document.createElement('div'); tlGrid.className = 'tlgrid'; tlEl.appendChild(tlGrid);
   tlRul = document.createElement('div'); tlRul.className = 'tlruler'; tlRul.id = 'tlRuler'; tlGrid.appendChild(tlRul);
   TL_DEF.forEach(function(d, r){
-    var row = document.createElement('div'); row.className = 'tlrow';
+    var row = document.createElement('div'); row.className = 'tlrow' + (r % 2 ? ' alt' : '');
     var lab = document.createElement('div'); lab.className = 'tllab'; lab.textContent = d.lab;
     var tr = document.createElement('div'); tr.className = 'tltrack';
     var val = document.createElement('div'); val.className = 'tlval';
@@ -2248,9 +2254,9 @@ function tlBuild(){
       var ks = tlKeys(r, mode), st = {}, x0 = ev.clientX, w = tr.clientWidth, te = TEF();
       ks.forEach(function(x){ st[x[0]] = P[x[0]]; });
       if (d.eff && gkey && gkey in DDEF){ tlDrag = { r: r, i: gi, key: gkey, st: st, good: {} }; for (var k3 in st) tlDrag.good[k3] = st[k3]; }
-      hit._drag = true; tlHot = r; tlStop = ''; hit.style.cursor = mode === 'body' || mode === 'alt' ? 'grabbing' : 'ew-resize';
+      hit._drag = true; tlHot = r; tlStop = ''; row.classList.add('drag'); hit.style.cursor = mode === 'body' || mode === 'alt' ? 'grabbing' : 'ew-resize';
       function mv(e2){ tlApply(ks, st, (e2.clientX - x0) / Math.max(1, w) * te); tlLater(); }
-      function up(){ hit._drag = false; hit.removeEventListener('pointermove', mv); hit.removeEventListener('pointerup', up); hit.removeEventListener('pointercancel', up);
+      function up(){ hit._drag = false; row.classList.remove('drag'); hit.removeEventListener('pointermove', mv); hit.removeEventListener('pointerup', up); hit.removeEventListener('pointercancel', up);
         if (tlRaf){ cancelAnimationFrame(tlRaf); tlCommit(); } tlDrag = null; tlStop = ''; tlStatus(); }
       hit.addEventListener('pointermove', mv); hit.addEventListener('pointerup', up); hit.addEventListener('pointercancel', up);
     });
@@ -2260,6 +2266,7 @@ function tlBuild(){
       pApply();
     });
   });
+  tlVl = document.createElement('div'); tlVl.className = 'tlvls'; tlGrid.appendChild(tlVl);
   tlHeadEl = document.createElement('div'); tlHeadEl.className = 'tlhead'; tlGrid.appendChild(tlHeadEl);
   tlStat = document.createElement('div'); tlStat.className = 'tlstatus'; tlStat.id = 'tlStatus'; tlEl.appendChild(tlStat);
   tlTxt = document.createElement('div'); tlTxt.className = 'tltext'; tlTxt.id = 'tlText'; tlEl.appendChild(tlTxt);
@@ -2287,7 +2294,8 @@ function tlDraw(){
   if (!tlOn() || !PLAN.st) return;
   var te = TEF(), rk = te.toFixed(3);
   if (rk !== tlRulKey){ tlRulKey = rk;
-    tlRul.querySelectorAll('.tlnum, .tltick').forEach(function(e){ e.remove(); });
+    tlRul.querySelectorAll('.tlnum, .tltick').forEach(function(e){ e.remove(); }); tlVl.textContent = '';
+    for (var vs = 1; vs < te; vs++){ var vl = document.createElement('div'); vl.className = 'tlvl'; vl.style.left = tlX(vs) + '%'; tlVl.appendChild(vl); }
     var step = te > 20 ? 2 : 1;
     for (var k = 0; k * 0.5 <= te + 1e-9; k++){ var t = k * 0.5, big = Math.abs(t - Math.round(t)) < 1e-9;
       var m = document.createElement('div'); m.className = 'tltick' + (big ? ' big' : ''); m.style.left = tlX(t) + '%'; tlRul.insertBefore(m, tlRul.firstChild);
