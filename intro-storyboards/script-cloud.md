@@ -470,3 +470,9 @@ The old slider list still stands below the timeline (to be replaced in 33b by a 
 Reviewer found and the builder fixed: arrow keys moved a selected row instead of the playhead (the selection is removed); Alt + drag shrank the bar instead of moving it.
 
 - 22 Nov, fix after Alex's screenshot: an edge is now grabbed where it is drawn (the value in effect), not at the hidden set value; towards earlier the limit holds and the status line says why. The last star leaving now lies exactly on the set time.
+
+## Round 34: multi-selection and undo (22 Nov)
+
+- Click an edge to mark that end, click a bar to mark both ends; clicks add up, Esc or a click on empty space clears. Dragging a marked end moves exactly the marked ends by the same amount, everything else stays. If one reaches a limit the whole group stops and the status line names it.
+- Cmd+Z undoes, Cmd+Shift+Z redoes, up to 100 steps; each drag and each slider change is one step.
+- Arrow keys always move the playhead.

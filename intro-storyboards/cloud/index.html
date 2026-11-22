@@ -185,7 +185,15 @@ body{overflow-x:hidden}
 .tlmk.gloss{background:rgba(255,255,255,0.25)}
 .tlhead{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,0.8);pointer-events:none;z-index:3}
 .tlhead::before{content:"";position:absolute;top:1px;left:-4px;width:9px;height:9px;border-radius:50%;background:#FFF}
-.tlstatus{margin-top:4px;color:#C9D0DC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:14px}
+.tlstatus{margin-top:4px;color:#C9D0DC;display:flex;align-items:center;gap:6px;min-height:20px}
+.tlstxt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tlsbtn{font:inherit;font-size:11px;background:none;border:0;color:#FFD27A;cursor:pointer;padding:1px 4px;flex:none;text-decoration:underline}
+.tlsbtn[hidden]{display:none}
+.tlur{text-decoration:none;font-size:15px;line-height:16px;border:1px solid rgba(255,255,255,0.25);border-radius:4px;padding:0 5px;color:#E6E9F0}
+.tlur:disabled{opacity:.3;cursor:default}
+.tlend{position:absolute;top:4px;width:3px;height:19px;margin-left:-1.5px;background:#FFF;border-radius:1px;pointer-events:none;z-index:1}
+.tlend::before{content:"";position:absolute;top:-4px;left:-1px;width:5px;height:5px;border-radius:50%;background:#FFF}
+.tlfill.both{box-shadow:0 0 0 1.5px rgba(255,255,255,0.9)}
 .tltext{color:#8C95A8;min-height:14px;line-height:1.3}
 </style>
 
@@ -216,7 +224,7 @@ body{overflow-x:hidden}
         <button class="btn" id="pCopy">Werte kopieren</button>
       </div>
       <div class="pline" id="pLine">alles Standard</div>
-      <div class="keys">Leertaste Play/Pause &middot; Pfeile 0,1 s &middot; Shift+1 bis 9 Marke setzen &middot; 1 bis 9 springen &middot; I / O Schleife von / bis &middot; L Schleife aus</div>
+      <div class="keys">Leertaste Play/Pause &middot; Pfeile 0,1 s &middot; Shift+1 bis 9 Marke setzen &middot; 1 bis 9 springen &middot; I / O Schleife von / bis &middot; L Schleife aus &middot; Cmd+Z r&uuml;ckg&auml;ngig &middot; Cmd+Shift+Z wiederholen</div>
       </div>
     </details>
     </div>
@@ -2090,7 +2098,13 @@ scrub.addEventListener('pointercancel', scrubEnd);
 // the page does not scroll); arrows step the film 0.1 s (Shift: 1.0 s) and pause, except on a parameter slider
 function isParamSlider(el){ return el && el.tagName === 'INPUT' && el.type === 'range' && el.id.indexOf('p_') === 0; }
 document.addEventListener('keydown', function(e){
+  if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.code === 'KeyZ' || (e.code === 'KeyY' && e.ctrlKey))){
+    var tz = e.target; if (tz && (tz.tagName === 'TEXTAREA' || tz.isContentEditable || (tz.tagName === 'INPUT' && tz.type !== 'range'))) return;
+    e.preventDefault(); e.stopPropagation(); if (typeof histGo === 'function') histGo(e.code === 'KeyY' || e.shiftKey ? 1 : -1);
+    return;
+  }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'Escape' && typeof tlSelN === 'function' && tlSelN() > 0){ tlSel = {}; tlDraw(); return; }
   if (e.code === 'Space' || e.key === ' '){
     e.preventDefault(); e.stopPropagation();
     if (!e.repeat){ if (playing) pause(); else play(); }
@@ -2139,7 +2153,7 @@ document.addEventListener('visibilitychange', function(){
 // bars on the film time, dragged directly. Body = move the start (the chain moves everything later along), Alt + body =
 // only this row (the distances hanging directly on it take the move back), right edge = "last" / end, left edge = "first"
 // with its own last and the later rows standing. Grid 0.05 s; only the regler values change, the rest is the usual rebuild.
-var TL_MQ = window.matchMedia('(min-width: 1100px)'), tlEl = null, tlRows = [], tlSel = -1, tlHot = -1, tlHeadEl = null, tlRul = null,
+var TL_MQ = window.matchMedia('(min-width: 1100px)'), tlEl = null, tlRows = [], tlSel = {}, tlHot = -1, tlHeadEl = null, tlRul = null,
     tlStat = null, tlVl = null, tlStop = '', tlTxt = null, tlGrid = null, tlRulKey = '', tlPend = null, tlRaf = 0;
 var TL_HELP = 'Balken ziehen = Beginn verschieben, alles Sp\u00e4tere wandert mit \u00b7 Alt + ziehen = nur dieser Balken \u00b7 R\u00e4nder ziehen = Erster / Letzter \u00b7 Doppelklick = Standard';
 function tlOn(){ return !!tlEl && TL_MQ.matches; }
@@ -2211,11 +2225,62 @@ function tlHints(r){
   [d.first, d.right].concat(d.extra || []).forEach(function(k){ if (k && (k in DDEF || k === 'giveSpan' || k === 'giveCount' || k === 'ansRate')) pHintList(k).forEach(function(x){ if (h.indexOf(x) < 0) h.push(x); }); });
   return h;
 }
+// selection of bar ends ('r:a' = first / begin, 'r:b' = last / end); not stored
+var tlClickT = 0;
+function tlSelN(){ return Object.keys(tlSel).length; }
+function tlSelHas(r, e){ return !!tlSel[r + ':' + e]; }
+function tlEndKey(r, e){ var d = TL_DEF[r]; return e === 'a' ? (d.first || null) : (d.right || null); }
+function tlClick(r, e){
+  if (tlClickT){ clearTimeout(tlClickT); tlClickT = 0; return; }   // second click of a double click: no toggle
+  tlClickT = setTimeout(function(){
+    tlClickT = 0; var d = TL_DEF[r];
+    var ends = e ? [e] : [d.first ? 'a' : null, d.right ? 'b' : null].filter(Boolean);
+    if (!d.first) ends = ['b'];
+    var all = ends.every(function(x){ return tlSelHas(r, x); });
+    ends.forEach(function(x){ if (all) delete tlSel[r + ':' + x]; else tlSel[r + ':' + x] = true; });
+    tlDraw();
+  }, 250);
+}
+// the selected ends move by the same film time, every other end keeps its film time: a key's distance changes by
+// (own end selected) - (parent end selected); giveSpan hangs on giveStart
+function tlGroupKeys(){
+  var sel = {}; Object.keys(tlSel).forEach(function(id){ var q = id.split(':'), k = tlEndKey(+q[0], q[1]); if (k) sel[k] = true; });
+  var ks = [], par = function(k){ return k === 'giveSpan' ? 'giveStart' : CPAR[k]; };
+  CHAIN.map(function(c){ return c[0]; }).concat(['giveSpan']).forEach(function(k){
+    var sg = (sel[k] ? 1 : 0) - (par(k) && sel[par(k)] ? 1 : 0); if (sg) ks.push([k, sg]); });
+  return ks;
+}
+function tlSelText(){
+  var n = [];
+  TL_DEF.forEach(function(d, r){ if (tlSelHas(r, 'a')) n.push(d.lab + ' Anfang'); if (tlSelHas(r, 'b')) n.push(d.lab + ' Ende'); });
+  return n.length + (n.length === 1 ? ' Ende' : ' Enden') + ' gew\u00e4hlt: ' + n.join(', ') + ' \u00b7 ziehen verschiebt sie gemeinsam \u00b7 Esc hebt auf';
+}
+// undo / redo: whole parameter states, one entry per finished action (max 100), not stored
+var HIST = [], HPOS = 0, histBase = null, histMsg = '', histMsgUntil = 0, histMsgT = 0;
+function histSnap(){ var o = {}; PDEF.forEach(function(d){ o[d[0]] = P[d[0]]; }); return o; }
+function histSame(a, b){ for (var k in a) if (a[k] !== b[k]) return false; return true; }
+function histBegin(){ histBase = histSnap(); }
+function histEnd(label){
+  var before = histBase || HCUR, after = histSnap(); histBase = null;
+  if (!histSame(before, after)){ HIST.length = HPOS; HIST.push({ before: before, after: after, label: label }); if (HIST.length > 100) HIST.shift(); HPOS = HIST.length; }
+  HCUR = after; histUi();
+}
+var HCUR = histSnap();
+function histGo(dir){
+  var e = dir < 0 ? HIST[HPOS - 1] : HIST[HPOS]; if (!e) return;
+  var st = dir < 0 ? e.before : e.after; for (var k in st) P[k] = st[k];
+  HPOS += dir; HCUR = histSnap(); pApply();
+  histMsg = (dir < 0 ? 'R\u00fcckg\u00e4ngig: ' : 'Wiederholt: ') + e.label; histMsgUntil = performance.now() + 1500;
+  clearTimeout(histMsgT); histMsgT = setTimeout(tlStatus, 1510); histUi();
+}
+function histUi(){ if (!tlUndoB) return; tlUndoB.disabled = HPOS <= 0; tlRedoB.disabled = HPOS >= HIST.length; tlStatus(); }
+var tlUndoB = null, tlRedoB = null, tlStatTxt = null, tlSelB = null;
 function tlStatus(){
   if (!tlStat) return;
-  var h = tlHot >= 0 ? tlHints(tlHot) : [], txt = tlStop ? tlStop : h.length ? TL_DEF[tlHot].lab + ': ' + h.join(' \u00b7 ')
+  var h = tlHot >= 0 ? tlHints(tlHot) : [], txt = tlStop ? tlStop : performance.now() < histMsgUntil ? histMsg : tlSelN() ? tlSelText() : h.length ? TL_DEF[tlHot].lab + ': ' + h.join(' \u00b7 ')
     : tlHot >= 0 && tlRows[tlHot].zero ? TL_DEF[tlHot].lab + ': nach rechts aufziehen' : TL_HELP;
-  if (tlStat.textContent !== txt){ tlStat.textContent = txt; tlStat.title = txt; }
+  if (tlStatTxt.textContent !== txt){ tlStatTxt.textContent = txt; tlStatTxt.title = txt; }
+  tlSelB.hidden = !tlSelN();
 }
 function tlBuild(){
   tlEl = document.createElement('div'); tlEl.className = 'tl'; tlEl.id = 'timeline';
@@ -2245,30 +2310,53 @@ function tlBuild(){
     hit.addEventListener('pointerdown', function(ev){
       if (ev.button !== 0) return;
       ev.preventDefault(); ev.stopPropagation(); try { hit.setPointerCapture(ev.pointerId); } catch (er) {}
-      var mode = zone(ev), gi = mode === 'right' ? 1 : 0, gkey = mode === 'right' ? d.right : d.first;
-      tlDrag = null;
-      if (d.eff && gkey && gkey in DDEF){   // start from the effective value (grid 0.05 rounded up, in range)
-        var es = d.eff(), ss = d.set(), dl = es[gi] - ss[gi];
-        if (dl > 0.005){ var pd0 = tlPdef(gkey), n0 = Math.ceil(dl / 0.05 - 1e-9); P[gkey] = Math.min(pd0[3], Math.max(pd0[2], P[gkey] + n0 * 0.05)); pApply(); }
+      var mode = zone(ev), x0 = ev.clientX, w = tr.clientWidth, te = TEF(), started = false, ks = null, st = {};
+      var endG = mode === 'right' ? 'b' : mode === 'left' ? 'a' : null;
+      var group = tlSelN() > 0 && (endG ? tlSelHas(r, endG) : (tlSelHas(r, 'a') || tlSelHas(r, 'b')));
+      tlHot = r; tlStop = '';
+      function begin(){   // the drag starts only after 4 px: a shorter press is a click (selection)
+        started = true; histBegin();
+        var gi = mode === 'right' ? 1 : 0, gkey = mode === 'right' ? d.right : d.first || d.right;
+        tlDrag = null;
+        if (d.eff && gkey && gkey in DDEF){   // start from the effective value (grid 0.05 rounded up, in range)
+          var es = d.eff(), ss = d.set(), dl = es[gi] - ss[gi];
+          if (dl > 0.005){ var pd0 = tlPdef(gkey), n0 = Math.ceil(dl / 0.05 - 1e-9); P[gkey] = Math.min(pd0[3], Math.max(pd0[2], P[gkey] + n0 * 0.05)); pApply(); }
+        }
+        ks = group ? tlGroupKeys() : tlKeys(r, mode);
+        ks.forEach(function(x){ st[x[0]] = P[x[0]]; });
+        if (d.eff && gkey && gkey in DDEF){ tlDrag = { r: r, i: gi, key: gkey, st: st, good: {} }; for (var k3 in st) tlDrag.good[k3] = st[k3]; }
+        hit._drag = true; row.classList.add('drag'); hit.style.cursor = mode === 'body' || mode === 'alt' ? 'grabbing' : 'ew-resize';
       }
-      var ks = tlKeys(r, mode), st = {}, x0 = ev.clientX, w = tr.clientWidth, te = TEF();
-      ks.forEach(function(x){ st[x[0]] = P[x[0]]; });
-      if (d.eff && gkey && gkey in DDEF){ tlDrag = { r: r, i: gi, key: gkey, st: st, good: {} }; for (var k3 in st) tlDrag.good[k3] = st[k3]; }
-      hit._drag = true; tlHot = r; tlStop = ''; row.classList.add('drag'); hit.style.cursor = mode === 'body' || mode === 'alt' ? 'grabbing' : 'ew-resize';
-      function mv(e2){ tlApply(ks, st, (e2.clientX - x0) / Math.max(1, w) * te); tlLater(); }
-      function up(){ hit._drag = false; row.classList.remove('drag'); hit.removeEventListener('pointermove', mv); hit.removeEventListener('pointerup', up); hit.removeEventListener('pointercancel', up);
-        if (tlRaf){ cancelAnimationFrame(tlRaf); tlCommit(); } tlDrag = null; tlStop = ''; tlStatus(); }
+      function mv(e2){
+        if (!started){ if (Math.abs(e2.clientX - x0) < 4) return; begin(); }
+        tlApply(ks, st, (e2.clientX - x0) / Math.max(1, w) * te); tlLater();
+      }
+      function up(){ hit.removeEventListener('pointermove', mv); hit.removeEventListener('pointerup', up); hit.removeEventListener('pointercancel', up);
+        if (!started){ tlClick(r, endG); return; }
+        hit._drag = false; row.classList.remove('drag');
+        if (tlRaf){ cancelAnimationFrame(tlRaf); tlCommit(); } tlDrag = null; tlStop = '';
+        histEnd(group ? tlSelN() + ' Enden verschoben' : d.lab + ' verschoben'); tlStatus(); }
       hit.addEventListener('pointermove', mv); hit.addEventListener('pointerup', up); hit.addEventListener('pointercancel', up);
     });
     hit.addEventListener('dblclick', function(ev){
-      ev.preventDefault();
+      ev.preventDefault(); if (tlClickT){ clearTimeout(tlClickT); tlClickT = 0; }
+      histBegin();
       [d.first, d.right].concat(d.extra || []).forEach(function(k){ var pd = k && tlPdef(k); if (pd) P[k] = pd[5]; });
-      pApply();
+      pApply(); histEnd(d.lab + ' auf Standard');
     });
+    tr.addEventListener('pointerdown', function(ev){ if (ev.button === 0 && tlSelN() > 0){ tlSel = {}; tlDraw(); } });   // empty place: deselect
+    var ea = document.createElement('div'), eb = document.createElement('div'); ea.className = eb.className = 'tlend'; ea.style.display = eb.style.display = 'none';
+    tr.appendChild(ea); tr.appendChild(eb); o.ea = ea; o.eb = eb;
   });
   tlVl = document.createElement('div'); tlVl.className = 'tlvls'; tlGrid.appendChild(tlVl);
   tlHeadEl = document.createElement('div'); tlHeadEl.className = 'tlhead'; tlGrid.appendChild(tlHeadEl);
   tlStat = document.createElement('div'); tlStat.className = 'tlstatus'; tlStat.id = 'tlStatus'; tlEl.appendChild(tlStat);
+  tlStatTxt = document.createElement('span'); tlStatTxt.className = 'tlstxt'; tlStatTxt.id = 'tlStatusText'; tlStat.appendChild(tlStatTxt);
+  tlSelB = document.createElement('button'); tlSelB.className = 'tlsbtn'; tlSelB.id = 'tlSelClear'; tlSelB.textContent = 'Auswahl aufheben'; tlSelB.hidden = true; tlStat.appendChild(tlSelB);
+  tlSelB.addEventListener('click', function(){ tlSel = {}; tlDraw(); });
+  tlUndoB = document.createElement('button'); tlUndoB.className = 'tlsbtn tlur'; tlUndoB.id = 'tlUndo'; tlUndoB.textContent = '\u21B6'; tlUndoB.title = 'R\u00fcckg\u00e4ngig (Cmd+Z)'; tlStat.appendChild(tlUndoB);
+  tlRedoB = document.createElement('button'); tlRedoB.className = 'tlsbtn tlur'; tlRedoB.id = 'tlRedo'; tlRedoB.textContent = '\u21B7'; tlRedoB.title = 'Wiederholen (Cmd+Shift+Z)'; tlStat.appendChild(tlRedoB);
+  tlUndoB.addEventListener('click', function(){ histGo(-1); }); tlRedoB.addEventListener('click', function(){ histGo(1); });
   tlTxt = document.createElement('div'); tlTxt.className = 'tltext'; tlTxt.id = 'tlText'; tlEl.appendChild(tlTxt);
   // ruler: click / drag scrubs (play state as with the old time slider)
   tlRul.addEventListener('pointerdown', function(ev){
@@ -2322,6 +2410,12 @@ function tlDraw(){
         [[WORD_T0 + G, WORD_T1 + G, 'word'], [RL + 2.0 + G, RL + 3.0 + G, 'gloss']].forEach(function(q){ var m = document.createElement('div'); m.className = 'tlmk ' + q[2];
           m.style.left = tlX(q[0]) + '%'; m.style.width = (tlX(q[1]) - tlX(q[0])) + '%'; o.tk.appendChild(m); }); } }
     if (d.ring){ o.ext.style.display = ''; o.ext.style.left = tlX(b) + '%'; o.ext.style.width = (tlX(te) - tlX(b)) + '%'; o.tkKey = ''; }
+    if (o.ea){
+      var sa_ = tlSelHas(r, 'a'), sb_ = tlSelHas(r, 'b');
+      o.ea.style.display = sa_ ? '' : 'none'; o.eb.style.display = sb_ ? '' : 'none';
+      if (sa_) o.ea.style.left = tlX(s[0]) + '%'; if (sb_) o.eb.style.left = tlX(s[1]) + '%';
+      o.fill.classList.toggle('both', sa_ && sb_);
+    }
     var vt = tlNum(s[0]) + ' \u2013 ' + tlNum(s[1]) + ' s';
     if (o.val.dataset.k !== vt + off){ o.val.dataset.k = vt + off; o.val.textContent = ''; if (off){ var w_ = document.createElement('b'); w_.textContent = '!'; o.val.appendChild(w_); } o.val.appendChild(document.createTextNode(vt)); }
   });
@@ -2332,7 +2426,13 @@ tlBuild();
 (TL_MQ.addEventListener ? TL_MQ.addEventListener('change', tlPlace) : TL_MQ.addListener(tlPlace));
 window.addEventListener('resize', tlHeadPos);
 tlPlace();
-window.__cloud.tl = { rows: TL_DEF.map(function(d){ return d.lab; }), status: function(){ return tlStat.textContent; } };
+document.addEventListener('pointerdown', function(e){ var t = e.target; if (t && t.id && t.id.indexOf('p_') === 0) histBegin(); }, true);
+document.addEventListener('change', function(e){ var t = e.target; if (t && t.id && t.id.indexOf('p_') === 0){ var pd = tlPdef(t.id.slice(2)); histEnd((pd ? pd[1] : t.id) + ' ge\u00e4ndert'); } });
+document.addEventListener('click', function(e){ var t = e.target && e.target.closest ? e.target.closest('.rs, #pReset') : null; if (!t) return;
+  if (t.id === 'pReset') histEnd('Alle zur\u00fcckgesetzt');
+  else { var rw = t.closest('.prow'), lb = rw && rw.querySelector('label'); histEnd((lb ? lb.textContent : 'Regler') + ' ge\u00e4ndert'); } });
+histUi();
+window.__cloud.tl = { rows: TL_DEF.map(function(d){ return d.lab; }), status: function(){ return tlStatTxt.textContent; }, sel: function(){ return Object.keys(tlSel).sort(); }, hist: function(){ return { n: HIST.length, pos: HPOS }; } };
 
 // start
 var qt = new URLSearchParams(location.search).get('t');
