@@ -508,3 +508,9 @@ Alex: "Das Höchsttempo ist mir immer noch viel zu niedrig", and he wants to set
 - Under the timeline: "Aufstieg: Spitze x-mal Durchschnitt, mittlere Flugzeit …".
 
 Reviewer: in Alex's setting the flights last only 0.35 to 0.70 s, so the difference in top speed is hardly visible there; at ratio 6 a star covers about a quarter of the height in one frame.
+
+## Round 39: the rise is accelerate, fly, brake (22 Nov)
+
+Alex with top speed 6: stars shot up near the cloud and crawled from half way on, "physikalisch totaler Schwachsinn". He was right: start and arrival come from the timeline, so distance and flight time are fixed, and a peak far above the average forces a crawl afterwards. Round 38's "peak relative to average" was the wrong model (Claude's).
+
+New model: a star accelerates, flies at top speed, brakes before the line. Two sliders replace `riseAcc` and `riseVmax`: `riseIn` "Beschleunigen (Anteil des Flugs, %)" and `riseOut` "Abbremsen vor der Linie (Anteil des Flugs, %)", both 0 to 100, default 50 / 50, which is exactly the film of round 17. Between the two phases the speed is constant. Top speed results from them and is at most 1.5 times the average. The absolute speed is set in the timeline: the closer "Linie: trifft ein" is to "Aufstieg startet", the faster. Stars that bounce do not brake.
