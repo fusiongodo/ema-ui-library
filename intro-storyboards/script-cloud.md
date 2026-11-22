@@ -486,3 +486,5 @@ Causes reproduced by the builder: (1) a lost release (leaving the frame, window 
 Fixed: every drag is computed from its start state and ends on release, cancel, blur or a move without a button; the undo history takes the state at the start of a drag and records every change; every press takes the keyboard focus; an orange bar shows when ends are marked; a body drag is a group move only if both ends are marked; marking is instant; a safety net discards a step that would move a fixed end. Random test of 300 actions: 4 violations before, 0 after.
 
 Not reproducible with a real mouse: the lost release (only with synthetic events). Cmd+Z cannot reach the page while the focus is in the surrounding app; it works from the first click into the page.
+
+- Round 35b (22 Nov), found by the reviewer: the new orange marking bar pushed all rows down by 37 px when it appeared, so click-then-drag grabbed the wrong bar. The bar now has a fixed reserved place; rule for the timeline: nothing the user does may move a row. Cmd+Z during a drag is ignored; Esc aborts a drag. Lesson: interaction features go to the reviewer, who tries to break them with a real mouse.

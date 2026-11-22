@@ -190,9 +190,10 @@ body{overflow-x:hidden}
 .tlsbtn{font:inherit;font-size:11px;background:none;border:0;color:#FFD27A;cursor:pointer;padding:1px 4px;flex:none;text-decoration:underline}
 .tlsbtn[hidden]{display:none}
 .tlur{text-decoration:none;font-size:17px;line-height:26px;min-width:30px;height:28px;border:1px solid rgba(255,255,255,0.45);border-radius:6px;padding:0 6px;color:#FFF;background:rgba(255,255,255,0.08)}
-.tlselbar{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:5px 10px;border-radius:6px;background:#FF9A5C;color:#1A1206;font-weight:600}
-.tlselbar[hidden]{display:none}
-.tlselbar span{flex:1}
+.tlselbar{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:0 10px;height:31px;box-sizing:border-box;border-radius:6px;background:#FF9A5C;color:#1A1206;font-weight:600;overflow:hidden;white-space:nowrap}
+.tlselbar.off{background:rgba(255,255,255,0.04);color:rgba(201,208,220,0.6);font-weight:400}
+.tlselbar.off .tlselx{visibility:hidden}
+.tlselbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .tlselx{font:inherit;font-size:12px;font-weight:600;border:1px solid #1A1206;background:rgba(255,255,255,0.35);color:#1A1206;border-radius:999px;padding:2px 12px;cursor:pointer}
 body:focus{outline:none}
 .tlur:disabled{opacity:.3;cursor:default}
@@ -2106,10 +2107,12 @@ function isParamSlider(el){ return el && el.tagName === 'INPUT' && el.type === '
 document.addEventListener('keydown', function(e){
   if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.code === 'KeyZ' || (e.code === 'KeyY' && e.ctrlKey))){
     var tz = e.target; if (tz && (tz.tagName === 'TEXTAREA' || tz.isContentEditable || (tz.tagName === 'INPUT' && tz.type !== 'range'))) return;
-    e.preventDefault(); e.stopPropagation(); if (typeof histGo === 'function') histGo(e.code === 'KeyY' || e.shiftKey ? 1 : -1);
+    e.preventDefault(); e.stopPropagation(); if (typeof TLD !== 'undefined' && TLD) return;   // ignored while a drag runs
+    if (typeof histGo === 'function') histGo(e.code === 'KeyY' || e.shiftKey ? 1 : -1);
     return;
   }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'Escape' && typeof TLD !== 'undefined' && TLD){ e.preventDefault(); tlAbort(); return; }   // Esc in a drag: back to its start, no entry
   if (e.key === 'Escape' && typeof tlSelN === 'function' && tlSelN() > 0){ tlSel = {}; tlDraw(); return; }
   if (e.code === 'Space' || e.key === ' '){
     e.preventDefault(); e.stopPropagation();
@@ -2291,6 +2294,15 @@ function tlStep(g, x){
   } else g.goodN = Math.round(((x - g.x0) / Math.max(1, g.w) * g.te) / 0.05);
   tlLater();
 }
+function tlAbort(){
+  var g = TLD; if (!g) return; TLD = null;
+  try { g.hit.releasePointerCapture(g.pid); } catch (er) {}
+  if (g.started){ g.hit._drag = false; g.row.classList.remove('drag'); if (tlRaf){ cancelAnimationFrame(tlRaf); tlRaf = 0; } }
+  tlDrag = null; tlStop = '';
+  for (var k in g.before) P[k] = g.before[k];
+  try { pApply(); } finally { HIST_HOLD--; }
+  HCUR = histSnap(); tlStatus();
+}
 function tlEnd(cancel){
   var g = TLD; if (!g) return; TLD = null;
   try { g.hit.releasePointerCapture(g.pid); } catch (er) {}
@@ -2363,11 +2375,12 @@ function tlStatus(){
     : tlHot >= 0 && tlRows[tlHot].zero ? TL_DEF[tlHot].lab + ': nach rechts aufziehen' : TL_HELP;
   if (tlStatTxt.textContent !== txt){ tlStatTxt.textContent = txt; tlStatTxt.title = txt; }
   tlSelB.hidden = !tlSelN();
-  if (tlSelBar){ var nS = tlSelN(); tlSelBar.hidden = !nS; if (nS) tlSelBarT.textContent = nS + (nS === 1 ? ' Ende markiert: es wandert' : ' Enden markiert: sie wandern') + ' gemeinsam'; }
+  if (tlSelBar){ var nS = tlSelN(), sbt = nS ? nS + (nS === 1 ? ' Ende markiert: es wandert' : ' Enden markiert: sie wandern') + ' gemeinsam' : 'Klick auf einen Rand oder Balken markiert Enden, die gemeinsam wandern';
+    tlSelBar.classList.toggle('off', !nS); if (tlSelBarT.textContent !== sbt) tlSelBarT.textContent = sbt; }   // the bar keeps its place: no row ever moves
 }
 function tlBuild(){
   tlEl = document.createElement('div'); tlEl.className = 'tl'; tlEl.id = 'timeline';
-  tlSelBar = document.createElement('div'); tlSelBar.className = 'tlselbar'; tlSelBar.id = 'tlSelBar'; tlSelBar.hidden = true;
+  tlSelBar = document.createElement('div'); tlSelBar.className = 'tlselbar'; tlSelBar.id = 'tlSelBar'; tlSelBar.classList.add('off');
   tlSelBarT = document.createElement('span'); tlSelBar.appendChild(tlSelBarT);
   var sbb = document.createElement('button'); sbb.className = 'tlselx'; sbb.textContent = 'Aufheben'; sbb.addEventListener('click', function(){ tlSel = {}; tlDraw(); }); tlSelBar.appendChild(sbb);
   tlEl.appendChild(tlSelBar);
