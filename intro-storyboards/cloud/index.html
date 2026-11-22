@@ -130,6 +130,7 @@ body{overflow-x:hidden}
 .paxis{position:relative;height:14px;margin-left:var(--pl)}
 .paxis span{position:absolute;top:2px;transform:translateX(-50%)}
 .ptext{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.35}
+.pline:not(.show){display:none}
 .pline{margin-top:8px;padding:8px;border:1px solid var(--btnline);border-radius:8px;background:var(--btn);
   font-family:ui-monospace,Menlo,monospace;font-size:11px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .tl{display:none}
@@ -2039,9 +2040,13 @@ function setParams(obj){ paramsIn(obj); pApply(); }
   if (planHost) planBuild(planHost);
   document.getElementById('pReset').addEventListener('click', function(){ PDEF.forEach(function(d){ P[d[0]] = Math.min(d[3], Math.max(d[2], d[5])); }); pApply(); });
   document.getElementById('pRngReset').addEventListener('click', function(){ histLabel = 'Bereiche zur\u00fcckgesetzt'; rngPut(null); rngSync(); PDEF.forEach(function(d){ P[d[0]] = Math.min(d[3], Math.max(d[2], P[d[0]])); }); pApply(); });
-  document.getElementById('pCopy').addEventListener('click', function(){
+  // the value line is not shown any more: the button copies it and says so; if the clipboard fails, the line shows selectable
+  var cpB = document.getElementById('pCopy'), cpT = 0, cpL = document.getElementById('pLine');
+  function cpSay(t){ cpB.textContent = t; clearTimeout(cpT); cpT = setTimeout(function(){ cpB.textContent = 'Werte kopieren'; }, 1500); }
+  function cpFail(){ cpSay('Kopieren nicht m\u00f6glich'); cpL.classList.add('show'); try { var r = document.createRange(); r.selectNodeContents(cpL); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } catch (e) {} }
+  cpB.addEventListener('click', function(){
     var txt = pLine();
-    try { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function(){}); } catch (e) {}
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ cpL.classList.remove('show'); cpSay('Kopiert'); }, cpFail); else cpFail(); } catch (e) { cpFail(); }
   });
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) { saved = null; }
