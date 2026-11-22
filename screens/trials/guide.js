@@ -17,7 +17,7 @@ SCREENS.push({ id:"trials/guide", area:"Insights", status:"idea", title:"Trial g
     {t:"explain", pic:"blinded", l:TRIAL_TERMS.blinded[0], n:TRIAL_TERMS.blinded[2]},
     {t:"explain", pic:"randomized", l:TRIAL_TERMS.randomized[0], n:TRIAL_TERMS.randomized[2]},
     {t:"sec", l:"The one rule", r:"for preparing"},
-    trialRule("the helper"),
+    {...trialRule("the helper"), pic:["rule-same","rule-helper","rule-number"]},   // Studio: the rule's tiles drawn like the cards above (TLP, lib/render.js)
     {t:"tile", tone:"white", l:"Ways to prepare", r:"›", n:"Four examples, from capsules to sachets", go:"trials/guide-prepare"},
     {t:"btn", l:"Done", go:"back"},
   ]});

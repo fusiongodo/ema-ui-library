@@ -480,6 +480,13 @@
 .frame[data-theme="studio"] .stage .tlr .rail:after{border-left-color:rgba(20,20,22,.1)}
 .frame[data-theme="studio"] .stage .tl.ic .tlr{grid-template-columns:52px 1fr 16px}   /* a picture timeline: the column fits the 52 tile */
 .frame[data-theme="studio"] .stage .tl.ic .tlr .rail:after{top:56px}
+/* tl pic (trials/guide, the rule; TLP in lib/render.js): a flat tile in the explain cards' colour, the drawing in their ink and code */
+.frame[data-theme="studio"] .stage .tl.ic .tlr .dot:has(> .tlp){background:var(--st-card);box-shadow:none;color:var(--st-ink)}
+.frame[data-theme="studio"] .stage .tl.ic .tlr .dot:has(> .tlp) > svg:not(.tlp){display:none}
+.frame[data-theme="studio"] .stage .tl.ic .tlr .dot > svg.tlp{display:block!important;width:40px;height:40px;filter:none}
+.frame[data-theme="studio"] .stage .tlp .a{fill:currentColor} .frame[data-theme="studio"] .stage .tlp .b{fill:#fff}
+.frame[data-theme="studio"] .stage .tlp .l{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.frame[data-theme="studio"] .stage .tlp text{fill:currentColor;font-family:var(--st-font);font-size:9.5px;font-weight:700}
 .frame[data-theme="studio"] .stage .tlr :is(.n,.s){color:var(--muted)}
 /* info icon and explanation cards (trial terms, guide) */
 .frame[data-theme="studio"] .stage .inf{color:var(--muted)}
