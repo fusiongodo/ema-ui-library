@@ -879,3 +879,5 @@ a,button,label{cursor:pointer;-webkit-tap-highlight-color:rgba(61,111,216,.18)}
 .frame[data-theme="sky"] :is(.hero,.ngrid){--hs:38%;--h0:92%;--h1:83%;--h2:97%;--ha:.8}
 .frame[data-theme="meadow"] :is(.hero,.ngrid){--hs:24%;--h0:91%;--h1:82%;--h2:96%}
 .frame[data-theme="dusk"] :is(.hero,.ngrid){--hs:12%;--h0:18%;--h1:30%;--h2:40%}
+/* emblem (symptom framework): only Studio draws it (lib/cozy.js, lib/studio.css); everywhere else nothing */
+.emb{display:none}

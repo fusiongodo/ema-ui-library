@@ -579,3 +579,28 @@
 .frame[data-theme="studio"] .stage .br{background:var(--st-card);box-shadow:none;border-radius:24px}
 .frame[data-theme="studio"] .stage .br-ic{color:var(--st-ink)}
 .frame[data-theme="studio"] .stage .br-t b{font-weight:600}
+/* symptom framework (lib/cozy.js, SYM_*): the emblem as a tile at the start of a list row and before a slider's name,
+   an empty neutral tile for a row without one (q-area), and the big centred emblem atop a sheet (`emblem` widget).
+   Size rule: symptom emblems in lists and at sliders = the time-of-day tiles on Protocols (52 pt, 19 pt corners); in the
+   symptom picker (log-pick, add-pick) one notch bigger, 60 pt (22 pt corners) */
+.frame[data-theme="studio"] .stage .list .item:has(> .st-lt){justify-content:flex-start;column-gap:12px}
+.frame[data-theme="studio"] .stage .list .item:has(> .st-lt) > .r{margin-left:auto}
+.frame[data-theme="studio"] .stage .list .item > :is(.cz-ic,.cz-slot).st-lt,
+.frame[data-theme="studio"] .stage .slider .st .l > .cz-ic.st-lt{width:52px;height:52px;border-radius:19px;flex:none}   /* = the time-of-day tiles on Protocols */
+.frame[data-theme="studio"] .stage .layer:is([data-id="checkins/log-pick"],[data-id="checkins/add-pick"]) .list .item > .cz-ic.st-lt{width:60px;height:60px;border-radius:22px}   /* the symptom picker: one notch bigger */
+.frame[data-theme="studio"] .stage .list .item > .cz-slot.st-lt-0{display:block;background:var(--st-card-2)}
+.frame[data-theme="studio"] .stage .slider .st .l:has(> .st-lt){display:flex;align-items:center;gap:12px}
+.frame[data-theme="studio"] .stage .emb:has(> .st-emb){display:flex;justify-content:center;padding:4px 0 2px}
+.frame[data-theme="studio"] .stage .emb > .cz-ic.cz-clay.st-emb{width:96px;height:96px;border-radius:32px}
+.frame[data-theme="studio"] .stage .emb[data-s="m"]:has(> .st-emb){padding:0}
+.frame[data-theme="studio"] .stage .emb[data-s="m"] > .cz-ic.cz-clay.st-emb{width:64px;height:64px;border-radius:22px}
+/* checkins/log-nausea (one slider in a half sheet): "Right now" as a small centred label right above the value, tighter value
+   margins, and on a short phone the sheet grows to fit (at least 464 pt), so the toggle stays clear of the pinned Save */
+.frame[data-theme="studio"] .stage .layer.half[data-id="checkins/log-nausea"]{height:max(58%,464px);gap:8px}
+.frame[data-theme="studio"] .stage .layer[data-id="checkins/log-nausea"] .slider{padding-top:12px}
+.frame[data-theme="studio"] .stage .layer[data-id="checkins/log-nausea"] .slider .st .l{font-size:13px;line-height:16px;font-weight:600;text-align:center;color:var(--muted)}
+.frame[data-theme="studio"] .stage .layer[data-id="checkins/log-nausea"] .slider .v{margin:2px 0 10px}
+.frame[data-theme="studio"] .stage .emb:has(> .st-emb) + .big,
+.frame[data-theme="studio"] .stage .emb:has(> .st-emb) + .big + .note{text-align:center}   /* the area's name and its line centred under the emblem */
+.frame[data-theme="studio"] .stage .layer[data-id="checkins/q-cat-fatigue"] .list .item:not([data-go]) .lt{color:var(--muted)}   /* not in the app yet */
+.frame[data-theme="studio"] .stage .layer:is([data-id="checkins/config-next"],[data-id="checkins/config-added"]) .list .item:has(> .r.acc) > span:first-child{color:var(--accent);font-weight:600}

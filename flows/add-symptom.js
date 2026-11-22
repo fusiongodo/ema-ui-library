@@ -1,0 +1,1 @@
+FLOWS.push({ id:"add-symptom", title:"Add symptoms to the check-in", status:"idea", start:"checkins/overview-next", note:"⚙︎ opens Customize; '+ Add symptom' opens the same picker in tick mode. Already in the check-in is marked; 5 a day are recommended." });

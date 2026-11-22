@@ -1,0 +1,1 @@
+FLOWS.push({ id:"log-symptom", title:"Log a symptom", status:"idea", start:"checkins/overview-next", note:"'Log a symptom now' on the Check-ins tab opens the symptom picker (sorted by body area, search on top). One tap opens a half sheet with one slider; 'Also ask in my check-in' adds it to the regular check-in. Only Nausea is clickable." });

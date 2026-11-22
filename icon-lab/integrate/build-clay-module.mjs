@@ -19,16 +19,21 @@ import { STAT_EMBLEMS } from "../glyphs/stat-emblems.mjs";
 const LAB = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(LAB, "..", "lib", "clay-icons.js");
 
-/* largest size in Studio (px): 52 = card-head tile, 62 = choice tile ("One item"), 60 = Health measures (kept sharp at the detail head) */
+/* largest size in Studio (px): 52 = card-head tile, 62 = choice tile ("One item"), 60 = Health measures (kept sharp at the detail head)
+   and the symptom picker's row tiles (memory, cough, confusion, brain-fog, pain, thirst raised to 60 for it) */
 const CLAY = {
   "protocol-pill": 62, "protocol-injection": 52, "log-scores": 52, "checkin-chat": 52, "wellbeing": 52,
-  "pain": 52, "sleep": 52, "steps": 60, "calendar": 52, "guide": 52,
+  "pain": 60, "sleep": 52, "steps": 60, "calendar": 52, "guide": 52,
   "scores": 52, "dual-n-back": 52, "reaction": 52, "ask": 52,
   "word-game": 52, "arithmetic": 52,
-  "morning": 52, "noon": 52, "evening": 52, "fatigue": 52, "thirst": 52,
+  "morning": 52, "noon": 52, "evening": 52, "fatigue": 96, "thirst": 60,
   "resting-heart": 60, "hrv": 60, "finding": 52, "flask": 52,
-  "memory": 52, "cough": 52, "confusion": 52, "brain-fog": 52,
+  "memory": 60, "cough": 60, "confusion": 60, "brain-fog": 60,
   "protocols-folder": 52, "protocol-capsule": 52, "protocol-supplement-tab": 52, "protocol-softgel": 52, "protocol-group": 52,
+  /* symptom emblems (symptom framework: log a symptom, add a symptom, questionnaire areas): 60 = a row tile in the symptom picker
+     (lists and sliders elsewhere 52, the size of the time-of-day tiles); 96 = the big centred emblem atop a sheet */
+  "dizziness": 60, "crash": 60, "dry-eye": 60, "runny-nose": 60, "sore-throat": 60, "palpitations": 60, "hot-flash": 60,
+  "fever": 60, "nausea": 96, "heartburn": 60, "bloating": 60, "diarrhea": 60, "joint-pain": 60, "muscle-cramp": 60, "back-pain-low": 60,
 };
 /* a render other than <id>-on-tile.png: the approved variant (B for the three times of day) */
 const FILE = { "morning": "morning-on-tile-b.png", "noon": "noon-on-tile-b.png", "evening": "evening-on-tile-b.png",

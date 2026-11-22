@@ -20,5 +20,5 @@ SCREENS.push({ id:"checkins/q-area", area:"Check-ins", status:"idea", title:"Que
       ["Quality of life", "", "", "RAND-36 General health"],
       ["Sleep", "", "", "No questionnaire yet"],
       ["Breathing", "", "", "No questionnaire yet"]],
-      go:["checkins/q-freq", null, null, null, null, null, null, null, null, null, null]},
+      go:["checkins/q-cat-fatigue", null, null, null, null, null, null, null, null, null, null]},
   ]});
