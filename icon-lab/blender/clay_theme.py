@@ -399,6 +399,13 @@ REFERENCE = {
     "flatulence": {"tile": "#D9EBE3", "tile_icon_width": 0.8},
     "sore-throat": {"tile": "#E6DDF0", "tile_icon_width": 0.72},
     "tonsils": {"tile": "#E6DDF0", "tile_icon_width": 0.72},
+    # brief 58: neck, eye, stomach variants (icons/body_final_2.py); tile colours of the approved sketch sheet
+    "sore-throat-neck": {"tile": "#FBE4DF", "tile_icon_width": 0.72},
+    "tonsils-neck": {"tile": "#FBE4DF", "tile_icon_width": 0.72},
+    "dry-eye": {"tile": "#DDEBF8", "tile_icon_width": 0.86},
+    "dry-eye-lid": {"tile": "#DDEBF8", "tile_icon_width": 0.86},
+    "nausea": {"tile": "#DCF1E6", "tile_icon_width": 0.72},
+    "heartburn": {"tile": "#DCF1E6", "tile_icon_width": 0.72},
     "cough": {
         "tile": "#A9C6E8",                       # soft blue
         "cream": {"lit": "#F3EEE8", "mid": "#E3DED8", "shadow": "#C2BAB1"},  # bust
