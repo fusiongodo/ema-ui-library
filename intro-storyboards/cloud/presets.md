@@ -13,3 +13,5 @@ riseAcc=1.7; riseVmax=2.5; streamShift=4.65; bcStart=5.85; hitLast=8.6; startFir
 Note of 22 Nov, after round 38: `riseVmax` changed its meaning (now peak speed relative to average, default 1.5). The 2.5 above was saved before that and corresponds to 3.75 now. The page converts values stored in the browser by itself; a line pasted by hand is taken literally.
 
 Note of 22 Nov, after round 39: `riseAcc` and `riseVmax` no longer exist (replaced by `riseIn` and `riseOut`, default 50 / 50). The page ignores them in the line above.
+
+Note (22 Nov, after round 44): `startFirst` and `startLast` no longer exist either. A star starts at its own broadcast hit plus `riseDelay` ("Leuchten vor dem Aufstieg", default 0.12 s). The values above still load; the start times are derived.
