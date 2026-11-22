@@ -496,3 +496,15 @@ At Alex's wish the list under the timeline holds only the 15 sliders that are no
 ## Round 37: broadcast may be narrower (22 Nov)
 
 At Alex's wish the broadcast can be dragged down to 0.2 s (was 1.6 s). What adapts: stars whose own package is still on its way in are hit later, so the last hit in effect stays around 5.80 at default (15 stars); the bar shows that dashed. Measured brightness peak of the picture against the default film: 2.19 times at 0.2 to 0.5 s, 1.90 at 1.0 s, 1.49 at 1.4 s, 1.39 at 1.6 s. Nothing was dimmed.
+
+## Round 38: top speed that works, ranges per slider (22 Nov)
+
+Alex: "Das Höchsttempo ist mir immer noch viel zu niedrig", and he wants to set lower and upper bound of sliders himself, with a gear at each slider.
+
+- Finding: in his saved setting the slider stood at 2.5 but the peak was only 1.48 times the average speed; the old curve capped early.
+- `riseVmax` now means peak speed relative to the average speed of the flight. The default film equals 1.5 (was labelled 1). It works up to 6, with a widened range up to about 12 (less if the peak lies very early). Values saved before this round are multiplied by 1.5 when loaded. `riseAcc` sets how early the peak lies.
+- The average speed itself comes from the timeline: the distance between "Aufstieg startet" and "Linie: trifft ein".
+- Each of the 15 sliders below the timeline has a gear: a small popover with lower bound, upper bound, "Bestätigen". Ranges are kept; hard limits per slider remain.
+- Under the timeline: "Aufstieg: Spitze x-mal Durchschnitt, mittlere Flugzeit …".
+
+Reviewer: in Alex's setting the flights last only 0.35 to 0.70 s, so the difference in top speed is hardly visible there; at ratio 6 a star covers about a quarter of the height in one frame.

@@ -134,6 +134,16 @@ body{overflow-x:hidden}
   font-family:ui-monospace,Menlo,monospace;font-size:11px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .tl{display:none}
 #prowsW{display:none}
+.prow.prg{grid-template-columns:1fr auto 24px 32px}
+.prow.prg .prg-g{grid-column:3;grid-row:1 / 3;width:24px;height:24px;padding:0;font-size:14px;line-height:22px;min-width:22px}
+.prow.prg .rs{grid-column:4}
+.prg-g.on{color:#1A1206;background:#FFD27A;border-color:#FFD27A}
+.prngpop{position:fixed;z-index:50;background:#151C2C;border:1px solid rgba(255,255,255,0.3);border-radius:8px;padding:8px 10px;font-size:12px;color:#E6EAF2;box-shadow:0 6px 24px rgba(0,0,0,0.5);width:230px;box-sizing:border-box}
+.prngpop .prt{font-weight:600;margin-bottom:6px}
+.prngpop label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.prngpop input{width:90px;font:inherit;padding:3px 5px;background:#0B1120;color:#FFF;border:1px solid rgba(255,255,255,0.35);border-radius:4px}
+.prngpop .prb{display:flex;align-items:center;gap:10px;margin-top:8px}
+.prngpop .prmsg{color:#FF9A5C;margin-top:4px;min-height:0}
 .pwnote{font-size:11px;color:var(--muted);margin:0 0 6px}
 .pwcols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:18px;align-items:start}
 .pwcols .psec + .psec{border-top:0;margin-top:0;padding-top:0}
@@ -141,6 +151,8 @@ body{overflow-x:hidden}
 .pwcols .prow input{height:18px}
 .pwcols .prow .rs{width:24px;height:24px}
 .pwcols .prow{grid-template-columns:1fr auto 24px}
+.pwcols .prow.prg{grid-template-columns:minmax(0,1fr) auto 22px 24px}
+.pwcols .prow.prg .prg-g{width:22px;height:22px;line-height:20px;font-size:13px}
 @media (min-width: 1100px){
   html,body{height:100%;overflow:hidden}
   .wrap{height:100vh;min-height:0;align-items:stretch;justify-content:stretch;padding:8px 16px}
@@ -243,6 +255,7 @@ body:focus{outline:none}
       <div class="pbtns">
         <button class="btn" id="pReset">Alle zur&uuml;cksetzen</button>
         <button class="btn" id="pCopy">Werte kopieren</button>
+        <button class="ptbtn" id="pRngReset">Bereiche zur&uuml;cksetzen</button>
       </div>
       <div class="pline" id="pLine">alles Standard</div>
       <div class="keys">Leertaste Play/Pause &middot; Pfeile 0,1 s &middot; Shift+1 bis 9 Marke setzen &middot; 1 bis 9 springen &middot; I / O Schleife von / bis &middot; L Schleife aus &middot; Cmd+Z r&uuml;ckg&auml;ngig &middot; Cmd+Shift+Z wiederholen</div>
@@ -531,7 +544,7 @@ function sstep(x){ x = clamp01(x); return x*x*(3 - 2*x); }   // smoothstep: the 
 // ---------------------------------------------------------------- tuning parameters (panel). Defaults = the film as built.
 var PDEF = [
   ['riseAcc',   'Aufstieg: Beschleunigung',        0.5, 3.0, 0.1,  1.0],
-  ['riseVmax',  'Aufstieg: H\u00f6chsttempo',          0.5, 3.0, 0.1,  1.0],
+  ['riseVmax',  'Aufstieg: H\u00f6chsttempo',          1.0, 6.0, 0.1,  1.5],   // peak speed / mean speed of the flight
   // the timetable chain: each slider sets the distance to its predecessor (defaults: today's exact times, set below)
   ['giveStart', 'Von au\u00dfen nach innen: Beginn', 0,     3.00, 0.05, 0],
   ['giveCount', 'Von au\u00dfen nach innen: wie viele', 4,     40,   1,    18],
@@ -563,28 +576,76 @@ var PDEF = [
   ['outLen',    'Pakete nach au\u00dfen: L\u00e4nge',       0.5, 4.0, 0.25, 1.0],
   ['bellGloss', 'Glocken: Glanz',                  0,   4.0, 0.1,  1.0]
 ];
-var P = {}; PDEF.forEach(function(d){ P[d[0]] = d[5]; });
+// own slider ranges (round 38): PDEF's min/max are changed in place, the original ones kept in PDEF0; hard limits RHARD
+var RKEY = 'cloud.range.v1', PDEF0 = {}; PDEF.forEach(function(d){ PDEF0[d[0]] = [d[2], d[3]]; });
+var RHARD = { giveCount: [1, 40], inThick: [0.05, 6], inLen: [0.25, 12], cSize: [0.1, 4], cBright: [0, 3], cPulse: [0, 10], cHalo: [0, 10], cHaloSize: [0.1, 6],
+  ansRate: [0.5, 40], raysOut: [0, 100], outThick: [0.05, 6], outLen: [0.25, 8], riseAcc: [0.5, 5], riseVmax: [1, 20], bellGloss: [0, 10] };
+function rngGet(){ var o = {}; PDEF.forEach(function(d){ var z = PDEF0[d[0]]; if (d[2] !== z[0] || d[3] !== z[1]) o[d[0]] = [d[2], d[3]]; }); return o; }
+function rngPut(o){ PDEF.forEach(function(d){ var z = PDEF0[d[0]], r = o && o[d[0]], h = RHARD[d[0]];
+  if (r && h && isFinite(+r[0]) && isFinite(+r[1]) && +r[0] < +r[1]){ d[2] = Math.max(h[0], +r[0]); d[3] = Math.min(h[1], +r[1]); if (!(d[2] < d[3])){ d[2] = z[0]; d[3] = z[1]; } }
+  else { d[2] = z[0]; d[3] = z[1]; } }); }
+try { rngPut(JSON.parse(localStorage.getItem(RKEY) || 'null')); } catch (e) {}
+var rngGears = {};
+function rngSync(){
+  var o = rngGet();
+  PDEF.forEach(function(d){ var inp = typeof pInputs !== 'undefined' && pInputs[d[0]]; if (inp){ inp.min = String(d[2]); inp.max = String(d[3]); inp.value = String(P[d[0]]); }
+    if (rngGears[d[0]]) rngGears[d[0]].classList.toggle('on', d[0] in o); });
+  try { if (Object.keys(o).length) localStorage.setItem(RKEY, JSON.stringify(o)); else localStorage.removeItem(RKEY); } catch (e) {}
+}
+// the range popover at a slider row: two number fields, confirm (Enter), Esc or a click outside closes without change
+var rngPop = null, rngPopK = null;
+function rngClose(){ if (rngPop){ rngPop.remove(); rngPop = null; rngPopK = null; } }
+function rngOpen(k, gear){
+  if (rngPopK === k){ rngClose(); return; } rngClose();
+  var d = PDEF.filter(function(q){ return q[0] === k; })[0], h = RHARD[k], z = PDEF0[k], row = gear.closest('.prow'), lab = row.querySelector('label').textContent;
+  var pop = document.createElement('div'); pop.className = 'prngpop'; pop.id = 'rngPop';
+  pop.innerHTML = '<div class="prt"></div><label>Untergrenze <input type="number" step="any" class="prlo"></label><label>Obergrenze <input type="number" step="any" class="prhi"></label>'
+    + '<div class="prb"><button class="btn prok">Best\u00e4tigen</button><button class="ptbtn prstd">Standard</button></div><div class="prmsg"></div>';
+  pop.querySelector('.prt').textContent = 'Bereich: ' + lab + ' (technisch ' + h[0] + ' bis ' + h[1] + ')';
+  var lo = pop.querySelector('.prlo'), hi = pop.querySelector('.prhi'), msg = pop.querySelector('.prmsg');
+  lo.value = String(d[2]); hi.value = String(d[3]);
+  function apply(a, b, label){
+    var notes = [];
+    if (k === 'giveCount'){ a = Math.round(a); b = Math.round(b); }
+    if (a < h[0]){ a = h[0]; notes.push('Untergrenze mindestens ' + h[0]); } if (a > h[1]){ a = h[1]; notes.push('Untergrenze h\u00f6chstens ' + h[1]); }
+    if (b > h[1]){ b = h[1]; notes.push('Obergrenze h\u00f6chstens ' + h[1]); } if (b < h[0]){ b = h[0]; notes.push('Obergrenze mindestens ' + h[0]); }
+    if (!(a < b)){ msg.textContent = 'Die Untergrenze muss kleiner sein als die Obergrenze.'; return; }
+    var o = rngGet(); if (a === z[0] && b === z[1]) delete o[k]; else o[k] = [a, b];
+    histLabel = label || ('Bereich ' + lab + ' ge\u00e4ndert'); rngPut(o); rngSync(); P[k] = Math.min(d[3], Math.max(d[2], P[k])); rngClose(); pApply();
+    if (notes.length){ histMsg = lab + ': ' + notes.join(', '); histMsgUntil = performance.now() + 2500; clearTimeout(histMsgT); histMsgT = setTimeout(function(){ if (typeof tlStatus === 'function') tlStatus(); }, 2510); if (typeof tlStatus === 'function') tlStatus(); }
+  }
+  pop.querySelector('.prok').addEventListener('click', function(){ var a = parseFloat(String(lo.value).replace(',', '.')), b = parseFloat(String(hi.value).replace(',', '.'));
+    if (!isFinite(a) || !isFinite(b)){ msg.textContent = 'Bitte zwei Zahlen eingeben.'; return; } apply(a, b); });
+  pop.querySelector('.prstd').addEventListener('click', function(){ apply(z[0], z[1], 'Bereich ' + lab + ' auf Standard'); });
+  pop.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); pop.querySelector('.prok').click(); } else if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); rngClose(); } e.stopPropagation(); });
+  pop.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  document.body.appendChild(pop); rngPop = pop; rngPopK = k;
+  var r = gear.getBoundingClientRect(), pw_ = pop.offsetWidth, ph = pop.offsetHeight;
+  var x = Math.max(8, Math.min(innerWidth - pw_ - 8, r.right - pw_)), y = r.bottom + 4; if (y + ph > innerHeight - 8) y = Math.max(8, r.top - ph - 4);
+  pop.style.left = x + 'px'; pop.style.top = y + 'px'; lo.focus(); lo.select();
+}
+document.addEventListener('pointerdown', function(e){ if (rngPop && !rngPop.contains(e.target) && !(e.target.closest && e.target.closest('.prg-g'))) rngClose(); }, true);
+var P = {}; PDEF.forEach(function(d){ P[d[0]] = Math.min(d[3], Math.max(d[2], d[5])); });
 // rise progress p(u), u = 0..1 (start and line arrival fixed). Velocity p' = v (1 - r^2) before the peak (r = distance to
 // the peak as a share of the time to peak, today's parabola half), v (1 - s)^k (1 + k s) after it (s = share of the
 // remaining time). Peak at u_p = 0.5 / riseAcc, peak speed v = 1.5 riseVmax; k follows from p(1) = 1:
 // v (2/3 u_p + (1 - u_p) 2 / (k + 2)) = 1. Feasible: u_p <= 0.9, 1 <= k <= 20 (k = 1 is today's falling half), so
 // v is clamped to [1.5, 1 / (2/3 u_p + (1 - u_p) / 11)]. At 1 / 1 this is exactly 3u^2 - 2u^3 (sstep, used as is).
 var RC = { def: true, up: 0.5, v: 1.5, k: 1, accEff: 1, vEff: 1 };
+// round 38: riseVmax is the ratio peak speed / mean speed of the flight (1 = even speed). Speed g(u) = R (u/u_p)^n up to
+// the peak at u_p = 0.5 / riseAcc (0.1 .. 0.9), then R (e + (1 - e) ((1 - u)/(1 - u_p))^n): it arrives with e R
+// (e = 0.15 + 0.85 / R^2: 1 at R = 1, about 0.17 at R = 6), so it never crawls; n follows from p(1) = 1:
+// (u_p + (1 - u_p)(1 - e)) / (n + 1) + (1 - u_p) e = 1 / R. R above the feasible (n <= 200) is clamped and shown.
+// riseAcc 1 / riseVmax 1.5 is today's curve exactly (3u^2 - 2u^3, peak 1.5 times the mean, used as is).
+function riseE(R){ return 0.15 + 0.85 / (R * R); }
 function riseCurveSet(){
-  if (P.riseAcc === 1 && P.riseVmax === 1){ RC = { def: true, up: 0.5, v: 1.5, k: 1, accEff: 1, vEff: 1 }; return; }
-  var up = Math.min(0.9, Math.max(1/6, 0.5 / P.riseAcc));
-  var vlo = 1.5, vhi = 1 / (2/3 * up + (1 - up) * 2 / 22);
-  var v = Math.min(vhi, Math.max(vlo, 1.5 * P.riseVmax));
-  var Id = (1 / v - 2/3 * up) / (1 - up), k = Math.min(20, Math.max(1, 2 / Id - 2));
-  RC = { def: false, up: up, v: v, k: k, accEff: 0.5 / up, vEff: v / 1.5, c: 1, uc: 1 };
-  // "arrived = seen there": a steep curve crawls the last per cent; cut it where the speed after the peak has fallen to
-  // s v (s = 0.35 from k >= 4, 0 at k = 1: no cut) and renormalise, so the star arrives with about a third of its top speed
-  var sc = 0.35 * clamp01((k - 1) / 3); RC.sc = sc;
-  if (sc > 0){
-    var dpd = function(u){ var a = Math.max(0, u - 1e-6), b = Math.min(1, u + 1e-6); return (riseRaw(b) - riseRaw(a)) / (b - a); };
-    var lo = up, hi = 1;
-    if (dpd(1 - 1e-6) < sc * v){ for (var it = 0; it < 60; it++){ var m = (lo + hi) / 2; if (dpd(m) > sc * v) lo = m; else hi = m; } RC.uc = hi; RC.c = riseRaw(hi); }
-  }
+  if (P.riseAcc === 1 && P.riseVmax === 1.5){ RC = { def: true, up: 0.5, v: 1.5, k: 1, n: 2, e: 0, accEff: 1, vEff: 1.5 }; return; }
+  var up = Math.min(0.9, Math.max(0.1, 0.5 / P.riseAcc));
+  var nOf = function(R){ var e = riseE(R), D = 1 / R - (1 - up) * e; return D > 1e-9 ? (up + (1 - up) * (1 - e)) / D - 1 : Infinity; };
+  var R = Math.max(1, P.riseVmax);
+  if (!(nOf(R) <= 200)){ var lo = 1, hi = R; for (var it = 0; it < 60; it++){ var m = (lo + hi) / 2; if (nOf(m) <= 200) lo = m; else hi = m; } R = lo; }
+  RC = { def: false, up: up, v: R, n: Math.max(0, nOf(R)), e: riseE(R), k: 0, accEff: 0.5 / up, vEff: R, c: 1, uc: 1, sc: 0, roll: true };
+  RC.k = RC.n;
 }
 // cut curve: the last 0.06 s of the flight (dur = flight time in s) roll out softly to speed 0 (cubic Hermite from
 // the curve's value and slope to 1 with slope 0; arrival time unchanged, monotone while slope w <= 3 (1 - e0)).
@@ -599,7 +660,7 @@ function riseP(u, dur, st){
   if (RC.def && bn === 0) return sstep(u);
   u = clamp01(u); if (u >= 1) return 1;
   var own = bn > 0 && st.ucB < 1;
-  if (RC.uc === 1 && !own) return riseBase(u);
+  if (RC.uc === 1 && !own && !RC.roll) return riseBase(u);
   var f = own ? function(x){ return Math.min(1, riseUncut(x * st.ucB) / st.cB); } : riseCut;
   var roll = 1 - bn, w = dur > 0 && roll > 0 ? Math.min(0.5, 0.06 / dur) : 0;
   if (w > 0 && u > 1 - w){
@@ -631,10 +692,10 @@ function bounceSet(s){
 }
 function riseRaw(u){
   u = clamp01(u); if (u >= 1) return 1;
-  var up = RC.up, v = RC.v, k = RC.k;
-  if (u < up){ var r = (up - u) / up; return v * up * ((1 - r) - (1 - r*r*r) / 3); }
-  var sx_ = (u - up) / (1 - up);
-  return Math.min(1, v * up * 2/3 + v * (1 - up) * (2 - Math.pow(1 - sx_, k + 1) * (2 + k * sx_)) / (k + 2));
+  var up = RC.up, R = RC.v, n = RC.n, e = RC.e, a = up / (n + 1);
+  if (u < up) return R * a * Math.pow(u / up, n + 1);
+  var w = 1 - up, sx_ = (u - up) / w;
+  return Math.min(1, R * (a + e * (u - up) + (1 - e) * w / (n + 1) * (1 - Math.pow(1 - sx_, n + 1))));
 }
 
 (function(){
@@ -938,7 +999,7 @@ function planCompute(){
     overlap: a1 - T_FALL0, maxOnLine: mx,
     streamDep0: d0 + G, streamHit0: h0 + G, streamArr1: h1 + G, hit0: h0 + G, hit1: h1 + G, camT1: SW_T1 + G, camT2: SW_T2 + G, heldGivers: HELD,
     nAns: STREAM.nA, tB: STREAM.TB + G, bcDur: h1 - STREAM.TB, ansTimes: S.filter(function(x){ return x.slot < STREAM.nA; }).map(function(x){ return x.arr + G; }).sort(function(a, b){ return a - b; }),
-    riseDurMin: rd[0], riseDurMed: (rd[(N - 1) >> 1] + rd[N >> 1]) / 2, riseDurMax: rd[N - 1] };
+    flightMean: rd.reduce(function(a, b){ return a + b; }, 0) / N, riseDurMin: rd[0], riseDurMed: (rd[(N - 1) >> 1] + rd[N >> 1]) / 2, riseDurMax: rd[N - 1] };
   // the five staggers (effective first / last, film time) and the durations between them over all stars
   var E = EFF, mm = function(fn){ var lo = 1e9, hi = -1e9; for (var q = 0; q < N; q++){ var x = fn(S[q]); lo = Math.min(lo, x); hi = Math.max(hi, x); } return [lo, hi]; };
   PLAN.st = { start: [E.s0 + G, E.s1 + G], top: [E.a0 + G, E.a1 + G], fall: [E.f0 + G, E.f1 + G], land: [E.l0 + G, E.l1 + G], ring: [E.r0 + G, E.r1 + G] };
@@ -1872,6 +1933,8 @@ function planDraw(){
   planParts.axis.textContent = '';
   for (var k = k0; k <= k1; k += st){ var m = document.createElement('span'); m.textContent = String(k); m.style.left = (planX(k) * 100).toFixed(3) + '%'; planParts.axis.appendChild(m); }
   planParts.text.textContent = PLAN.giveN + ' von au\u00dfen nach innen in ' + planNum(PLAN.giveSpan) + ' s \u00b7 ' + (PLAN.nAns > 0 ? PLAN.nAns + ' von innen nach au\u00dfen, ' : '') + 'Broadcast ' + planNum(PLAN.bcDur) + ' s \u00b7 '
+    + 'Aufstieg: Spitze ' + RC.vEff.toFixed(1).replace('.', ',') + (RC.vEff < P.riseVmax - 0.005 ? '-mal so schnell wie der Durchschnitt (eingestellt ' + P.riseVmax.toFixed(1).replace('.', ',') + ')' : '-mal Durchschnitt')
+    + ', mittlere Flugzeit ' + planNum(PLAN.flightMean) + ' s \u00b7 '
     + 'Flug ' + planNum(PLAN.dur.flight[0]) + ' bis ' + planNum(PLAN.dur.flight[1]) + ' s \u00b7 an der Linie ' + planNum(PLAN.dur.atLine[0]) + ' bis ' + planNum(PLAN.dur.atLine[1])
     + ' s \u00b7 Fall ' + planNum(PLAN.dur.fall[0]) + ' bis ' + planNum(PLAN.dur.fall[1]) + ' s \u00b7 in der Verteilung ' + planNum(PLAN.dur.below[0]) + ' bis ' + planNum(PLAN.dur.below[1])
     + ' s \u00b7 Film endet ' + planNum(PLAN.tEnd) + ' s';
@@ -1886,7 +1949,7 @@ function planHead(){
 }
 function pApply(){
   riseCurveSet(); rebuild(); capEnsure();
-  try { localStorage.setItem(PKEY, JSON.stringify(Object.assign({ _v: 30 }, P))); } catch (e) {}
+  try { localStorage.setItem(PKEY, JSON.stringify(Object.assign({ _v: 31 }, P))); } catch (e) {}
   render(cur); ui(); pShow();
   if (typeof histAuto === 'function') histAuto();
 }
@@ -1966,7 +2029,7 @@ function setParams(obj){ paramsIn(obj); pApply(); }
     inp.min = String(d[2]); inp.max = String(d[3]); inp.step = String(d[4]); inp.value = String(d[5]);
     var rs = document.createElement('button'); rs.className = 'btn rs'; rs.textContent = '\u21ba'; rs.setAttribute('aria-label', d[1] + ' zur\u00fccksetzen');
     inp.addEventListener('input', function(){ var v = parseFloat(inp.value); P[d[0]] = Math.abs(v - d[5]) < 1e-6 ? d[5] : v; pApply(); });
-    rs.addEventListener('click', function(){ P[d[0]] = d[5]; pApply(); });
+    rs.addEventListener('click', function(){ if (RHARD[d[0]] && d[0] in rngGet()){ var o_ = rngGet(); delete o_[d[0]]; rngPut(o_); rngSync(); } P[d[0]] = Math.min(d[3], Math.max(d[2], d[5])); pApply(); });   // value and range
     row.appendChild(lab);
     if (d[0] in CIND && CIND[d[0]]) row.style.paddingLeft = CIND[d[0]] + 'px';   // who hangs on whom
     row.appendChild(val); row.appendChild(rs); row.appendChild(inp); box.appendChild(row);
@@ -1999,9 +2062,14 @@ function setParams(obj){ paramsIn(obj); pApply(); }
       else { m.mk.parentNode.insertBefore(m.row, m.mk.nextSibling); if (m.hb) m.mk.parentNode.insertBefore(m.hb, m.row.nextSibling); m.lab.textContent = m.lab.title; m.row.style.paddingLeft = m.pad; if (m.hb) m.hb.style.marginLeft = m.hm; }
     });
   }
+  pwm.forEach(function(m){ var k = m.row.querySelector('input').id.slice(2), g = document.createElement('button');
+    g.className = 'btn prg-g'; g.textContent = '\u2699'; g.title = 'Bereich einstellen'; g.setAttribute('aria-label', 'Bereich einstellen');
+    g.addEventListener('click', function(e){ e.stopPropagation(); rngOpen(k, g); }); m.row.classList.add('prg'); m.row.insertBefore(g, m.row.querySelector('.rs')); rngGears[k] = g; });
+  rngSync();
   pwPlace(); if (pwq.addEventListener) pwq.addEventListener('change', pwPlace); else if (pwq.addListener) pwq.addListener(pwPlace);
   if (planHost) planBuild(planHost);
-  document.getElementById('pReset').addEventListener('click', function(){ PDEF.forEach(function(d){ P[d[0]] = d[5]; }); pApply(); });
+  document.getElementById('pReset').addEventListener('click', function(){ PDEF.forEach(function(d){ P[d[0]] = Math.min(d[3], Math.max(d[2], d[5])); }); pApply(); });
+  document.getElementById('pRngReset').addEventListener('click', function(){ histLabel = 'Bereiche zur\u00fcckgesetzt'; rngPut(null); rngSync(); PDEF.forEach(function(d){ P[d[0]] = Math.min(d[3], Math.max(d[2], P[d[0]])); }); pApply(); });
   document.getElementById('pCopy').addEventListener('click', function(){
     var txt = pLine();
     try { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function(){}); } catch (e) {}
@@ -2010,7 +2078,7 @@ function setParams(obj){ paramsIn(obj); pApply(); }
   try { saved = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) { saved = null; }
   try { localStorage.removeItem('cloud.couple.v1'); } catch (e) {}   // the coupling of round 26 is gone
   if (saved && typeof saved === 'object'){
-    if (saved._v === 30){
+    if (saved._v === 30 || saved._v === 31){
       PDEF.forEach(function(d){ var v = +saved[d[0]]; if (d[0] in saved && isFinite(v)) P[d[0]] = Math.min(d[3], Math.max(d[2], v)); });
       chainApply();
     } else if (saved._v === 27 || saved._v === 28 || saved._v === 29){
@@ -2030,6 +2098,9 @@ function setParams(obj){ paramsIn(obj); pApply(); }
       if (!('bcStart' in old) && 'streamShift' in old) old.bcStart = old.streamShift;   // no answers phase back then
       for (var kt in TDEF) if (!(kt in old) || !isFinite(+old[kt])) old[kt] = TDEF[kt];
       paramsIn(old);
+    }
+    if (saved._v !== 31 && 'riseVmax' in saved && isFinite(+saved.riseVmax)){   // before round 38: a factor on today's peak (1 = today)
+      var dv_ = PDEF.filter(function(q){ return q[0] === 'riseVmax'; })[0]; P.riseVmax = Math.min(dv_[3], Math.max(dv_[2], Math.round(15 * +saved.riseVmax) / 10));
     }
     riseCurveSet(); rebuild(); capEnsure();
   }
@@ -2156,6 +2227,7 @@ scrub.addEventListener('pointercancel', scrubEnd);
 // the page does not scroll); arrows step the film 0.1 s (Shift: 1.0 s) and pause, except on a parameter slider
 function isParamSlider(el){ return el && el.tagName === 'INPUT' && el.type === 'range' && el.id.indexOf('p_') === 0; }
 document.addEventListener('keydown', function(e){
+  if (e.target && e.target.closest && e.target.closest('.prngpop')) return;   // the range fields get their keys
   if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.code === 'KeyZ' || (e.code === 'KeyY' && e.ctrlKey))){
     var tz = e.target; if (tz && (tz.tagName === 'TEXTAREA' || tz.isContentEditable || (tz.tagName === 'INPUT' && tz.type !== 'range'))) return;
     e.preventDefault(); e.stopPropagation(); if (typeof TLD !== 'undefined' && TLD) return;   // ignored while a drag runs
@@ -2338,13 +2410,13 @@ function tlBegin(g){
   g.hit._drag = true; g.row.classList.add('drag'); g.hit.style.cursor = g.mode === 'body' || g.mode === 'alt' ? 'grabbing' : 'ew-resize';
 }
 function tlStep(g, x){
-  var all = g.all; for (var k in all) P[k] = all[k];   // always from the start state
+  var all = g.all; for (var k in all) if (k !== '~r') P[k] = all[k];   // always from the start state
   tlApply(g.ks, g.st, (x - g.x0) / Math.max(1, g.w) * g.te);
   var f = tlFilm(), bad = null;
   for (var k2 in g.f0) if (!g.mv[k2] && Math.abs(f[k2] - g.f0[k2]) > 1e-6){ bad = k2; break; }
   if (bad){   // safety net: an end that must stand moved: drop this step
     console.warn('Zeitleiste: Schritt verworfen, ' + bad + ' h\u00e4tte sich bewegt');
-    for (var k4 in all) P[k4] = all[k4]; tlApply(g.ks, g.st, g.goodN * 0.05);
+    for (var k4 in all) if (k4 !== '~r') P[k4] = all[k4]; tlApply(g.ks, g.st, g.goodN * 0.05);
   } else g.goodN = Math.round(((x - g.x0) / Math.max(1, g.w) * g.te) / 0.05);
   tlLater();
 }
@@ -2353,7 +2425,7 @@ function tlAbort(){
   try { g.hit.releasePointerCapture(g.pid); } catch (er) {}
   if (g.started){ g.hit._drag = false; g.row.classList.remove('drag'); if (tlRaf){ cancelAnimationFrame(tlRaf); tlRaf = 0; } }
   tlDrag = null; tlStop = '';
-  for (var k in g.before) P[k] = g.before[k];
+  for (var k in g.before) if (k !== '~r') P[k] = g.before[k];
   try { pApply(); } finally { HIST_HOLD--; }
   HCUR = histSnap(); tlStatus();
 }
@@ -2395,7 +2467,8 @@ function tlSelText(){
 }
 // undo / redo: whole parameter states, one entry per finished action (max 100), not stored
 var HIST = [], HPOS = 0, histBase = null, histMsg = '', histMsgUntil = 0, histMsgT = 0;
-function histSnap(){ var o = {}; PDEF.forEach(function(d){ o[d[0]] = P[d[0]]; }); return o; }
+function histSnap(){ var o = {}; PDEF.forEach(function(d){ o[d[0]] = P[d[0]]; }); o['~r'] = JSON.stringify(rngGet()); return o; }
+function snapSet(st){ for (var k in st){ if (k === '~r'){ if (st[k] !== JSON.stringify(rngGet())){ rngPut(JSON.parse(st[k])); if (typeof rngSync === 'function') rngSync(); } } else P[k] = st[k]; } }
 function histSame(a, b){ for (var k in a) if (a[k] !== b[k]) return false; return true; }
 // every change of a value lands on the stack: actions in progress (a timeline drag, a slider held by the pointer) hold
 // it and write one entry at their end; every other pApply writes its own entry (label from the action, if known)
@@ -2416,7 +2489,7 @@ function histAuto(){
 var HCUR = histSnap();
 function histGo(dir){
   var e = dir < 0 ? HIST[HPOS - 1] : HIST[HPOS]; if (!e) return;
-  var st = dir < 0 ? e.before : e.after; for (var k in st) P[k] = st[k];
+  var st = dir < 0 ? e.before : e.after; snapSet(st);
   HPOS += dir; HCUR = histSnap(); HIST_HOLD++; try { pApply(); } finally { HIST_HOLD--; }
   histMsg = (dir < 0 ? 'R\u00fcckg\u00e4ngig: ' : 'Wiederholt: ') + e.label; histMsgUntil = performance.now() + 1500;
   clearTimeout(histMsgT); histMsgT = setTimeout(tlStatus, 1510); histUi();
