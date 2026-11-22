@@ -516,3 +516,14 @@ Alex with top speed 6: stars shot up near the cloud and crawled from half way on
 New model: a star accelerates, flies at top speed, brakes before the line. Two sliders replace `riseAcc` and `riseVmax`: `riseIn` "Beschleunigen (Anteil des Flugs, %)" and `riseOut` "Abbremsen vor der Linie (Anteil des Flugs, %)", both 0 to 100, default 50 / 50, which is exactly the film of round 17. Between the two phases the speed is constant. Top speed results from them and is at most 1.5 times the average. The absolute speed is set in the timeline: the closer "Linie: trifft ein" is to "Aufstieg startet", the faster. Stars that bounce do not brake.
 
 - Round 40 (22 Nov): at Alex's wish the list under the timeline has no scroll area of its own; the right column grows and the whole page scrolls, the film stays sticky on the left.
+
+## Round 41: the rise starts with the hit (22 Nov)
+
+Alex: "Könnten wir nicht sagen, dass der Aufstieg bei einer Kugel startet, wenn sie einen Strahl erhalten hat? Einen Aufstiegsstart brauche ich gar nicht setzen." Yes: that is how the film worked originally.
+
+- `startFirst` and `startLast` are gone. A star starts `riseDelay` after its hit ("Start nach dem Treffer", default 0.12 s, 0 to 2 s). Start and end of the broadcast decide the stagger of the rise. The rule of round 32 (last start squeezes the broadcast) is gone too.
+- Stars hit before the broadcast is 0.43 s old, including all stars hit by single packages, start gently staggered then, as before.
+- The row "Aufstieg startet" stays in the timeline as a derived row (grey, display only). "Linie: trifft ein" hangs on the earliest start.
+- So four staggers remain adjustable: arriving at the line, leaving the line, arriving in the distribution, leaving the distribution.
+
+Effect on Alex's saved setting of 22 Nov: his broadcast is no longer squeezed (ends 8.60 instead of 8.19 in effect), starts run 6.86 to 8.72, and since his line lies almost on the starts, 580 stars arrive later than set (a flight takes at least 0.35 s); the last arrives at 9.07 instead of 8.71.

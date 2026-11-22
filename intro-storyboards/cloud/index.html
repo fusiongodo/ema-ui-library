@@ -401,11 +401,7 @@ var STREAM = { nA: 0, T0: 4.65, TB: 4.65, TE: 7.20 }, ANSDEP = [];   // ANSDEP: 
 // the start stagger leads, the broadcast follows: is "last starts" earlier than the last hit + START_GAP, the broadcast
 // is squeezed so that its last hit lies START_GAP before it, but it lasts at least BC_MIN from its first hit
 var START_GAP = 0.12, BC_MIN = 0.20;
-function hitLastEff(){
-  if (!(TT.startLast < TT.hitLast + START_GAP - 1e-9)) return TT.hitLast;
-  var H0 = STREAM_T0 + (TT.streamShift - 4.20), TBb = P.bcStart === 0 ? H0 : TT.bcStart + STREAM_TRAVEL;
-  return Math.min(TT.hitLast, Math.max(TT.startLast - START_GAP, TBb + BC_MIN));
-}
+function hitLastEff(){ return TT.hitLast; }   // round 41: the starts follow the hits, nothing squeezes the broadcast any more
 // the tilt starts 1.550583 s before the first arrival on the line (today 6.20 / 7.750583)
 function camSet(a0){ var c = (a0 === undefined ? TT.topFirst : a0) - LT0_; SW_T1 = 6.20 + SHIFT + c; SW_T2 = 8.2 + SHIFT + c; SPIN_T1 = 7.2 + SHIFT + c; SPIN_T2 = 8.9 + SHIFT + c; }
 var tmp = [0,0,0], tmp2 = [0,0,0];
@@ -548,6 +544,7 @@ function streamArr(k){ return STREAM_T0 + STREAM_SPAN * Math.pow(k / (N - 1), ST
 function sstep(x){ x = clamp01(x); return x*x*(3 - 2*x); }   // smoothstep: the rise picks up sooner
 // ---------------------------------------------------------------- tuning parameters (panel). Defaults = the film as built.
 var PDEF = [
+  ['riseDelay', 'Aufstieg: Start nach dem Treffer (s)', 0, 2.00, 0.01, 0.12],
   ['riseIn',    'Aufstieg: Beschleunigen (Anteil des Flugs, %)', 0, 100, 1, 50],
   ['riseOut',   'Aufstieg: Abbremsen vor der Linie (Anteil des Flugs, %)', 0, 100, 1, 50],
   // the timetable chain: each slider sets the distance to its predecessor (defaults: today's exact times, set below)
@@ -559,8 +556,6 @@ var PDEF = [
   ['bcStart',   'Broadcast beginnt',               0,     4.00, 0.05, 0],
   ['hitLast',   'Broadcast endet (letzter Treffer)', 0.20, 5.00, 0.05, 0],
   // five staggers (first / last each): leaving the cloud, at the line, leaving the line, in the heaps, leaving the heaps
-  ['startFirst', 'Aufstieg: Erster startet',       -0.50, 6.00, 0.05, 0],
-  ['startLast', 'Aufstieg: Letzter startet',       0.10,  6.00, 0.05, 0],
   ['topFirst',  'Linie: Erster trifft ein',        0.35,  6.00, 0.05, 0],
   ['topLast',   'Linie: Letzter trifft ein',       0.10,  6.00, 0.05, 0],
   ['fallFirst', 'Linie: Erster verl\u00e4sst',      0,     6.00, 0.05, 0],
@@ -584,7 +579,7 @@ var PDEF = [
 // own slider ranges (round 38): PDEF's min/max are changed in place, the original ones kept in PDEF0; hard limits RHARD
 var RKEY = 'cloud.range.v1', PDEF0 = {}; PDEF.forEach(function(d){ PDEF0[d[0]] = [d[2], d[3]]; });
 var RHARD = { giveCount: [1, 40], inThick: [0.05, 6], inLen: [0.25, 12], cSize: [0.1, 4], cBright: [0, 3], cPulse: [0, 10], cHalo: [0, 10], cHaloSize: [0.1, 6],
-  ansRate: [0.5, 40], raysOut: [0, 100], outThick: [0.05, 6], outLen: [0.25, 8], riseIn: [0, 100], riseOut: [0, 100], bellGloss: [0, 10] };
+  ansRate: [0.5, 40], raysOut: [0, 100], outThick: [0.05, 6], outLen: [0.25, 8], riseIn: [0, 100], riseOut: [0, 100], riseDelay: [0, 5], bellGloss: [0, 10] };
 function rngGet(){ var o = {}; PDEF.forEach(function(d){ var z = PDEF0[d[0]]; if (d[2] !== z[0] || d[3] !== z[1]) o[d[0]] = [d[2], d[3]]; }); return o; }
 function rngPut(o){ PDEF.forEach(function(d){ var z = PDEF0[d[0]], r = o && o[d[0]], h = RHARD[d[0]];
   if (r && h && isFinite(+r[0]) && isFinite(+r[1]) && +r[0] < +r[1]){ d[2] = Math.max(h[0], +r[0]); d[3] = Math.min(h[1], +r[1]); if (!(d[2] < d[3])){ d[2] = z[0]; d[3] = z[1]; } }
@@ -929,21 +924,29 @@ var RS0_ = 1e9, RS1_ = -1e9, LD0_ = 1e9, LDL_ = -1e9, RF0_ = 1e9, RL0_ = -1e9;
 SNAP.forEach(function(s){ RS0_ = Math.min(RS0_, s.rise); RS1_ = Math.max(RS1_, s.rise); LD0_ = Math.min(LD0_, s.land); LDL_ = Math.max(LDL_, s.land); RF0_ = Math.min(RF0_, s.ringT); RL0_ = Math.max(RL0_, s.ringT); });
 var TDEF = { streamShift: 4.20, bcStart: 4.20, hitLast: LH1_, startFirst: RS0_, startLast: RS1_, topFirst: LT0_, topLast: LT1_, fallFirst: LF0_, fallLast: LV1_,
   landFirst: LD0_, landLast: LDL_, ringFirst: RF0_, ringLast: RL0_ };
-var CHAIN = [['giveStart', null], ['streamShift', 'giveStart'], ['bcStart', 'streamShift'], ['hitLast', 'bcStart'], ['startFirst', 'bcStart'], ['startLast', 'startFirst'],
+var CHAIN = [['giveStart', null], ['streamShift', 'giveStart'], ['bcStart', 'streamShift'], ['hitLast', 'bcStart'],
   ['topFirst', 'startFirst'], ['topLast', 'topFirst'], ['fallFirst', 'topFirst'], ['fallLast', 'fallFirst'], ['landFirst', 'fallFirst'], ['landLast', 'landFirst'],
   ['ringFirst', 'landFirst'], ['ringLast', 'ringFirst']];
 var CPAR = {}, DDEF = { giveStart: 0 }, CIND = { giveStart: 0, streamShift: 0, ansRate: 10, bcStart: 10, hitLast: 20 };
 CHAIN.forEach(function(c){ CPAR[c[0]] = c[1]; if (c[1]) DDEF[c[0]] = TDEF[c[0]] - (c[1] === 'giveStart' ? 3.30 : TDEF[c[1]]); });
 PDEF.forEach(function(d){ if (d[0] in DDEF){ d[5] = DDEF[d[0]]; P[d[0]] = d[5]; } });
 // inner times from the distances; a default distance behind a default predecessor gives today's exact time
-function chainApply(){
+// round 41: startFirst / startLast are derived (earliest / latest start = hit + riseDelay); topFirst hangs on the
+// earliest start. With the stream and the delay at today's values they are today's exact times; otherwise rebuild sets them.
+function startDefNow(){ return TT.streamShift === TDEF.streamShift && TT.bcStart === TDEF.bcStart && TT.hitLast === TDEF.hitLast && P.riseDelay === 0.12
+  && P.giveStart === 0 && P.giveCount === PDEF.filter(function(q){ return q[0] === 'giveCount'; })[0][5] && P.giveSpan === GIVE_SPAN0; }
+function chainApply(from){
   GSH = P.giveStart;
+  var on = !from;
   CHAIN.forEach(function(c){
     var k = c[0], p = c[1]; if (!p) return;
+    if (k === from) on = true; if (!on) return;
+    if (k === 'topFirst' && !from && startDefNow()){ TT.startFirst = TDEF.startFirst; TT.startLast = TDEF.startLast; }
     var tp = p === 'giveStart' ? 3.30 : TT[p], pdef = p === 'giveStart' || TT[p] === TDEF[p];
     TT[k] = (pdef && P[k] === DDEF[k]) ? TDEF[k] : tp + P[k];
   });
 }
+TT.startFirst = TDEF.startFirst; TT.startLast = TDEF.startLast;
 chainApply();
 function filmOf(k){ return k === 'giveStart' ? 3.30 + P.giveStart : TT[k] + GSH; }
 var TOP_CLAMPED = 0, NOWAIT = 0, HELD = 0, TOP_MIN_RISE = 0.35, START_HELD = 0, FALL_CLAMPED = 0, RING_NOWAIT = 0, RING_PRESET = false, PLAN = {};
@@ -1063,7 +1066,7 @@ function giveBuild(){
 function rebuild(camA0){
   var j, s;
   chainApply(); camSet(camA0); giveBuild();
-  var isDef = GDEF; for (var kd in TDEF) if (TT[kd] !== TDEF[kd]) isDef = false;
+  var isDef = GDEF && P.riseDelay === 0.12; for (var kd in TDEF) if (TT[kd] !== TDEF[kd]) isDef = false;
   if (isDef){
     for (j = 0; j < N; j++){ Object.assign(S[j], SNAP[j]); S[j].ans = false; S[j].bnc = 0; S[j].v0 = 0; S[j].ucB = 1; S[j].cB = 1; }
     LINE_NEW = false;
@@ -1101,6 +1104,15 @@ function rebuild(camA0){
         s.pkLen = lerp(0.22, 0.16, wk); s.pkB = lerp(0.8, 0.5, wk); s.pkGs = lerp(6, 3.5, wk); s.pkGb = lerp(0.8, 0.35, wk);
       }
     }
+    // starts: hit + riseDelay; hit before W = first broadcast hit + 0.43 (and every single answer): soft start at
+    // W + delay + 0.80 hash (today: 5.08 / 5.20 + 0.80 hash); stream and delay at today's values: today's exact starts
+    var Wsw = TBb + (T_SW - STREAM_T0), dly = P.riseDelay, sdef = startDefNow(), r0 = 1e9, r1 = -1e9;
+    for (j = 0; j < N; j++){ s = S[j];
+      s.riseS = sdef ? SNAP[j].rise : s.arr >= Wsw ? s.arr + dly : Wsw + dly + 0.80 * hash01(j * 104729 + 7);
+      r0 = Math.min(r0, s.riseS); r1 = Math.max(r1, s.riseS); }
+    TT.startFirst = sdef ? TDEF.startFirst : r0; TT.startLast = sdef ? TDEF.startLast : r1;
+    chainApply('topFirst');   // the line and everything later hang on the earliest start
+    camSet(camA0);
     // the five staggers: each star's times of today mapped linearly from today's [first, last] onto the set [first, last]
     // (order and spread kept). Nobody leaves a place before it is there; a rise takes at least 0.35 s, a fall 0.30 s.
     function stg(v0, x0, x1, y0, y1){ return (y0 === x0 && y1 === x1) ? v0 : y0 + (v0 - x0) / (x1 - x0) * (y1 - y0); }
@@ -1108,8 +1120,7 @@ function rebuild(camA0){
     var e = { s0: 1e9, s1: -1e9, a0: 1e9, a1: -1e9, f0: 1e9, f1: -1e9, l0: 1e9, l1: -1e9, r0: 1e9, r1: -1e9 };
     for (j = 0; j < N; j++){
       s = S[j]; var s0 = SNAP[j];
-      var rs = stg(s0.rise, RS0_, RS1_, TT.startFirst, TT.startLast);
-      if (rs < s.arr){ rs = s.arr; START_HELD++; }                         // not before its own hit
+      var rs = s.riseS;
       var lt = stg(s0.lineT, LT0_, LT1_, TT.topFirst, TT.topLast);
       if (lt < rs + TOP_MIN_RISE){ lt = rs + TOP_MIN_RISE; TOP_CLAMPED++; }
       s.rise = rs; s.lineT = lt; s.riseDur = lt - rs;
@@ -1837,10 +1848,8 @@ function pHintList(k){
     if (nHL > 0) why.push(nS(nHL, '1 Stern wird sp\u00e4ter getroffen: erst kommt sein eigenes Paket innen an', ' Sterne werden sp\u00e4ter getroffen: erst kommt ihr eigenes Paket innen an'));
     h.push('gilt als ' + PLAN.hit1.toFixed(2) + ': ' + why.join('; '));
   }
-  if (k === 'startFirst' && START_HELD > 0) h.push(nS(START_HELD, '1 Stern startet sp\u00e4ter: er ist noch nicht getroffen', ' Sterne starten sp\u00e4ter: sie sind noch nicht getroffen'));
   if (k === 'topFirst' && TOP_CLAMPED > 0) h.push(nS(TOP_CLAMPED, '1 Stern trifft sp\u00e4ter ein: der Weg braucht mindestens 0,35 s', ' Sterne treffen sp\u00e4ter ein: der Weg braucht mindestens 0,35 s'));
   if (k === 'fallFirst' && NOWAIT > 0) h.push(nS(NOWAIT, '1 Stern verl\u00e4sst sofort bei seinem Eintreffen', ' Sterne verlassen sofort bei ihrem Eintreffen'));
-  if (k === 'startLast' && EFF.s1 > TT.startLast + 0.005) h.push('gilt als ' + (EFF.s1 + GSH).toFixed(2) + ': ein Stern startet erst nach seinem Treffer');
   if (k === 'topLast' && EFF.a1 > TT.topLast + 0.005) h.push('gilt als ' + (EFF.a1 + GSH).toFixed(2) + ': ein Stern trifft sp\u00e4ter ein (Start sp\u00e4ter oder Weg mindestens 0,35 s)');
   if (k === 'landLast' && EFF.l1 > TT.landLast + 0.005) h.push('gilt als ' + (EFF.l1 + GSH).toFixed(2) + ': ein Stern trifft sp\u00e4ter ein (Fall mindestens 0,30 s)');
   if (k === 'fallLast' && EFF.f1 > TT.fallLast + 0.005) h.push('gilt als ' + (EFF.f1 + GSH).toFixed(2) + ': der Letzte kann erst verlassen, wenn der Letzte eingetroffen ist');
@@ -1919,7 +1928,7 @@ function planHead(){
 }
 function pApply(){
   riseCurveSet(); rebuild(); capEnsure();
-  try { localStorage.setItem(PKEY, JSON.stringify(Object.assign({ _v: 32 }, P))); } catch (e) {}
+  try { localStorage.setItem(PKEY, JSON.stringify(Object.assign({ _v: 33 }, P))); } catch (e) {}
   render(cur); ui(); pShow();
   if (typeof histAuto === 'function') histAuto();
 }
@@ -1940,6 +1949,7 @@ function paramsIn(obj){
   CHAIN.forEach(function(c){
     var k = c[0]; if (!obj || !Object.prototype.hasOwnProperty.call(obj, k)) return;
     var v = +obj[k]; if (!isFinite(v)) return;
+    if (k === 'topFirst') rebuild();   // the earliest start follows the stream set so far
     chainApply();
     var dd = v - (c[1] ? filmOf(c[1]) : 3.30);
     var nd = Math.round((dd - DDEF[k]) / 0.05);
@@ -1955,11 +1965,11 @@ function setParams(obj){ paramsIn(obj); pApply(); }
   var prows = document.getElementById('prows'), box = null, secOf = {};
   // sections in film order (the copy line keeps the PDEF order)
   var PGROUPS = [
-    ['Fahrplan', '', ['giveStart', 'giveCount', 'giveSpan', 'streamShift', 'ansRate', 'bcStart', 'hitLast', 'startFirst', 'startLast', 'topFirst', 'topLast', 'fallFirst', 'fallLast', 'landFirst', 'landLast', 'ringFirst', 'ringLast']],
+    ['Fahrplan', '', ['giveStart', 'giveCount', 'giveSpan', 'streamShift', 'ansRate', 'bcStart', 'hitLast', 'topFirst', 'topLast', 'fallFirst', 'fallLast', 'landFirst', 'landLast', 'ringFirst', 'ringLast']],
     ['Pakete von au\u00dfen nach innen', '', ['inThick', 'inLen']],
     ['Zentrum', '', ['cSize', 'cBright', 'cPulse', 'cHalo', 'cHaloSize']],
     ['Pakete von innen nach au\u00dfen', '', ['raysOut', 'outThick', 'outLen']],
-    ['Aufstiegskurve', '', ['riseIn', 'riseOut'], 'Die Dauer des Aufstiegs steht im Fahrplan. Diese zwei Regler formen nur, wie ein Stern auf dem Weg beschleunigt.'],
+    ['Aufstiegskurve', '', ['riseDelay', 'riseIn', 'riseOut'], 'Die Dauer des Aufstiegs steht im Fahrplan. Diese zwei Regler formen nur, wie ein Stern auf dem Weg beschleunigt.'],
     ['Glocken', '', ['bellGloss']]
   ];
   var planHost = null;
@@ -1982,11 +1992,11 @@ function setParams(obj){ paramsIn(obj); pApply(); }
   });
   PDEF.forEach(function(d){ if (!secOf[d[0]]){ secOf[d[0]] = prows; PORDER.push(d); } });   // safety: nothing gets lost
   // the five staggers: one line each, first left and last right, a small heading above
-  var PAIRH = { startFirst: 'Aufstieg startet', topFirst: 'Trifft an der Linie ein', fallFirst: 'Verl\u00e4sst die Linie', landFirst: 'Trifft in der Verteilung ein', ringFirst: 'Verl\u00e4sst die Verteilung' };
-  var PAIRL = { startLast: 1, topLast: 1, fallLast: 1, landLast: 1, ringLast: 1 }, pairBox = null;
+  var PAIRH = { topFirst: 'Trifft an der Linie ein', fallFirst: 'Verl\u00e4sst die Linie', landFirst: 'Trifft in der Verteilung ein', ringFirst: 'Verl\u00e4sst die Verteilung' };
+  var PAIRL = { topLast: 1, fallLast: 1, landLast: 1, ringLast: 1 }, pairBox = null;
   PORDER.forEach(function(d){
     box = secOf[d[0]];
-    if (d[0] === 'startFirst'){ var pn0 = document.createElement('div'); pn0.className = 'pchain'; pn0.textContent = 'Eine Staffelung = Erster und Letzter. Keiner verl\u00e4sst einen Ort, bevor er dort eingetroffen ist.'; box.appendChild(pn0); }
+    if (d[0] === 'topFirst'){ var pn0 = document.createElement('div'); pn0.className = 'pchain'; pn0.textContent = 'Eine Staffelung = Erster und Letzter. Keiner verl\u00e4sst einen Ort, bevor er dort eingetroffen ist.'; box.appendChild(pn0); }
     if (PAIRH[d[0]]){
       var ph = document.createElement('div'); ph.className = 'ppairh'; ph.textContent = PAIRH[d[0]]; box.appendChild(ph);
       pairBox = document.createElement('div'); pairBox.className = 'ppair'; box.appendChild(pairBox);
@@ -2011,7 +2021,7 @@ function setParams(obj){ paramsIn(obj); pApply(); }
     ['Von au\u00dfen nach innen', [['giveCount', 'wie viele'], ['inThick', 'Paket-Dicke'], ['inLen', 'Paket-L\u00e4nge']]],
     ['Zentrum', [['cSize', 'Gr\u00f6\u00dfe'], ['cBright', 'Helligkeit'], ['cPulse', 'Pulsieren'], ['cHalo', 'Halo'], ['cHaloSize', 'Halo-Gr\u00f6\u00dfe']]],
     ['Von innen nach au\u00dfen und Broadcast', [['ansRate', 'pro Sekunde'], ['raysOut', 'sichtbarer Anteil in %'], ['outThick', 'Paket-Dicke'], ['outLen', 'Paket-L\u00e4nge']]],
-    ['Aufstieg', [['riseIn', 'Beschleunigen, %'], ['riseOut', 'Abbremsen, %']]],
+    ['Aufstieg', [['riseDelay', 'Start nach dem Treffer, s'], ['riseIn', 'Beschleunigen, %'], ['riseOut', 'Abbremsen, %']]],
     ['Glocken', [['bellGloss', 'Glanz']]]
   ];
   var pw = document.getElementById('prowsW'), pwm = [];
@@ -2052,9 +2062,15 @@ function setParams(obj){ paramsIn(obj); pApply(); }
   try { saved = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) { saved = null; }
   try { localStorage.removeItem('cloud.couple.v1'); } catch (e) {}   // the coupling of round 26 is gone
   if (saved && typeof saved === 'object'){
-    if (saved._v === 30 || saved._v === 31 || saved._v === 32){   // riseAcc / riseVmax (before round 39) are dropped
+    if (saved._v === 30 || saved._v === 31 || saved._v === 32 || saved._v === 33){   // riseAcc / riseVmax (before round 39) and startFirst / startLast (before 41) are dropped
       PDEF.forEach(function(d){ var v = +saved[d[0]]; if (d[0] in saved && isFinite(v)) P[d[0]] = Math.min(d[3], Math.max(d[2], v)); });
       chainApply();
+      if ('startFirst' in saved && isFinite(+saved.startFirst)){   // old chain: topFirst hung on a set start; keep its film time
+        var oT = (+saved.giveStart || 0) + 3.30, gv0 = function(k, dv){ var v = +saved[k]; return k in saved && isFinite(v) ? v : dv; };
+        oT += gv0('streamShift', DDEF.streamShift) + gv0('bcStart', DDEF.bcStart) + gv0('startFirst', TDEF.startFirst - TDEF.bcStart) + gv0('topFirst', DDEF.topFirst);
+        rebuild(); var pdT = PDEF.filter(function(q){ return q[0] === 'topFirst'; })[0];
+        P.topFirst = Math.min(pdT[3], Math.max(pdT[2], Math.round((oT - filmOf('startFirst')) * 1e6) / 1e6)); chainApply();
+      }
     } else if (saved._v === 27 || saved._v === 28 || saved._v === 29){
       // distances of the old chain (riseFrom and camStart dropped): turned into film times, then into the new chain
       var od = { giveStart: 0, streamShift: TDEF.streamShift - 3.30, bcStart: 0, hitLast: LH1_ - 4.20, camStart: 2.00, topFirst: LT0_ - 6.20, topLast: LT1_ - LT0_, fallFirst: LF0_ - LT0_, fallLast: LV1_ - LF0_ };
@@ -2276,7 +2292,8 @@ var TL_DEF = [
   { lab: 'Von innen nach au\u00dfen', cls: 'warm', first: 'streamShift', right: 'bcStart', extra: ['ansRate'], set: function(){ return [filmOf('streamShift'), filmOf('bcStart')]; },
     ticks: function(){ return PLAN.ansTimes.map(function(x){ return x - STREAM_TRAVEL; }); } },
   { lab: 'Broadcast', cls: 'warm', first: 'bcStart', right: 'hitLast', set: function(){ return [filmOf('bcStart'), filmOf('hitLast')]; }, eff: function(){ return [filmOf('bcStart'), PLAN.hit1]; } },
-  tlStg('Aufstieg startet', 'startFirst', 'startLast', 'start'),
+  { lab: 'Aufstieg startet', cls: 'cam', fixed: true, set: function(){ return PLAN.st.start; },
+    hint: function(){ return 'ergibt sich aus dem Broadcast: jeder Stern startet ' + P.riseDelay.toFixed(2).replace('.', ',') + ' s nach seinem Treffer'; } },
   tlStg('Linie: trifft ein', 'topFirst', 'topLast', 'top'),
   tlStg('Linie: verl\u00e4sst', 'fallFirst', 'fallLast', 'fall'),
   tlStg('Verteilung: trifft ein', 'landFirst', 'landLast', 'land'),
@@ -2334,7 +2351,7 @@ function tlCommit(){
 }
 function tlLater(){ if (!tlRaf) tlRaf = requestAnimationFrame(tlCommit); }
 function tlHints(r){
-  var d = TL_DEF[r], h = [];
+  var d = TL_DEF[r], h = d.hint ? [d.hint()] : [];
   [d.first, d.right].concat(d.extra || []).forEach(function(k){ if (k && (k in DDEF || k === 'giveSpan' || k === 'giveCount' || k === 'ansRate')) pHintList(k).forEach(function(x){ if (h.indexOf(x) < 0) h.push(x); }); });
   return h;
 }
@@ -2358,7 +2375,8 @@ function tlFilm(){   // film times of every end (chain keys + the end of "von au
   chainApply(); var o = {}; CHAIN.forEach(function(c){ o[c[0]] = filmOf(c[0]); }); o.giveSpan = o.giveStart + P.giveSpan; return o;
 }
 function tlDesc(k, out){ out[k] = true; if (k === 'giveStart') out.giveSpan = true; tlKids(k).forEach(function(c){ tlDesc(c, out); }); return out; }
-function tlMoving(g){   // the ends that may move with this kind of drag
+function tlMoving(g){ var m = tlMoving0(g); if (m.giveStart || m.giveSpan || m.streamShift || m.bcStart || m.hitLast) tlDesc('topFirst', m); return m; }
+function tlMoving0(g){   // the ends that may move with this kind of drag
   var d = g.d, m = {};
   if (g.group){ Object.keys(tlSel).forEach(function(id){ var q = id.split(':'), k = tlEndKey(+q[0], q[1]); if (k) m[k] = true; }); return m; }
   if (g.mode === 'right'){ var rk = d.right || d.first; return rk === 'giveSpan' ? { giveSpan: true } : tlDesc(rk, {}); }
