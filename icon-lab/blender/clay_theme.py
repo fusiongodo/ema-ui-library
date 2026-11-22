@@ -406,6 +406,15 @@ REFERENCE = {
     "dry-eye-lid": {"tile": "#DDEBF8", "tile_icon_width": 0.86},
     "nausea": {"tile": "#DCF1E6", "tile_icon_width": 0.72},
     "heartburn": {"tile": "#DCF1E6", "tile_icon_width": 0.72},
+    # brief 60: last eight body symptoms (icons/body_final_3.py); tile colours of the approved sketch sheet
+    "runny-nose": {"tile": "#DDEBF8", "tile_icon_width": 0.62},
+    "fever": {"tile": "#FBE4DF", "tile_icon_width": 0.72},
+    "palpitations": {"tile": "#FBE1EA", "tile_icon_width": 0.78},
+    "hot-flash": {"tile": "#FCEBD9", "tile_icon_width": 0.80},
+    "diarrhea": {"tile": "#FBF3D2", "tile_icon_width": 0.78},
+    "menstrual-cramps": {"tile": "#F8E0E6", "tile_icon_width": 0.78},
+    "muscle-cramp": {"tile": "#E4EEDC", "tile_icon_width": 0.70},
+    "numbness": {"tile": "#DDEBF8", "tile_icon_width": 0.62},
     "cough": {
         "tile": "#A9C6E8",                       # soft blue
         "cream": {"lit": "#F3EEE8", "mid": "#E3DED8", "shadow": "#C2BAB1"},  # bust
