@@ -17,7 +17,7 @@ SCREENS.push({ id:"checkins/overview-health", area:"Check-ins", status:"idea", t
     {t:"sec", l:"Trends"},
     {t:"grid2", items:[
       {t:"trend", l:"Fatigue / energy"},{t:"trend", l:"Overall wellbeing"},
-      {t:"trend", l:"Pain"},{t:"trend", l:"Thirst"}]},
+      {t:"trend", l:"Pain"},{t:"trend", l:"Thirst"},{t:"trend", l:"Brain fog"}]},
     {t:"note", l:"good ━━━━ bad"},
     {t:"sec", l:"From Apple Health", r:"against your usual"},
     {t:"grid2", items:[

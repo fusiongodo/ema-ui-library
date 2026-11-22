@@ -7,7 +7,7 @@ SCREENS.push({ id:"checkins/overview-next", area:"Check-ins", status:"idea", tit
     {t:"sec", l:"Trends"},
     {t:"grid2", items:[
       {t:"trend", l:"Fatigue / energy"},{t:"trend", l:"Overall wellbeing"},
-      {t:"trend", l:"Pain"},{t:"trend", l:"Thirst"}]},
+      {t:"trend", l:"Pain"},{t:"trend", l:"Thirst"},{t:"trend", l:"Brain fog"}]},
     {t:"note", l:"good ━━━━ bad"},
     {t:"list", rows:[["Benchmarks · 1 per day","›"]], go:"checkins/games"},
     {t:"tile", tone:"white", l:"Questionnaires", n:"Longer questions, now and then", r:"›", go:"checkins/q-home"},

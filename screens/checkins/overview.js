@@ -10,6 +10,6 @@ SCREENS.push({ id:"checkins/overview", area:"Check-ins", status:"current", title
     {t:"sec", l:"Trends"},
     {t:"grid2", items:[
       {t:"trend", l:"Fatigue / energy"},{t:"trend", l:"Overall wellbeing"},
-      {t:"trend", l:"Pain"},{t:"trend", l:"Thirst"}]},
+      {t:"trend", l:"Pain"},{t:"trend", l:"Thirst"},{t:"trend", l:"Brain fog"}]},
     {t:"note", l:"good ━━━━ bad"},
   ]});
