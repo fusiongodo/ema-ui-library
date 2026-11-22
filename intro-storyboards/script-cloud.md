@@ -488,3 +488,7 @@ Fixed: every drag is computed from its start state and ends on release, cancel, 
 Not reproducible with a real mouse: the lost release (only with synthetic events). Cmd+Z cannot reach the page while the focus is in the surrounding app; it works from the first click into the page.
 
 - Round 35b (22 Nov), found by the reviewer: the new orange marking bar pushed all rows down by 37 px when it appeared, so click-then-drag grabbed the wrong bar. The bar now has a fixed reserved place; rule for the timeline: nothing the user does may move a row. Cmd+Z during a drag is ignored; Esc aborts a drag. Lesson: interaction features go to the reviewer, who tries to break them with a real mouse.
+
+## Round 36: below only what the timeline cannot set (22 Nov)
+
+At Alex's wish the list under the timeline holds only the 15 sliders that are not times, in five groups named like the timeline rows: outside to inside (how many, package thickness and length), centre (size, brightness, pulse, halo, halo size), inside to outside and broadcast (per second, visible share, package thickness and length), rise (acceleration, top speed), bells (gloss). No scrolling from 1280x800 up. Below 1100 px the full list stays, because there is no timeline there.
