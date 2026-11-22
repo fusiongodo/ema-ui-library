@@ -545,6 +545,7 @@ function sstep(x){ x = clamp01(x); return x*x*(3 - 2*x); }   // smoothstep: the 
 // ---------------------------------------------------------------- tuning parameters (panel). Defaults = the film as built.
 var PDEF = [
   ['riseDelay', 'Aufstieg: Start nach dem Treffer (s)', 0, 2.00, 0.01, 0.12],
+  ['riseWait',  'Aufstieg: Die ersten warten (s)', 0, 1.50, 0.01, 0.43],
   ['riseIn',    'Aufstieg: Beschleunigen (Anteil des Flugs, %)', 0, 100, 1, 50],
   ['riseOut',   'Aufstieg: Abbremsen vor der Linie (Anteil des Flugs, %)', 0, 100, 1, 50],
   // the timetable chain: each slider sets the distance to its predecessor (defaults: today's exact times, set below)
@@ -579,7 +580,7 @@ var PDEF = [
 // own slider ranges (round 38): PDEF's min/max are changed in place, the original ones kept in PDEF0; hard limits RHARD
 var RKEY = 'cloud.range.v1', PDEF0 = {}; PDEF.forEach(function(d){ PDEF0[d[0]] = [d[2], d[3]]; });
 var RHARD = { giveCount: [1, 40], inThick: [0.05, 6], inLen: [0.25, 12], cSize: [0.1, 4], cBright: [0, 3], cPulse: [0, 10], cHalo: [0, 10], cHaloSize: [0.1, 6],
-  ansRate: [0.5, 40], raysOut: [0, 100], outThick: [0.05, 6], outLen: [0.25, 8], riseIn: [0, 100], riseOut: [0, 100], riseDelay: [0, 5], bellGloss: [0, 10] };
+  ansRate: [0.5, 40], raysOut: [0, 100], outThick: [0.05, 6], outLen: [0.25, 8], riseIn: [0, 100], riseOut: [0, 100], riseDelay: [0, 5], riseWait: [0, 5], bellGloss: [0, 10] };
 function rngGet(){ var o = {}; PDEF.forEach(function(d){ var z = PDEF0[d[0]]; if (d[2] !== z[0] || d[3] !== z[1]) o[d[0]] = [d[2], d[3]]; }); return o; }
 function rngPut(o){ PDEF.forEach(function(d){ var z = PDEF0[d[0]], r = o && o[d[0]], h = RHARD[d[0]];
   if (r && h && isFinite(+r[0]) && isFinite(+r[1]) && +r[0] < +r[1]){ d[2] = Math.max(h[0], +r[0]); d[3] = Math.min(h[1], +r[1]); if (!(d[2] < d[3])){ d[2] = z[0]; d[3] = z[1]; } }
@@ -933,7 +934,7 @@ PDEF.forEach(function(d){ if (d[0] in DDEF){ d[5] = DDEF[d[0]]; P[d[0]] = d[5]; 
 // inner times from the distances; a default distance behind a default predecessor gives today's exact time
 // round 41: startFirst / startLast are derived (earliest / latest start = hit + riseDelay); topFirst hangs on the
 // earliest start. With the stream and the delay at today's values they are today's exact times; otherwise rebuild sets them.
-function startDefNow(){ return TT.streamShift === TDEF.streamShift && TT.bcStart === TDEF.bcStart && TT.hitLast === TDEF.hitLast && P.riseDelay === 0.12
+function startDefNow(){ return TT.streamShift === TDEF.streamShift && TT.bcStart === TDEF.bcStart && TT.hitLast === TDEF.hitLast && P.riseDelay === 0.12 && P.riseWait === 0.43
   && P.giveStart === 0 && P.giveCount === PDEF.filter(function(q){ return q[0] === 'giveCount'; })[0][5] && P.giveSpan === GIVE_SPAN0; }
 function chainApply(from){
   GSH = P.giveStart;
@@ -1066,7 +1067,7 @@ function giveBuild(){
 function rebuild(camA0){
   var j, s;
   chainApply(); camSet(camA0); giveBuild();
-  var isDef = GDEF && P.riseDelay === 0.12; for (var kd in TDEF) if (TT[kd] !== TDEF[kd]) isDef = false;
+  var isDef = GDEF && P.riseDelay === 0.12 && P.riseWait === 0.43; for (var kd in TDEF) if (TT[kd] !== TDEF[kd]) isDef = false;
   if (isDef){
     for (j = 0; j < N; j++){ Object.assign(S[j], SNAP[j]); S[j].ans = false; S[j].bnc = 0; S[j].v0 = 0; S[j].ucB = 1; S[j].cB = 1; }
     LINE_NEW = false;
@@ -1106,9 +1107,10 @@ function rebuild(camA0){
     }
     // starts: hit + riseDelay; hit before W = first broadcast hit + 0.43 (and every single answer): soft start at
     // W + delay + 0.80 hash (today: 5.08 / 5.20 + 0.80 hash); stream and delay at today's values: today's exact starts
-    var Wsw = TBb + (T_SW - STREAM_T0), dly = P.riseDelay, sdef = startDefNow(), r0 = 1e9, r1 = -1e9;
+    // round 42: W = first broadcast hit + riseWait; the waiting ones are spread over 0.80 min(1, riseWait / 0.43)
+    var Wsw = TBb + P.riseWait, dly = P.riseDelay, wsp = 0.80 * Math.min(1, P.riseWait / 0.43), sdef = startDefNow(), r0 = 1e9, r1 = -1e9;
     for (j = 0; j < N; j++){ s = S[j];
-      s.riseS = sdef ? SNAP[j].rise : s.arr >= Wsw ? s.arr + dly : Wsw + dly + 0.80 * hash01(j * 104729 + 7);
+      s.riseS = sdef ? SNAP[j].rise : s.arr >= Wsw ? s.arr + dly : Wsw + dly + wsp * hash01(j * 104729 + 7);
       r0 = Math.min(r0, s.riseS); r1 = Math.max(r1, s.riseS); }
     TT.startFirst = sdef ? TDEF.startFirst : r0; TT.startLast = sdef ? TDEF.startLast : r1;
     chainApply('topFirst');   // the line and everything later hang on the earliest start
@@ -1969,7 +1971,7 @@ function setParams(obj){ paramsIn(obj); pApply(); }
     ['Pakete von au\u00dfen nach innen', '', ['inThick', 'inLen']],
     ['Zentrum', '', ['cSize', 'cBright', 'cPulse', 'cHalo', 'cHaloSize']],
     ['Pakete von innen nach au\u00dfen', '', ['raysOut', 'outThick', 'outLen']],
-    ['Aufstiegskurve', '', ['riseDelay', 'riseIn', 'riseOut'], 'Die Dauer des Aufstiegs steht im Fahrplan. Diese zwei Regler formen nur, wie ein Stern auf dem Weg beschleunigt.'],
+    ['Aufstiegskurve', '', ['riseDelay', 'riseWait', 'riseIn', 'riseOut'], 'Die Dauer des Aufstiegs steht im Fahrplan. Diese zwei Regler formen nur, wie ein Stern auf dem Weg beschleunigt.'],
     ['Glocken', '', ['bellGloss']]
   ];
   var planHost = null;
@@ -2021,7 +2023,7 @@ function setParams(obj){ paramsIn(obj); pApply(); }
     ['Von au\u00dfen nach innen', [['giveCount', 'wie viele'], ['inThick', 'Paket-Dicke'], ['inLen', 'Paket-L\u00e4nge']]],
     ['Zentrum', [['cSize', 'Gr\u00f6\u00dfe'], ['cBright', 'Helligkeit'], ['cPulse', 'Pulsieren'], ['cHalo', 'Halo'], ['cHaloSize', 'Halo-Gr\u00f6\u00dfe']]],
     ['Von innen nach au\u00dfen und Broadcast', [['ansRate', 'pro Sekunde'], ['raysOut', 'sichtbarer Anteil in %'], ['outThick', 'Paket-Dicke'], ['outLen', 'Paket-L\u00e4nge']]],
-    ['Aufstieg', [['riseDelay', 'Start nach dem Treffer, s'], ['riseIn', 'Beschleunigen, %'], ['riseOut', 'Abbremsen, %']]],
+    ['Aufstieg', [['riseDelay', 'Start nach dem Treffer, s'], ['riseWait', 'Die ersten warten, s'], ['riseIn', 'Beschleunigen, %'], ['riseOut', 'Abbremsen, %']]],
     ['Glocken', [['bellGloss', 'Glanz']]]
   ];
   var pw = document.getElementById('prowsW'), pwm = [];
@@ -2293,7 +2295,9 @@ var TL_DEF = [
     ticks: function(){ return PLAN.ansTimes.map(function(x){ return x - STREAM_TRAVEL; }); } },
   { lab: 'Broadcast', cls: 'warm', first: 'bcStart', right: 'hitLast', set: function(){ return [filmOf('bcStart'), filmOf('hitLast')]; }, eff: function(){ return [filmOf('bcStart'), PLAN.hit1]; } },
   { lab: 'Aufstieg startet', cls: 'cam', fixed: true, set: function(){ return PLAN.st.start; },
-    hint: function(){ return 'ergibt sich aus dem Broadcast: jeder Stern startet ' + P.riseDelay.toFixed(2).replace('.', ',') + ' s nach seinem Treffer'; } },
+    hint: function(){ var c = function(x){ return x.toFixed(2).replace('.', ','); };
+      return 'ergibt sich aus dem Broadcast: Paket fliegt ' + c(STREAM_TRAVEL) + ' s, dann wartet der Stern ' + c(P.riseDelay) + ' s'
+        + (P.riseWait > 0 ? '; die ersten warten zus\u00e4tzlich bis ' + c(P.riseWait) + ' s nach dem ersten Treffer' : ''); } },
   tlStg('Linie: trifft ein', 'topFirst', 'topLast', 'top'),
   tlStg('Linie: verl\u00e4sst', 'fallFirst', 'fallLast', 'fall'),
   tlStg('Verteilung: trifft ein', 'landFirst', 'landLast', 'land'),

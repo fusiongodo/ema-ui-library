@@ -527,3 +527,7 @@ Alex: "Könnten wir nicht sagen, dass der Aufstieg bei einer Kugel startet, wenn
 - So four staggers remain adjustable: arriving at the line, leaving the line, arriving in the distribution, leaving the distribution.
 
 Effect on Alex's saved setting of 22 Nov: his broadcast is no longer squeezed (ends 8.60 instead of 8.19 in effect), starts run 6.86 to 8.72, and since his line lies almost on the starts, 580 stars arrive later than set (a flight takes at least 0.35 s); the last arrives at 9.07 instead of 8.71.
+
+## Round 42: how long the first ones wait (22 Nov)
+
+Alex disliked that the rise starts about 1 s after the broadcast begins: packages fly, nothing happens, then the stars move slowly. The offset is 0.45 s flight of the package + 0.43 s gentle onset (stars hit at the very beginning wait, his wish of round 15) + 0.12 s delay after the hit. New slider `riseWait` "Die ersten warten (s)", default 0.43, 0 to 1.5. At 0 every star starts `riseDelay` after its hit; with both at 0 the rise begins with the first hit, 0.45 s after the broadcast bar begins.
