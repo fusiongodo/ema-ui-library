@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Memory platzieren</title>
+<style>
+body{margin:0;font:14px system-ui,sans-serif;background:#f3f1ec;color:#222;display:flex;flex-wrap:wrap;gap:16px;padding:12px;align-items:flex-start}
+#wrap{flex:none;overflow:hidden}
+#tile{transform-origin:0 0}
+#tile{position:relative;width:440px;height:440px;border-radius:96px;background:#F1E2B3;overflow:hidden;touch-action:none;flex:none}
+.obj{position:absolute;left:0;top:0;cursor:grab;user-select:none;-webkit-user-drag:none}
+#headbox{position:absolute;left:105px;top:150px;width:236px;height:250px}
+#headbox>img{width:100%;height:100%;pointer-events:none}
+#holeclip{position:absolute;inset:0;-webkit-mask-image:url(memory-sketches/B1.png);mask-image:url(memory-sketches/B1.png);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+#hole{filter:brightness(0.35) saturate(0);opacity:.75}
+.panel{display:flex;flex-direction:column;gap:14px;min-width:280px}
+.grp{background:#fff;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+label{display:flex;justify-content:space-between;gap:10px;align-items:center}
+input[type=range]{width:160px}
+h3{margin:0;font-size:15px;font-weight:600}
+.hint{color:#666;font-size:13px;line-height:1.5}
+</style></head><body>
+<div id="wrap"><div id="tile">
+  <div id="headbox"><img src="memory-sketches/B1.png" alt=""><div id="holeclip"><img id="hole" class="obj" src="memory-sketches/A1.png" alt=""></div></div>
+  <img id="piece" class="obj" src="memory-sketches/A2.png" alt="">
+</div></div>
+<div class="panel">
+  <div class="hint">Puzzleteil und Loch mit der Maus ziehen.<br>Drehen und Größe mit den Reglern.<br>Wenn es passt, im Chat „fertig“ schreiben.</div>
+  <div class="grp"><h3>Puzzleteil</h3>
+    <label>Kippung <span><input type="radio" name="pv" value="A1"> A1 <input type="radio" name="pv" value="A2" checked> A2</span></label>
+    <label>Drehen <input id="prot" type="range" min="-180" max="180" step="1" value="10"></label>
+    <label>Größe <input id="psize" type="range" min="50" max="220" step="1" value="120"></label>
+  </div>
+  <div class="grp"><h3>Loch im Kopf</h3>
+    <label>Drehen <input id="hrot" type="range" min="-180" max="180" step="1" value="10"></label>
+    <label>Größe <input id="hsize" type="range" min="30" max="180" step="1" value="80"></label>
+  </div>
+</div>
+<script>
+let K=1;function fit(){K=Math.min(1,(innerWidth-24)/440,(innerHeight-24)/440);const t=document.getElementById('tile'),w=document.getElementById('wrap');t.style.transform=`scale(${K})`;w.style.width=440*K+'px';w.style.height=440*K+'px'}
+addEventListener('resize',fit);fit();
+const S={piece:{x:330,y:110,rot:10,size:120,variant:'A2'},hole:{x:95,y:60,rot:10,size:90}};
+const P=document.getElementById('piece'),H=document.getElementById('hole');
+function draw(){
+  P.src='memory-sketches/'+S.piece.variant+'.png';
+  P.style.width=S.piece.size+'px';P.style.transform=`translate(${S.piece.x-S.piece.size/2}px,${S.piece.y-S.piece.size/2}px) rotate(${S.piece.rot}deg)`;
+  H.style.width=S.hole.size+'px';H.style.transform=`translate(${S.hole.x-S.hole.size/2}px,${S.hole.y-S.hole.size/2}px) rotate(${S.hole.rot}deg)`;
+  window.placement={tile:440,head:{left:105,top:150,w:236,h:250},piece:{...S.piece,cx_tile:+(S.piece.x/440).toFixed(3),cy_tile:+(S.piece.y/440).toFixed(3)},hole:{...S.hole,note:'x,y relative to head box',cx_head:+(S.hole.x/236).toFixed(3),cy_head:+(S.hole.y/250).toFixed(3)}};
+}
+function drag(el,key){
+  el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);const sx=e.clientX,sy=e.clientY,ox=S[key].x,oy=S[key].y;
+    const mv=ev=>{S[key].x=ox+(ev.clientX-sx)/K;S[key].y=oy+(ev.clientY-sy)/K;draw()};
+    const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up)};
+    el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up)});
+}
+drag(P,'piece');drag(H,'hole');
+const bind=(id,k,f)=>document.getElementById(id).addEventListener('input',e=>{S[k][f]=+e.target.value;draw()});
+bind('prot','piece','rot');bind('psize','piece','size');bind('hrot','hole','rot');bind('hsize','hole','size');
+document.querySelectorAll('input[name=pv]').forEach(r=>r.addEventListener('change',e=>{S.piece.variant=e.target.value;draw()}));
+draw();
+</script></body></html>

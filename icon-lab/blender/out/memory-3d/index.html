@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Memory 3D</title>
+<style>
+html,body{margin:0;height:100%;font:14px system-ui,sans-serif;background:#F1E2B3;overflow:hidden}
+#ui{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 20px)}
+button{font:13px system-ui;padding:6px 10px;border-radius:8px;border:1px solid #0002;background:#fffc;cursor:pointer}
+button.on{background:#7B68C8;color:#fff}
+#hint{position:absolute;left:10px;bottom:10px;right:10px;font-size:12px;color:#5b5240;line-height:1.5}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<div id="ui">
+  <button id="bMove" class="on">Teil verschieben</button>
+  <button id="bRot">Teil drehen</button>
+  <button id="bIcon">Ansicht wie Icon</button>
+</div>
+<div id="hint">Ziehen auf freier Fläche: Ansicht drehen · Rechte Maustaste: verschieben · Rad: zoomen<br>Am Puzzleteil die Pfeile/Ringe ziehen. Am Ende „Ansicht wie Icon“ prüfen und im Chat „fertig“ schreiben.</div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {TransformControls} from 'three/addons/controls/TransformControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(devicePixelRatio);R.setSize(innerWidth,innerHeight);
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=0.75;R.outputColorSpace=THREE.SRGBColorSpace;document.body.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#F1E2B3');
+scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),0.04).texture;scene.environmentIntensity=0.6;
+const key=new THREE.DirectionalLight(0xffffff,1.6);key.position.set(-2,5,3);scene.add(key);
+let cam=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,0.01,100);cam.position.set(0,2.6,9.7);
+const orbit=new OrbitControls(cam,R.domElement);orbit.enableDamping=true;
+const tc=new TransformControls(cam,R.domElement);tc.setSize(0.8);scene.add(tc);
+tc.addEventListener('dragging-changed',e=>orbit.enabled=!e.value);
+let iconCam=null,piece=null,root=null;
+new GLTFLoader().load('memory.glb',g=>{
+  scene.add(g.scene);root=g.scene;
+  g.scene.traverse(o=>{
+    if(o.isMesh){const lil=/piece/i.test(o.name)||/lilac/i.test(o.material?.name||'');
+      o.material=new THREE.MeshStandardMaterial({color:lil?'#B7A6EA':'#ECE7E1',roughness:0.85,metalness:0});
+      if(lil&&!piece)piece=o.parent&&/piece/i.test(o.parent.name)?o.parent:o;}
+    if(o.isCamera&&!iconCam)iconCam=o;
+  });
+  const box=new THREE.Box3().setFromObject(g.scene);orbit.target.copy(box.getCenter(new THREE.Vector3()));
+  if(iconCam){iconCam.updateWorldMatrix(true,false);toIcon();}
+  if(piece)tc.attach(piece);
+  publish();
+});
+function toIcon(){if(!iconCam)return;const p=new THREE.Vector3(),q=new THREE.Quaternion();iconCam.getWorldPosition(p);iconCam.getWorldQuaternion(q);
+  const dir=new THREE.Vector3(0,0,-1).applyQuaternion(q);
+  const sph=new THREE.Box3().setFromObject(root).getBoundingSphere(new THREE.Sphere());
+  const d=sph.radius*1.25/Math.sin(THREE.MathUtils.degToRad(cam.fov/2))/Math.min(1,cam.aspect);
+  orbit.target.copy(sph.center);cam.position.copy(sph.center).addScaledVector(dir,-d);cam.quaternion.copy(q);orbit.update();}
+function publish(){if(!piece)return;piece.updateMatrixWorld(true);
+  window.placement={note:'three.js Y-up world; Blender = (x,-z,y)',position:piece.position.toArray().map(v=>+v.toFixed(4)),
+    quaternion:piece.quaternion.toArray().map(v=>+v.toFixed(5)),scale:piece.scale.toArray().map(v=>+v.toFixed(4)),
+    parent:piece.parent?.name||null,world:piece.matrixWorld.toArray().map(v=>+v.toFixed(5))};}
+tc.addEventListener('objectChange',publish);
+const bM=document.getElementById('bMove'),bR=document.getElementById('bRot');
+bM.onclick=()=>{tc.setMode('translate');bM.classList.add('on');bR.classList.remove('on')};
+bR.onclick=()=>{tc.setMode('rotate');bR.classList.add('on');bM.classList.remove('on')};
+document.getElementById('bIcon').onclick=toIcon;
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+R.setAnimationLoop(()=>{orbit.update();R.render(scene,cam)});
+</script></body></html>

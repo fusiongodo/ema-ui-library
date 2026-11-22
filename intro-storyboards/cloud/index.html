@@ -132,6 +132,55 @@ body{overflow-x:hidden}
 .ptext{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.35}
 .pline{margin-top:8px;padding:8px;border:1px solid var(--btnline);border-radius:8px;background:var(--btn);
   font-family:ui-monospace,Menlo,monospace;font-size:11px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.tl{display:none}
+@media (min-width: 1100px){
+  html,body{height:100%;overflow:hidden}
+  .wrap{height:100vh;min-height:0;align-items:stretch;justify-content:stretch;padding:8px 16px}
+  .col{width:100%;height:100%;display:grid;column-gap:20px;align-items:start;
+    grid-template-columns:min(400px, calc((100vh - 112px) * 390 / 844)) minmax(0, 1fr);grid-template-rows:auto auto auto 1fr}
+  .col > .stage, .col > .bar, .col > .row2{grid-column:1}
+  .side{grid-column:2;grid-row:1 / 5;align-self:stretch;display:flex;flex-direction:column;min-height:0;position:static}
+  .bar .scrubw{display:none}
+  .bar .time{margin-left:auto}
+  .tl{display:block;flex:none}
+  .panel{position:relative;left:auto;right:auto;top:auto;flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;margin-top:8px}
+  #prows{columns:340px;column-gap:24px}
+  #prows .prow, #prows .ppair, #prows .phints, #prows .phead, #prows .ppairh{break-inside:avoid}
+  .plan, #planText{display:none}
+}
+.tl{background:#0B1120;border-radius:8px;padding:6px 8px 6px;color:#AEB6C6;font-size:11px;--tlL:150px;--tlR:128px;user-select:none;-webkit-user-select:none}
+.tlgrid{position:relative}
+.tlruler{position:relative;height:46px;margin-left:var(--tlL);margin-right:var(--tlR);cursor:pointer;touch-action:none}
+.tlruler .marks{top:17px;--th:0px}
+.tlruler .mark{width:16px;height:16px;border-radius:50%;background:rgba(255,210,122,0.28);color:#FFE6B0;font-size:12px;line-height:16px;font-weight:600}
+.tlruler .mark::after{display:none}
+.tlruler .lstrip{opacity:.5;top:auto;bottom:0;height:10px;transform:none}
+.tlruler .loopw{--th:0px}
+.tlnum{position:absolute;top:21px;transform:translateX(-50%);font-size:10px;line-height:10px;color:#8C95A8;font-variant-numeric:tabular-nums;pointer-events:none}
+.tltick{position:absolute;bottom:0;width:1px;height:4px;background:rgba(255,255,255,0.25);pointer-events:none}
+.tltick.big{height:8px;background:rgba(255,255,255,0.45)}
+.tlrow{display:grid;grid-template-columns:var(--tlL) minmax(0,1fr) var(--tlR);height:26px;align-items:center;border-radius:4px}
+.tllab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
+.tlval{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:#8C95A8}
+.tlval b{color:#FF9A5C;margin-right:5px;font-weight:700}
+.tltrack{position:relative;height:26px}
+.tlfill{position:absolute;top:6px;height:14px;border-radius:3px;pointer-events:none;min-width:2px}
+.tlfill.cam{background:rgba(160,166,178,0.35)}
+.tlfill.warm{background:rgba(255,210,122,0.45)}
+.tlfill.blue{background:rgba(120,150,205,0.6)}
+.tlfill.ext{background:rgba(160,166,178,0.16)}
+.tlfill.zero{width:10px;min-width:10px;top:5px;height:16px;border-radius:5px;border:1px solid rgba(255,255,255,0.85);box-sizing:border-box;background:rgba(255,255,255,0.18);color:#FFF;font-size:8px;line-height:14px;text-align:center}
+.tlset{position:absolute;top:5px;height:16px;border:1px dashed rgba(255,255,255,0.65);border-radius:3px;box-sizing:border-box;pointer-events:none}
+.tlhit{position:absolute;top:0;height:26px;cursor:grab;touch-action:none}
+.tlhit.fixed{cursor:default}
+.tltk{position:absolute;top:4px;width:1px;height:18px;background:rgba(255,232,180,0.85);pointer-events:none}
+.tlmk{position:absolute;top:4px;height:18px;border-radius:2px;pointer-events:none}
+.tlmk.word{background:rgba(255,241,201,0.55)}
+.tlmk.gloss{background:rgba(255,255,255,0.25)}
+.tlhead{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,0.8);pointer-events:none;z-index:3}
+.tlhead::before{content:"";position:absolute;top:1px;left:-4px;width:9px;height:9px;border-radius:50%;background:#FFF}
+.tlstatus{margin-top:4px;color:#C9D0DC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:14px}
+.tltext{color:#8C95A8;min-height:14px;line-height:1.3}
 </style>
 
 <div class="wrap">
@@ -1778,8 +1827,10 @@ function planDraw(){
     + ' s \u00b7 Fall ' + planNum(PLAN.dur.fall[0]) + ' bis ' + planNum(PLAN.dur.fall[1]) + ' s \u00b7 in der Verteilung ' + planNum(PLAN.dur.below[0]) + ' bis ' + planNum(PLAN.dur.below[1])
     + ' s \u00b7 Film endet ' + planNum(PLAN.tEnd) + ' s';
   planHead();
+  if (typeof tlDraw === 'function') tlDraw();
 }
 function planHead(){
+  if (typeof tlHeadPos === 'function') tlHeadPos();
   if (!planEl) return;
   var tA = PLAN_TA, tB = planEnd(), h = planParts.head;
   if (cur >= tA && cur <= tB){ h.style.display = ''; h.style.left = 'calc(var(--pl) + (100% - var(--pl)) * ' + planX(cur).toFixed(5) + ')'; } else h.style.display = 'none';
@@ -1998,7 +2049,7 @@ loopBtn.addEventListener('click', loopToggle);
 function loopDrag(h, side){
   h.addEventListener('pointerdown', function(e){
     e.preventDefault(); e.stopPropagation(); try { h.setPointerCapture(e.pointerId); } catch (er) {}
-    var r = loopW.getBoundingClientRect(), th = 8;
+    var r = loopW.getBoundingClientRect(), th = parseFloat(getComputedStyle(loopW).getPropertyValue('--th')) || 0;
     function mv(ev){
       var t = Math.max(0, Math.min(1, (ev.clientX - r.left - th) / Math.max(1, r.width - 2 * th))) * TEF();
       if (side === 'a'){ if (LOOP.b === null) LOOP.b = TEF(); LOOP.a = Math.min(t, LOOP.b - LOOP_MIN); }
@@ -2071,6 +2122,184 @@ document.addEventListener('visibilitychange', function(){
   if (document.hidden){ resumeOnShow = playing; if (playing) pause(); }
   else if (resumeOnShow){ resumeOnShow = false; play(); }
 });
+
+// ---------------------------------------------------------------- timeline (wide layout from 1100 px): the timetable as
+// bars on the film time, dragged directly. Body = move the start (the chain moves everything later along), Alt + body =
+// only this row (the distances hanging directly on it take the move back), right edge = "last" / end, left edge = "first"
+// with its own last and the later rows standing. Grid 0.05 s; only the regler values change, the rest is the usual rebuild.
+var TL_MQ = window.matchMedia('(min-width: 1100px)'), tlEl = null, tlRows = [], tlSel = -1, tlHot = -1, tlHeadEl = null, tlRul = null,
+    tlStat = null, tlStop = '', tlTxt = null, tlGrid = null, tlRulKey = '', tlPend = null, tlRaf = 0;
+var TL_HELP = 'Balken ziehen = Beginn verschieben, alles Sp\u00e4tere wandert mit \u00b7 Alt + ziehen = nur dieser Balken \u00b7 R\u00e4nder ziehen = Erster / Letzter \u00b7 Doppelklick = Standard';
+function tlOn(){ return !!tlEl && TL_MQ.matches; }
+function tlStg(lab, f, l, st){ return { lab: lab, cls: 'blue', first: f, right: l, set: function(){ return [filmOf(f), filmOf(l)]; }, eff: function(){ return PLAN.st[st]; } }; }
+var TL_DEF = [
+  { lab: 'Kamerafahrt', cls: 'cam', fixed: true, set: function(){ return [0, 3.30]; } },
+  { lab: 'Wolke dreht sich', cls: 'cam', right: 'giveStart', set: function(){ return [3.30, 3.30 + P.giveStart]; } },
+  { lab: 'Von au\u00dfen nach innen', cls: 'warm', first: 'giveStart', right: 'giveSpan', extra: ['giveCount'], set: function(){ var a = filmOf('giveStart'); return [a, a + P.giveSpan]; },
+    ticks: function(){ return PLAN.giveDep; } },
+  { lab: 'Von innen nach au\u00dfen', cls: 'warm', first: 'streamShift', right: 'bcStart', extra: ['ansRate'], set: function(){ return [filmOf('streamShift'), filmOf('bcStart')]; },
+    ticks: function(){ return PLAN.ansTimes.map(function(x){ return x - STREAM_TRAVEL; }); } },
+  { lab: 'Broadcast', cls: 'warm', first: 'bcStart', right: 'hitLast', set: function(){ return [filmOf('bcStart'), filmOf('hitLast')]; }, eff: function(){ return [filmOf('bcStart'), PLAN.hit1]; } },
+  tlStg('Aufstieg startet', 'startFirst', 'startLast', 'start'),
+  tlStg('Linie: trifft ein', 'topFirst', 'topLast', 'top'),
+  tlStg('Linie: verl\u00e4sst', 'fallFirst', 'fallLast', 'fall'),
+  tlStg('Verteilung: trifft ein', 'landFirst', 'landLast', 'land'),
+  tlStg('Verteilung: verl\u00e4sst', 'ringFirst', 'ringLast', 'ring'),
+  { lab: 'Kreis und MEjority', cls: 'cam', fixed: true, ring: true, set: function(){ var la = -1e9; for (var j = 0; j < N; j++) la = Math.max(la, S[j].tArr); return [PLAN.st.ring[0], la + GSH]; } }
+];
+function tlX(t){ return Math.max(0, Math.min(1, t / TEF())) * 100; }
+function tlPdef(k){ for (var i = 0; i < PDEF.length; i++) if (PDEF[i][0] === k) return PDEF[i]; return null; }
+function tlKids(k){ return CHAIN.filter(function(c){ return c[1] === k; }).map(function(c){ return c[0]; }); }
+// the keys a gesture changes, with their sign: [[key, +1 | -1], ...]
+function tlKeys(r, mode){
+  var d = TL_DEF[r], ks = [];
+  if (mode === 'right'){ if (d.right) ks.push([d.right, 1]); return ks; }
+  var f = d.first; if (!f) return d.right ? [[d.right, 1]] : ks;   // "Wolke dreht sich": only its end
+  ks.push([f, 1]);
+  if (mode === 'alt'){   // the whole bar (its last hangs on its first and moves along); what hangs on either takes it back
+    tlKids(f).forEach(function(c){ if (c === d.right) tlKids(c).forEach(function(c2){ ks.push([c2, -1]); }); else ks.push([c, -1]); });
+  }
+  if (mode === 'left'){
+    tlKids(f).forEach(function(c){ ks.push([c, -1]); });
+    if (d.right && !ks.some(function(x){ return x[0] === d.right; })) ks.push([d.right, -1]);
+  }
+  return ks;
+}
+// move by n grid steps (0.05 s) from the start values, stopped where a regler reaches its range end
+function tlApply(ks, start, dt){
+  var nmin = -1e9, nmax = 1e9, kmin = null, kmax = null;
+  ks.forEach(function(x){ var pd = tlPdef(x[0]), v0 = start[x[0]], lo = (pd[2] - v0) / 0.05 * x[1], hi = (pd[3] - v0) / 0.05 * x[1];
+    if (lo > hi){ var t_ = lo; lo = hi; hi = t_; }
+    lo = Math.ceil(lo - 1e-6); hi = Math.floor(hi + 1e-6);
+    if (lo > nmin){ nmin = lo; kmin = pd; } if (hi < nmax){ nmax = hi; kmax = pd; } });
+  var want = Math.round(dt / 0.05), n = Math.max(nmin, Math.min(nmax, want));
+  var lim = want > nmax ? kmax : want < nmin ? kmin : null;
+  tlStop = lim ? 'h\u00e4lt an: ' + lim[1] + ' ist am Ende seines Bereichs' : '';
+  ks.forEach(function(x){ var k = x[0], pd = tlPdef(k), v = start[k] + x[1] * n * 0.05;
+    if (Math.abs(v - pd[5]) < 1e-9) v = pd[5];
+    P[k] = Math.min(pd[3], Math.max(pd[2], v)); });
+  return n;
+}
+function tlCommit(){ tlRaf = 0; pApply(); }
+function tlLater(){ if (!tlRaf) tlRaf = requestAnimationFrame(tlCommit); }
+function tlHints(r){
+  var d = TL_DEF[r], h = [];
+  [d.first, d.right].concat(d.extra || []).forEach(function(k){ if (k && (k in DDEF || k === 'giveSpan' || k === 'giveCount' || k === 'ansRate')) pHintList(k).forEach(function(x){ if (h.indexOf(x) < 0) h.push(x); }); });
+  return h;
+}
+function tlStatus(){
+  if (!tlStat) return;
+  var h = tlHot >= 0 ? tlHints(tlHot) : [], txt = tlStop ? tlStop : h.length ? TL_DEF[tlHot].lab + ': ' + h.join(' \u00b7 ')
+    : tlHot >= 0 && tlRows[tlHot].zero ? TL_DEF[tlHot].lab + ': nach rechts aufziehen' : TL_HELP;
+  if (tlStat.textContent !== txt){ tlStat.textContent = txt; tlStat.title = txt; }
+}
+function tlBuild(){
+  tlEl = document.createElement('div'); tlEl.className = 'tl'; tlEl.id = 'timeline';
+  tlGrid = document.createElement('div'); tlGrid.className = 'tlgrid'; tlEl.appendChild(tlGrid);
+  tlRul = document.createElement('div'); tlRul.className = 'tlruler'; tlRul.id = 'tlRuler'; tlGrid.appendChild(tlRul);
+  TL_DEF.forEach(function(d, r){
+    var row = document.createElement('div'); row.className = 'tlrow';
+    var lab = document.createElement('div'); lab.className = 'tllab'; lab.textContent = d.lab;
+    var tr = document.createElement('div'); tr.className = 'tltrack';
+    var val = document.createElement('div'); val.className = 'tlval';
+    var ext = document.createElement('div'); ext.className = 'tlfill ext'; ext.style.display = 'none';
+    var fill = document.createElement('div'); fill.className = 'tlfill ' + d.cls;
+    var set = document.createElement('div'); set.className = 'tlset'; set.style.display = 'none';
+    var tk = document.createElement('div'); tk.style.cssText = 'position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none';
+    var hit = document.createElement('div'); hit.className = 'tlhit' + (d.fixed ? ' fixed' : '');
+    tr.appendChild(ext); tr.appendChild(fill); tr.appendChild(tk); tr.appendChild(set); tr.appendChild(hit);
+    row.appendChild(lab); row.appendChild(tr); row.appendChild(val); tlGrid.appendChild(row);
+    var o = { row: row, tr: tr, fill: fill, set: set, tk: tk, hit: hit, val: val, ext: ext, tkKey: '' }; tlRows.push(o);
+    row.addEventListener('pointerenter', function(){ tlHot = r; tlStatus(); });
+    if (d.fixed) return;
+    function zone(ev){ var b = hit.getBoundingClientRect(), x = ev.clientX - b.left;
+      if (!d.first) return 'right';
+      if (d.right && b.right - ev.clientX < 10 && x >= b.width / 2) return 'right';
+      if (x < 10 && x < b.width / 2) return 'left';
+      return ev.altKey ? 'alt' : 'body'; }
+    hit.addEventListener('pointermove', function(ev){ if (!hit._drag) hit.style.cursor = zone(ev) === 'body' || zone(ev) === 'alt' ? 'grab' : 'ew-resize'; });
+    hit.addEventListener('pointerdown', function(ev){
+      if (ev.button !== 0) return;
+      ev.preventDefault(); ev.stopPropagation(); try { hit.setPointerCapture(ev.pointerId); } catch (er) {}
+      var mode = zone(ev), ks = tlKeys(r, mode), st = {}, x0 = ev.clientX, w = tr.clientWidth, te = TEF();
+      ks.forEach(function(x){ st[x[0]] = P[x[0]]; });
+      hit._drag = true; tlHot = r; tlStop = ''; hit.style.cursor = mode === 'body' || mode === 'alt' ? 'grabbing' : 'ew-resize';
+      function mv(e2){ tlApply(ks, st, (e2.clientX - x0) / Math.max(1, w) * te); tlLater(); }
+      function up(){ hit._drag = false; tlStop = ''; tlStatus(); hit.removeEventListener('pointermove', mv); hit.removeEventListener('pointerup', up); hit.removeEventListener('pointercancel', up);
+        if (tlRaf){ cancelAnimationFrame(tlRaf); tlCommit(); } }
+      hit.addEventListener('pointermove', mv); hit.addEventListener('pointerup', up); hit.addEventListener('pointercancel', up);
+    });
+    hit.addEventListener('dblclick', function(ev){
+      ev.preventDefault();
+      [d.first, d.right].concat(d.extra || []).forEach(function(k){ var pd = k && tlPdef(k); if (pd) P[k] = pd[5]; });
+      pApply();
+    });
+  });
+  tlHeadEl = document.createElement('div'); tlHeadEl.className = 'tlhead'; tlGrid.appendChild(tlHeadEl);
+  tlStat = document.createElement('div'); tlStat.className = 'tlstatus'; tlStat.id = 'tlStatus'; tlEl.appendChild(tlStat);
+  tlTxt = document.createElement('div'); tlTxt.className = 'tltext'; tlTxt.id = 'tlText'; tlEl.appendChild(tlTxt);
+  // ruler: click / drag scrubs (play state as with the old time slider)
+  tlRul.addEventListener('pointerdown', function(ev){
+    if (ev.button !== 0) return;
+    ev.preventDefault(); try { tlRul.setPointerCapture(ev.pointerId); } catch (er) {}
+    var b = tlRul.getBoundingClientRect(); scrubStart();
+    function at(e2){ seek(Math.max(0, Math.min(1, (e2.clientX - b.left) / Math.max(1, b.width))) * TEF()); }
+    function up(){ tlRul.removeEventListener('pointermove', at); tlRul.removeEventListener('pointerup', up); tlRul.removeEventListener('pointercancel', up); scrubEnd(); }
+    at(ev); tlRul.addEventListener('pointermove', at); tlRul.addEventListener('pointerup', up); tlRul.addEventListener('pointercancel', up);
+  });
+  tlEl.addEventListener('pointerleave', function(){ if (!tlStop) { tlHot = -1; tlStatus(); } });
+  var side = document.querySelector('.side'); side.insertBefore(tlEl, side.firstChild);
+}
+function tlPlace(){   // marks and loop handles live on the ruler in the wide layout, on the time slider otherwise
+  var host = tlOn() ? tlRul : document.querySelector('.scrubw');
+  if (marksEl.parentNode !== host){ host.appendChild(marksEl); host.appendChild(loopW); }
+  loopKey = ''; marksDraw(); loopDraw(); tlDraw();
+}
+function tlHeadPos(){ if (tlOn() && tlHeadEl){ var b = tlRul.getBoundingClientRect(), g = tlGrid.getBoundingClientRect();
+  tlHeadEl.style.left = (b.left - g.left + b.width * tlX(cur) / 100).toFixed(1) + 'px'; } }
+function tlNum(x){ return (x + 0).toFixed(2); }
+function tlDraw(){
+  if (!tlOn() || !PLAN.st) return;
+  var te = TEF(), rk = te.toFixed(3);
+  if (rk !== tlRulKey){ tlRulKey = rk;
+    tlRul.querySelectorAll('.tlnum, .tltick').forEach(function(e){ e.remove(); });
+    var step = te > 20 ? 2 : 1;
+    for (var k = 0; k * 0.5 <= te + 1e-9; k++){ var t = k * 0.5, big = Math.abs(t - Math.round(t)) < 1e-9;
+      var m = document.createElement('div'); m.className = 'tltick' + (big ? ' big' : ''); m.style.left = tlX(t) + '%'; tlRul.insertBefore(m, tlRul.firstChild);
+      if (big && Math.round(t) % step === 0){ var nn = document.createElement('div'); nn.className = 'tlnum'; nn.textContent = String(Math.round(t)); nn.style.left = tlX(t) + '%'; tlRul.insertBefore(nn, tlRul.firstChild); } }
+  }
+  TL_DEF.forEach(function(d, r){
+    var o = tlRows[r], s = d.set(), e = d.eff ? d.eff() : s, a = Math.min(e[0], e[1]), b = Math.max(e[0], e[1]);
+    var zero = !d.fixed && !!d.right && Math.abs(s[1] - s[0]) < 0.005;
+    if (zero !== o.zero){ o.zero = zero; o.fill.classList.toggle('zero', zero); o.fill.textContent = zero ? '\u25B8' : ''; o.hit.title = zero ? 'nach rechts aufziehen' : ''; }
+    o.fill.style.left = zero ? 'calc(' + tlX(a) + '% - 1px)' : tlX(a) + '%'; o.fill.style.width = zero ? '' : (tlX(b) - tlX(a)) + '%';
+    var off = d.eff && (Math.abs(e[0] - s[0]) > 0.005 || Math.abs(e[1] - s[1]) > 0.005);
+    o.set.style.display = off ? '' : 'none';
+    if (off){ var sa = Math.min(s[0], s[1]), sb = Math.max(s[0], s[1]); o.set.style.left = tlX(sa) + '%'; o.set.style.width = 'max(2px, ' + (tlX(sb) - tlX(sa)) + '%)'; }
+    // hit area: the set bar (or the effective one), at least 24 px wide around it
+    var ha = Math.min(a, d.eff ? Math.min(s[0], s[1]) : a), hb = Math.max(b, d.eff ? Math.max(s[0], s[1]) : b);
+    if (d.first){ ha = Math.min(s[0], s[1]); hb = Math.max(s[0], s[1]); }
+    o.hit.style.left = 'min(calc(' + tlX(ha) + '% - max(0px, (24px - ' + (tlX(hb) - tlX(ha)) + '%) / 2)), calc(100% - 24px))';
+    o.hit.style.width = 'max(24px, ' + (tlX(hb) - tlX(ha)) + '%)';
+    if (!d.first && !d.fixed){ o.hit.style.left = 'calc(' + tlX(s[1]) + '% - 12px)'; o.hit.style.width = '24px'; }
+    var tks = d.ticks ? d.ticks() : null, tkk = tks ? tks.length + ':' + (tks[0] || 0).toFixed(3) + ':' + (tks[tks.length - 1] || 0).toFixed(3) + ':' + rk : '';
+    if (tkk !== o.tkKey){ o.tkKey = tkk; o.tk.textContent = '';
+      if (tks) tks.forEach(function(t){ var m = document.createElement('div'); m.className = 'tltk'; m.style.left = tlX(t) + '%'; o.tk.appendChild(m); });
+      if (d.ring){ var G = GSH;
+        [[WORD_T0 + G, WORD_T1 + G, 'word'], [RL + 2.0 + G, RL + 3.0 + G, 'gloss']].forEach(function(q){ var m = document.createElement('div'); m.className = 'tlmk ' + q[2];
+          m.style.left = tlX(q[0]) + '%'; m.style.width = (tlX(q[1]) - tlX(q[0])) + '%'; o.tk.appendChild(m); }); } }
+    if (d.ring){ o.ext.style.display = ''; o.ext.style.left = tlX(b) + '%'; o.ext.style.width = (tlX(te) - tlX(b)) + '%'; o.tkKey = ''; }
+    var vt = tlNum(s[0]) + ' \u2013 ' + tlNum(s[1]) + ' s';
+    if (o.val.dataset.k !== vt + off){ o.val.dataset.k = vt + off; o.val.textContent = ''; if (off){ var w_ = document.createElement('b'); w_.textContent = '!'; o.val.appendChild(w_); } o.val.appendChild(document.createTextNode(vt)); }
+  });
+  if (tlTxt && planParts.text && tlTxt.textContent !== planParts.text.textContent) tlTxt.textContent = planParts.text.textContent;
+  tlStatus(); tlHeadPos();
+}
+tlBuild();
+(TL_MQ.addEventListener ? TL_MQ.addEventListener('change', tlPlace) : TL_MQ.addListener(tlPlace));
+window.addEventListener('resize', tlHeadPos);
+tlPlace();
+window.__cloud.tl = { rows: TL_DEF.map(function(d){ return d.lab; }), status: function(){ return tlStat.textContent; } };
 
 // start
 var qt = new URLSearchParams(location.search).get('t');

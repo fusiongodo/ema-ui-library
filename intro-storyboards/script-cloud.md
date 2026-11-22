@@ -458,3 +458,13 @@ Next (round 31): the front part in Alex's model: length of the turning cloud as 
 ## Round 32: "Letzter startet" had no effect (21 Nov)
 
 Cause: by default the last start lies only 0.12 s after the last hit, so the rule "no start before the own hit" held almost all stars when the slider went earlier. Fix: the stagger leads, the broadcast follows. If the last start is earlier, the broadcast ends earlier automatically (hint under "Broadcast endet"). Towards later the slider already worked.
+
+## Round 33a: the timeline is the main control (22 Nov)
+
+Alex: "Ich würde gerne den Fahrplan tatsächlich auf der Timeline verschieben. Das wäre das Endgame, um diese Animation zu kontrollieren." Setting values and watching the result were too far apart.
+
+Built (Claude's decisions): from 1100 px window width the film stands on the left and a timeline fills the rest. A ruler carries the playhead, the marks and the loop range. Eleven rows, each a bar from first to last: Kamerafahrt (fixed), Wolke dreht sich, Von außen nach innen, Von innen nach außen, Broadcast, Aufstieg startet, Linie: trifft ein, Linie: verlässt, Verteilung: trifft ein, Verteilung: verlässt, Kreis und MEjority (derived). Drag a bar: its start moves and everything later moves with it. Alt + drag: only this bar. Drag an edge: first or last. Double click: default. Film and loop keep running while dragging. If a limit applies, the bar shows what is in effect and a dashed outline shows what was set; the reason stands in a status line.
+
+The old slider list still stands below the timeline (to be replaced in 33b by a detail strip per row). Below 1100 px everything is as before.
+
+Reviewer found and the builder fixed: arrow keys moved a selected row instead of the playhead (the selection is removed); Alt + drag shrank the bar instead of moving it.
