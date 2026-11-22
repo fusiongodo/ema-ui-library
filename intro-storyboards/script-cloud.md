@@ -514,3 +514,5 @@ Reviewer: in Alex's setting the flights last only 0.35 to 0.70 s, so the differe
 Alex with top speed 6: stars shot up near the cloud and crawled from half way on, "physikalisch totaler Schwachsinn". He was right: start and arrival come from the timeline, so distance and flight time are fixed, and a peak far above the average forces a crawl afterwards. Round 38's "peak relative to average" was the wrong model (Claude's).
 
 New model: a star accelerates, flies at top speed, brakes before the line. Two sliders replace `riseAcc` and `riseVmax`: `riseIn` "Beschleunigen (Anteil des Flugs, %)" and `riseOut` "Abbremsen vor der Linie (Anteil des Flugs, %)", both 0 to 100, default 50 / 50, which is exactly the film of round 17. Between the two phases the speed is constant. Top speed results from them and is at most 1.5 times the average. The absolute speed is set in the timeline: the closer "Linie: trifft ein" is to "Aufstieg startet", the faster. Stars that bounce do not brake.
+
+- Round 40 (22 Nov): at Alex's wish the list under the timeline has no scroll area of its own; the right column grows and the whole page scrolls, the film stays sticky on the left.
