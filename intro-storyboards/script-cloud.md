@@ -468,3 +468,5 @@ Built (Claude's decisions): from 1100 px window width the film stands on the lef
 The old slider list still stands below the timeline (to be replaced in 33b by a detail strip per row). Below 1100 px everything is as before.
 
 Reviewer found and the builder fixed: arrow keys moved a selected row instead of the playhead (the selection is removed); Alt + drag shrank the bar instead of moving it.
+
+- 22 Nov, fix after Alex's screenshot: an edge is now grabbed where it is drawn (the value in effect), not at the hidden set value; towards earlier the limit holds and the status line says why. The last star leaving now lies exactly on the set time.
