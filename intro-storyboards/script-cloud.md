@@ -533,3 +533,12 @@ Effect on Alex's saved setting of 22 Nov: his broadcast is no longer squeezed (e
 Alex disliked that the rise starts about 1 s after the broadcast begins: packages fly, nothing happens, then the stars move slowly. The offset is 0.45 s flight of the package + 0.43 s gentle onset (stars hit at the very beginning wait, his wish of round 15) + 0.12 s delay after the hit. New slider `riseWait` "Die ersten warten (s)", default 0.43, 0 to 1.5. At 0 every star starts `riseDelay` after its hit; with both at 0 the rise begins with the first hit, 0.45 s after the broadcast bar begins.
 
 - Round 43 (22 Nov): the left edge of the row "Aufstieg startet" can be dragged; it sets how long stars wait after the hit (first `riseWait` down to 0, then `riseDelay`). A mark in the broadcast bar shows the first hit, a dashed connector shows the wait ("wartet 0,56 s"). Lesson: a control belongs where the user sees the effect, here in the timeline, not in the list below.
+
+## Round 44: no separate rise event (22 Nov)
+
+Alex's rule, in his words: "Der Aufstieg für einen Stern beginnt, wenn er vom Broadcast erreicht wurde. Und jeder Stern erhält einen Broadcast. Sichtbar sind halt nur so viele, wie ich einstelle. Jeder Stern wird getroffen, dann leuchtet er für sich eine Weile und dann steigt er auf."
+
+- Start of a star = its broadcast hit + `riseDelay`, now labelled "Leuchten vor dem Aufstieg (s)", default 0.12 s. `riseWait` and the gentle onset of the first ones are gone.
+- The row "Aufstieg startet" is removed from the timeline (10 rows). A faint hatching in the broadcast bar shows when the hits lie.
+- Every one of the 600 stars gets a broadcast package. Single packages "von innen nach außen" are extra: the star lights up, but rises only after its broadcast hit. `raysOut` only decides which packages are visible.
+- **The default film changes** (with Alex's knowledge): the 12 stars hit first no longer wait; they start 0.12 s after their hit and fly up to 3.1 s. From the first arrival at the line (7.75 s) everything is as in round 17. The old state is in git (commit be0dff8 and before); Alex declined a separate archive copy.
