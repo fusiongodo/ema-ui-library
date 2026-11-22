@@ -389,6 +389,16 @@ REFERENCE = {
         "tile_icon_width": 0.74,                 # head + tipped glass width / tile width
         "set_compare": ("thirst", "pain", "sleep"),
     },
+    # brief 56: body pain icons (icons/body_pain.py); tile colours of the approved sketch sheet
+    "back-pain-low": {"tile": "#DCE3F1", "tile_icon_width": 0.74},
+    "back-pain-mid": {"tile": "#DCE3F1", "tile_icon_width": 0.74},
+    "joint-pain": {"tile": "#F3E1DA", "tile_icon_width": 0.76},
+    "indigestion": {"tile": "#F6ECD2", "tile_icon_width": 0.72},
+    "stomach-pain": {"tile": "#F6ECD2", "tile_icon_width": 0.72},
+    "bloating": {"tile": "#D9EBE3", "tile_icon_width": 0.8},
+    "flatulence": {"tile": "#D9EBE3", "tile_icon_width": 0.8},
+    "sore-throat": {"tile": "#E6DDF0", "tile_icon_width": 0.72},
+    "tonsils": {"tile": "#E6DDF0", "tile_icon_width": 0.72},
     "cough": {
         "tile": "#A9C6E8",                       # soft blue
         "cream": {"lit": "#F3EEE8", "mid": "#E3DED8", "shadow": "#C2BAB1"},  # bust
