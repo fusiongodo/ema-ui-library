@@ -492,3 +492,7 @@ Not reproducible with a real mouse: the lost release (only with synthetic events
 ## Round 36: below only what the timeline cannot set (22 Nov)
 
 At Alex's wish the list under the timeline holds only the 15 sliders that are not times, in five groups named like the timeline rows: outside to inside (how many, package thickness and length), centre (size, brightness, pulse, halo, halo size), inside to outside and broadcast (per second, visible share, package thickness and length), rise (acceleration, top speed), bells (gloss). No scrolling from 1280x800 up. Below 1100 px the full list stays, because there is no timeline there.
+
+## Round 37: broadcast may be narrower (22 Nov)
+
+At Alex's wish the broadcast can be dragged down to 0.2 s (was 1.6 s). What adapts: stars whose own package is still on its way in are hit later, so the last hit in effect stays around 5.80 at default (15 stars); the bar shows that dashed. Measured brightness peak of the picture against the default film: 2.19 times at 0.2 to 0.5 s, 1.90 at 1.0 s, 1.49 at 1.4 s, 1.39 at 1.6 s. Nothing was dimmed.

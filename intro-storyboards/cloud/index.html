@@ -382,7 +382,7 @@ var TT = {};                            // chain times on the inner clock (givin
 var STREAM = { nA: 0, T0: 4.65, TB: 4.65, TE: 7.20 }, ANSDEP = [];   // ANSDEP: departures of the single answers (inner clock)   // inner times of the two stream phases
 // the start stagger leads, the broadcast follows: is "last starts" earlier than the last hit + START_GAP, the broadcast
 // is squeezed so that its last hit lies START_GAP before it, but it lasts at least BC_MIN from its first hit
-var START_GAP = 0.12, BC_MIN = 0.60;
+var START_GAP = 0.12, BC_MIN = 0.20;
 function hitLastEff(){
   if (!(TT.startLast < TT.hitLast + START_GAP - 1e-9)) return TT.hitLast;
   var H0 = STREAM_T0 + (TT.streamShift - 4.20), TBb = P.bcStart === 0 ? H0 : TT.bcStart + STREAM_TRAVEL;
@@ -539,7 +539,7 @@ var PDEF = [
   ['streamShift', 'Von innen nach au\u00dfen: Beginn', 0.75,  3.00, 0.05, 0],
   ['ansRate',   'Von innen nach au\u00dfen: pro Sekunde', 1,     20,   0.5,  5],
   ['bcStart',   'Broadcast beginnt',               0,     4.00, 0.05, 0],
-  ['hitLast',   'Broadcast endet (letzter Treffer)', 1.60, 5.00, 0.05, 0],
+  ['hitLast',   'Broadcast endet (letzter Treffer)', 0.20, 5.00, 0.05, 0],
   // five staggers (first / last each): leaving the cloud, at the line, leaving the line, in the heaps, leaving the heaps
   ['startFirst', 'Aufstieg: Erster startet',       -0.50, 6.00, 0.05, 0],
   ['startLast', 'Aufstieg: Letzter startet',       0.10,  6.00, 0.05, 0],
@@ -1053,6 +1053,7 @@ function rebuild(camA0){
     // then the broadcast [TB, H1] with today's curve over the remaining M slots, its look counted from its own start
     var sh = TT.streamShift - 4.20, H0 = STREAM_T0 + sh, H1 = hitLastEff();
     var TBb = P.bcStart === 0 ? H0 : TT.bcStart + STREAM_TRAVEL;
+    H1 = Math.max(H1, TBb);   // a broadcast shorter than the way out: all its hits at its first possible hit, never in reverse
     var nA = TBb > H0 ? Math.min(150, Math.max(1, Math.round(P.ansRate * (TBb - H0)))) : 0, dA = nA > 0 ? (TBb - H0) / nA : 0, M = N - nA;
     STREAM = { nA: nA, T0: H0, TB: TBb, TE: H1 }; ANSDEP = [];
     for (j = 0; j < N; j++){
@@ -1798,6 +1799,13 @@ function pHintList(k){
   }
   var nS = function(n, one, many){ return n === 1 ? one : n + many; };
   if (k === 'hitLast' && hitLastEff() < TT.hitLast - 1e-9) h.push('gilt als ' + PLAN.hit1.toFixed(2) + ': der Broadcast endet, bevor der letzte Stern startet');
+  else if (k === 'hitLast' && PLAN.hit1 > TT.hitLast + GSH + 0.005){   // held givers: their own package first, so their hit comes later than set
+    var hb0 = Math.max(TT.hitLast, STREAM.TB), nHL = 0; for (var jh = 0; jh < N; jh++) if (S[jh].arr > hb0 + 0.005) nHL++;
+    var why = [];
+    if (TT.hitLast < STREAM.TB - 0.005) why.push('fr\u00fchester Treffer ' + (STREAM.TB + GSH).toFixed(2) + ': der Weg nach au\u00dfen dauert 0,45 s');
+    if (nHL > 0) why.push(nS(nHL, '1 Stern wird sp\u00e4ter getroffen: erst kommt sein eigenes Paket innen an', ' Sterne werden sp\u00e4ter getroffen: erst kommt ihr eigenes Paket innen an'));
+    h.push('gilt als ' + PLAN.hit1.toFixed(2) + ': ' + why.join('; '));
+  }
   if (k === 'startFirst' && START_HELD > 0) h.push(nS(START_HELD, '1 Stern startet sp\u00e4ter: er ist noch nicht getroffen', ' Sterne starten sp\u00e4ter: sie sind noch nicht getroffen'));
   if (k === 'topFirst' && TOP_CLAMPED > 0) h.push(nS(TOP_CLAMPED, '1 Stern trifft sp\u00e4ter ein: der Weg braucht mindestens 0,35 s', ' Sterne treffen sp\u00e4ter ein: der Weg braucht mindestens 0,35 s'));
   if (k === 'fallFirst' && NOWAIT > 0) h.push(nS(NOWAIT, '1 Stern verl\u00e4sst sofort bei seinem Eintreffen', ' Sterne verlassen sofort bei ihrem Eintreffen'));
@@ -2030,6 +2038,7 @@ function setParams(obj){ paramsIn(obj); pApply(); }
 Object.defineProperty(window.__cloud, 'params', { get: function(){ var o = {}; for (var k in P) o[k] = k in DDEF ? filmOf(k) : P[k]; return o; } });
 Object.defineProperty(window.__cloud, 'dist', { get: function(){ var o = {}; for (var k in DDEF) o[k] = P[k]; return o; } });
 window.__cloud.setParams = setParams;
+window.__cloud.lines = { rCol: rCol, bCol: bCol };   // read-only, for measuring
 window.__cloud.setDist = function(o){ for (var k in o) if (k in DDEF) distSet(k, +o[k]); chainApply(); pApply(); };
 window.__cloud.spinNow = function(){ return spinA(warpC(cur)); };
 Object.defineProperty(window.__cloud, 'plan', { get: function(){ var o = {}; for (var k in PLAN) o[k] = PLAN[k]; o.eff = {}; for (var ke in EFF) o.eff[ke] = EFF[ke] + GSH; o.clamped = TOP_CLAMPED; o.noWait = NOWAIT; return o; } });
@@ -2270,7 +2279,10 @@ function tlCommit(){
   tlRaf = 0; pApply();
   var g = tlDrag; if (!g) return;
   var d = TL_DEF[g.r], e = d.eff(), s = d.set();
-  if (e[g.i] - s[g.i] > 0.005){   // a barrier holds it later than set
+  if (e[g.i] - s[g.i] > 0.005 && g.key === 'hitLast'){   // the broadcast end may go below the held hits: set dashed, effective filled, the status says why
+    var hh = pHintList('hitLast').filter(function(x){ return /^gilt als/.test(x); })[0] || '';
+    tlStop = hh ? d.lab + ': ' + hh.replace(/^gilt als [0-9.]+: /, '') : ''; g.good = {}; for (var k1 in g.st) g.good[k1] = P[k1]; tlStatus();
+  } else if (e[g.i] - s[g.i] > 0.005){   // a barrier holds it later than set
     var h = pHintList(g.key).filter(function(x){ return /^gilt als/.test(x); })[0] || pHintList(g.key)[0] || '';
     for (var k in g.good) P[k] = g.good[k];
     pApply();
