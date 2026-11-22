@@ -9,7 +9,6 @@ SCREENS.push({ id:"trials/guide", area:"Insights", status:"idea", title:"Trial g
     "<b>The same pictures as the (i) sheets:</b> one visual language for each term, wherever it is met (trials/term-*).",
     "<b>The rule, then the methods:</b> what must hold comes before any example, so no example reads as the way to do it.",
     "<b>Optional:</b> × and Done go back to where the guide was opened; the setup never waits for it.",
-    "<b>The rule as pictures too:</b> the three rules use the same explain cards as the three ideas above; 'Ways to prepare' keeps its clay as the one exception.",
   ],
   w:[
     {t:"shead", left:"", l:"Guide", n:"about 2 minutes", right:"×", goRight:"back"},
@@ -18,9 +17,7 @@ SCREENS.push({ id:"trials/guide", area:"Insights", status:"idea", title:"Trial g
     {t:"explain", pic:"blinded", l:TRIAL_TERMS.blinded[0], n:TRIAL_TERMS.blinded[2]},
     {t:"explain", pic:"randomized", l:TRIAL_TERMS.randomized[0], n:TRIAL_TERMS.randomized[2]},
     {t:"sec", l:"The one rule", r:"for preparing"},
-    {t:"explain", pic:"rule-same", l:"You can't tell them apart", n:"Same look, size, weight and taste, the same sound when shaken."},
-    {t:"explain", pic:"rule-helper", l:"Only the helper knows which is which", n:"The plan opens on the helper's phone, never on yours."},
-    {t:"explain", pic:"rule-number", l:"Each one carries only a number", n:"1 to 63, one a day. The number tells you nothing."},
+    trialRule("the helper"),
     {t:"tile", tone:"white", l:"Ways to prepare", r:"›", n:"Four examples, from capsules to sachets", go:"trials/guide-prepare"},
     {t:"btn", l:"Done", go:"back"},
   ]});
