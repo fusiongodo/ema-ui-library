@@ -333,6 +333,7 @@ When the icons are taken up again with Blender or another program (the clay look
   - For the group, the dish, the stack and the bundle are rejected. The pill-box cell is close, but it still looks like a lunch box. Gather good examples online before drawing again.
 - Empty-state illustration, the companion, control glyphs.
 - Detail heads for resting heart rate and HRV once those screens exist.
+- **Mood emblem as a plant: rework later (Alex, 22 Nov 2026, not in the current sprint).** The `mood-plant` emblem is accepted as it is for now. Later, the side leaves should look less flat and stiff, more cupped and three-dimensional, with the soft central vein on every leaf, not only the middle one. Low priority: the current sprint is about getting the app finished once.
 - The references are another app's artwork: never ship them, remove them before the repository becomes public.
 
 ## Meadow: background shapes

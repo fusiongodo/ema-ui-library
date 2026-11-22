@@ -415,6 +415,12 @@ REFERENCE = {
     "menstrual-cramps": {"tile": "#F8E0E6", "tile_icon_width": 0.78},
     "muscle-cramp": {"tile": "#E4EEDC", "tile_icon_width": 0.70},
     "numbness": {"tile": "#DDEBF8", "tile_icon_width": 0.62},
+    # brief 62: area emblems (icons/area_emblems_final.py); tile colours of the approved sketch sheet
+    "anxiety": {"tile": "#ECE4F8", "tile_icon_width": 0.76},
+    "mood": {"tile": "#DCE9F8", "tile_icon_width": 0.80},
+    "mood-plant": {"tile": "#DCE9F8", "tile_icon_width": 0.74},
+    "daily-life": {"tile": "#FBE8DA", "tile_icon_width": 0.80},
+    "daily-life-cleaning": {"tile": "#FBE8DA", "tile_icon_width": 0.72},
     "cough": {
         "tile": "#A9C6E8",                       # soft blue
         "cream": {"lit": "#F3EEE8", "mid": "#E3DED8", "shadow": "#C2BAB1"},  # bust
