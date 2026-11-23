@@ -18,6 +18,7 @@
 html,body{margin:0;background:var(--page);color:var(--ink);
   font-family:system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;}
 body{overflow-x:hidden}
+body:focus{outline:none}
 .wrap{min-height:100vh;min-height:100dvh;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
   padding:12px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));}
 .col{width:min(430px, 100%, calc((100vh - 96px) * 390 / 844));}
@@ -2275,9 +2276,12 @@ scrub.addEventListener('pointercancel', scrubEnd);
 // the page does not scroll); arrows step the film 0.1 s (Shift: 1.0 s) and pause, except on a parameter slider
 function isParamSlider(el){ return el && el.tagName === 'INPUT' && el.type === 'range' && el.id.indexOf('p_') === 0; }
 document.addEventListener('keydown', function(e){
-  if (e.target && e.target.closest && e.target.closest('.prngpop')) return;   // the range fields get their keys
-  if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.code === 'KeyZ' || (e.code === 'KeyY' && e.ctrlKey))){
-    var tz = e.target; if (tz && (tz.tagName === 'TEXTAREA' || tz.isContentEditable || (tz.tagName === 'INPUT' && tz.type !== 'range'))) return;
+  var isUndo = (e.metaKey || e.ctrlKey) && !e.altKey && (e.code === 'KeyZ' || (e.code === 'KeyY' && e.ctrlKey));
+  var tz = e.target, txt = tz && !tz.readOnly && (tz.tagName === 'TEXTAREA' || tz.isContentEditable || (tz.tagName === 'INPUT' && tz.type !== 'range' && tz.type !== 'button' && tz.type !== 'checkbox'));
+  // round 47: inside a text field Cmd+Z takes back the typing only while the field is changed; otherwise the history
+  if (txt && !(isUndo && tz.value === tz.dataset.v0)) return;
+  if (!txt && e.target && e.target.closest && e.target.closest('.prngpop') && !isUndo) return;   // the range popover gets its keys
+  if (isUndo){
     e.preventDefault(); e.stopPropagation(); if (typeof TLD !== 'undefined' && TLD) return;   // ignored while a drag runs
     if (typeof histGo === 'function') histGo(e.code === 'KeyY' || e.shiftKey ? 1 : -1);
     return;
@@ -2324,6 +2328,7 @@ document.addEventListener('keydown', function(e){
 document.addEventListener('keyup', function(e){ if (e.code === 'Space' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); } }, true);
 // inside the artifact frame keys only arrive once the document has focus: a press on the stage or the player gives it
 stage.addEventListener('pointerdown', function(){ try { stage.focus({ preventScroll: true }); } catch (er) { stage.focus(); } });
+if (document.body && document.body.tabIndex < 0 && !document.body.hasAttribute('tabindex')) document.body.setAttribute('tabindex', '-1');   // round 47: the page root can take the focus
 document.addEventListener('pointerdown', function(e){
   try { window.focus(); } catch (er) {}
   // keys (Cmd+Z, space, I / O / L) must reach this document: a press on anything that does not take focus itself
@@ -2533,6 +2538,19 @@ function histBegin(){ histBase = histSnap(); }
 function histPush(before, after, label){
   if (histSame(before, after)) return;
   HIST.length = HPOS; HIST.push({ before: before, after: after, label: label }); if (HIST.length > 100) HIST.shift(); HPOS = HIST.length;
+  histStore();
+}
+// round 47: the history survives a reload (max 100 steps)
+var HKEY = 'cloud.hist.v1';
+function histStore(){ try { localStorage.setItem(HKEY, JSON.stringify({ h: HIST, p: HPOS })); } catch (e) {} }
+function histVals(){ var o = {}; PDEF.forEach(function(d){ o[d[0]] = d[0] in DDEF ? filmOf(d[0]) : P[d[0]]; }); return o; }
+function histNum(v){ return String(+v.toFixed(2)).replace('.', ','); }
+function histDiff(a, b, st0, st1){   // "Kamerafahrt 3,5 -> 2,15" for the keys this step set (film times for timetable keys)
+  var parts = [];
+  PDEF.forEach(function(d){ var k = d[0]; if (st0[k] === st1[k] || Math.abs(a[k] - b[k]) < 1e-9) return;
+    parts.push(d[1].replace(/\s*\([^)]*\)\s*$/, '') + ' ' + histNum(a[k]) + ' \u2192 ' + histNum(b[k])); });
+  if (st0['~r'] !== st1['~r']) parts.push('Reglerbereich');
+  return parts.length > 2 ? parts.slice(0, 2).join(', ') + ' und ' + (parts.length - 2) + ' weitere' : parts.join(', ');
 }
 function histEnd(label){
   var before = histBase || HCUR, after = histSnap(); histBase = null;
@@ -2543,12 +2561,24 @@ function histAuto(){
   var after = histSnap(); histPush(HCUR, after, histLabel || 'Werte ge\u00e4ndert'); histLabel = ''; HCUR = after; histUi();
 }
 var HCUR = histSnap();
+(function(){   // restore the stored history; if the loaded state is not where it stood, the difference becomes one more step
+  try { var o = JSON.parse(localStorage.getItem(HKEY) || 'null'); if (!o || !Array.isArray(o.h) || !o.h.length) return;
+    HIST = o.h.slice(-100); HPOS = Math.max(0, Math.min(HIST.length, +o.p || 0));
+    var at = HPOS > 0 ? HIST[HPOS - 1].after : HIST[0].before, same = true;
+    for (var k in at) if (k in HCUR && at[k] !== HCUR[k]) same = false;
+    if (!same) histPush(at, HCUR, 'Stand beim Laden');
+  } catch (e) { HIST = []; HPOS = 0; }
+})();
 function histGo(dir){
+  if (typeof histSlider !== 'undefined' && histSlider) histSliderEnd();   // a slider still held (released outside the frame) is closed first
+  if (!TLD && !histSlider && HIST_HOLD > 0) HIST_HOLD = 0;                 // nothing holds the history: a stuck hold must not block it
+  if (rngPop) rngClose();
   var e = dir < 0 ? HIST[HPOS - 1] : HIST[HPOS]; if (!e) return;
-  var st = dir < 0 ? e.before : e.after; snapSet(st);
+  var st = dir < 0 ? e.before : e.after, st0 = dir < 0 ? e.after : e.before, v0 = histVals(); snapSet(st);
   HPOS += dir; HCUR = histSnap(); HIST_HOLD++; try { pApply(); } finally { HIST_HOLD--; }
-  histMsg = (dir < 0 ? 'R\u00fcckg\u00e4ngig: ' : 'Wiederholt: ') + e.label; histMsgUntil = performance.now() + 1500;
-  clearTimeout(histMsgT); histMsgT = setTimeout(tlStatus, 1510); histUi();
+  var df = histDiff(v0, histVals(), st0, st);
+  histMsg = (dir < 0 ? 'R\u00fcckg\u00e4ngig: ' : 'Wiederholt: ') + (df || e.label); histMsgUntil = performance.now() + 4000;
+  clearTimeout(histMsgT); histMsgT = setTimeout(tlStatus, 4010); histStore(); histUi();
 }
 function histUi(){ if (!tlUndoB || typeof HPOS === 'undefined') return; tlUndoB.disabled = HPOS <= 0; tlRedoB.disabled = HPOS >= HIST.length; tlStatus(); }
 var tlSelBar = null, tlSelBarT = null, tlUndoB = null, tlRedoB = null, tlStatTxt = null, tlSelB = null;
@@ -2701,6 +2731,8 @@ var histSlider = null;
 function histSliderEnd(){ if (!histSlider) return; var k = histSlider; histSlider = null; HIST_HOLD--; var pd = tlPdef(k); histEnd((pd ? pd[1] : k) + ' ge\u00e4ndert'); }
 document.addEventListener('pointerdown', function(e){ var t = e.target; if (t && t.id && t.id.indexOf('p_') === 0 && !histSlider){ histSlider = t.id.slice(2); HIST_HOLD++; histBegin(); } }, true);
 document.addEventListener('pointerup', histSliderEnd, true);
+window.addEventListener('blur', histSliderEnd);   // round 47: a slider let go outside the frame still ends its step
+document.addEventListener('focusin', function(e){ var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) t.dataset.v0 = t.value; }, true);
 document.addEventListener('pointercancel', histSliderEnd, true);
 document.addEventListener('change', function(e){ var t = e.target; if (t && t.id && t.id.indexOf('p_') === 0) histSliderEnd(); }, true);
 document.addEventListener('input', function(e){ var t = e.target; if (t && t.id && t.id.indexOf('p_') === 0 && !histSlider){ var pd = tlPdef(t.id.slice(2)); histLabel = (pd ? pd[1] : t.id) + ' ge\u00e4ndert'; } }, true);

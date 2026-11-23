@@ -562,3 +562,7 @@ Alex: "Leuchten soll sofort passieren, wenn sie getroffen werden. Und dann steig
 ### Round 46 (23 Nov): mark 0
 
 Shift+0 sets mark 0 like 1 to 9; key 0 jumps to it, and to the start of the film when no mark 0 is set.
+
+### Round 47 (23 Nov): undo hardened
+
+Alex: "Command Z geht nicht. Jetzt hat sich wieder voll viel verändert." Most likely cause (builder's reading, not confirmed by Alex): the undo history was lost on every reload, and a newly published version is a reload. Now the history lives in localStorage (`cloud.hist.v1`, at most 100 steps); Cmd+Z also works with the gear popover open; the status line names what was undone. Known: a stored state from before round 45 runs 0.05 s later from the first start on, because `glowIn` is new.
