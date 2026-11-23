@@ -2348,6 +2348,7 @@ stage.addEventListener('pointerdown', function(){ try { stage.focus({ preventScr
 if (document.body && document.body.tabIndex < 0 && !document.body.hasAttribute('tabindex')) document.body.setAttribute('tabindex', '-1');   // round 47: the page root can take the focus
 document.addEventListener('pointerdown', function(e){
   try { window.focus(); } catch (er) {}
+  if (typeof histMsgUntil !== 'undefined' && histMsgUntil){ histMsgUntil = 0; if (typeof tlStatus === 'function') tlStatus(); }   // round 49c: the undo message gives way at once
   // keys (Cmd+Z, space, I / O / L) must reach this document: a press on anything that does not take focus itself
   // puts the focus on the page root
   var t = e.target; if (t && t.closest && !t.closest('input, textarea, select, button, [contenteditable]')){
@@ -2406,17 +2407,27 @@ function tlKeys(r, mode){
 // move by n grid steps (0.05 s) from the start values, stopped where a regler reaches its range end
 function tlApply(ks, start, dt){
   var nmin = -1e9, nmax = 1e9, kmin = null, kmax = null;
-  ks.forEach(function(x){ var pd = tlPdef(x[0]), v0 = start[x[0]], lo = (pd[2] - v0) / 0.05 * x[1], hi = (pd[3] - v0) / 0.05 * x[1];
-    if (lo > hi){ var t_ = lo; lo = hi; hi = t_; }
+  ks.forEach(function(x){ var pd = tlPdef(x[0]), v0 = start[x[0]], nMin = (pd[2] - v0) / 0.05 * x[1], nMax = (pd[3] - v0) / 0.05 * x[1];
+    var lo = x[1] > 0 ? nMin : nMax, hi = x[1] > 0 ? nMax : nMin;   // n where this key reaches its range end (round 49c: which end)
     lo = Math.ceil(lo - 1e-6); hi = Math.floor(hi + 1e-6);
-    if (lo > nmin){ nmin = lo; kmin = pd; } if (hi < nmax){ nmax = hi; kmax = pd; } });
+    if (lo > nmin){ nmin = lo; kmin = { k: x[0], pd: pd, atMax: x[1] < 0 }; } if (hi < nmax){ nmax = hi; kmax = { k: x[0], pd: pd, atMax: x[1] > 0 }; } });
   var want = Math.round(dt / 0.05), n = Math.max(nmin, Math.min(nmax, want));
   var lim = want > nmax ? kmax : want < nmin ? kmin : null;
-  tlStop = lim ? 'h\u00e4lt an: ' + lim[1] + ' ist am Ende seines Bereichs' : '';
+  tlStop = lim ? tlStopText(lim) : '';
   ks.forEach(function(x){ var k = x[0], pd = tlPdef(k), v = start[k] + x[1] * n * 0.05;
     if (Math.abs(v - pd[5]) < 1e-9) v = pd[5];
     P[k] = Math.min(pd[3], Math.max(pd[2], v)); });
   return n;
+}
+// round 49c: the reason a drag stops, in the names of the interface
+function tlStopText(lim){
+  var k = lim.k, pd = lim.pd, nm = histName(k), mn = histNum(pd[2]) + ' s';
+  var DUR = { camHold: 'Stern steht', camDur: 'Kamerafahrt', giveSpan: 'Von au\u00dfen nach innen' }, row = DUR[k] || null, p = CPAR[k];
+  if (!row && p) TL_DEF.forEach(function(d){ if (d.first === p && d.right === k) row = d.lab; });   // a last that hangs on the first of its own row: a duration
+  if (lim.atMax) return 'h\u00e4lt an: ' + (row ? row + ' kann nicht l\u00e4nger werden' : nm + ' kann nicht sp\u00e4ter');
+  if (row) return 'h\u00e4lt an: ' + row + ' ist schon ' + mn + ' lang und kann nicht k\u00fcrzer werden';
+  if (p && pd[2] > 0) return 'h\u00e4lt an: zwischen ' + (p === 'startFirst' ? 'fr\u00fchestem Start' : histName(p)) + ' und ' + nm + ' bleiben mindestens ' + pd[2].toFixed(2).replace('.', ',') + ' s';
+  return 'h\u00e4lt an: ' + nm + ' kann nicht fr\u00fcher';
 }
 // a drag starts from the effective value; it never sets the grabbed edge past a barrier (the edge stays, the status says why)
 var tlDrag = null;
@@ -2442,16 +2453,21 @@ function tlHints(r){
 }
 // selection of bar ends ('r:a' = first / begin, 'r:b' = last / end); not stored
 var tlClickT = 0;
-function tlSelN(){ return Object.keys(tlSel).length; }
-function tlSelHas(r, e){ return !!tlSel[r + ':' + e]; }
+// round 49c: an end is a point in time; two rows sharing it (Broadcast begin = end of "von innen nach aussen") show it
+// marked together and count it once
+function tlSelKeys(){ var o = {}; Object.keys(tlSel).forEach(function(id){ var q = id.split(':'), k = tlEndKey(+q[0], q[1]); o[k || id] = true; }); return o; }
+function tlSelN(){ return Object.keys(tlSelKeys()).length; }
+function tlSelHas(r, e){ if (tlSel[r + ':' + e]) return true; var k = tlEndKey(r, e); return !!k && !!tlSelKeys()[k]; }
+function tlUnmark(r, e){ var k = tlEndKey(r, e); delete tlSel[r + ':' + e];
+  if (k) Object.keys(tlSel).forEach(function(id){ var q = id.split(':'); if (tlEndKey(+q[0], q[1]) === k) delete tlSel[id]; }); }
 function tlEndKey(r, e){ var d = TL_DEF[r]; return e === 'a' ? (d.first || null) : (d.right || null); }
 // round 49: Shift+click anywhere in a row marks all its draggable ends (or clears them when all are marked)
 function tlRowToggle(r){
   var d = TL_DEF[r]; if (d.fixed) return;
   var ends = d.first ? (d.right ? ['a', 'b'] : ['a']) : ['b'];
   var all = ends.every(function(x){ return tlSelHas(r, x); });
-  ends.forEach(function(x){ if (all) delete tlSel[r + ':' + x]; else tlSel[r + ':' + x] = true; });
-  tlDraw();
+  ends.forEach(function(x){ if (all) tlUnmark(r, x); else if (!tlSelHas(r, x)) tlSel[r + ':' + x] = true; });
+  histMsgUntil = 0; tlDraw();
 }
 var tlShift = null;   // a Shift press on a row: marks on release in the same row, never drags
 window.addEventListener('pointerup', function(e){
@@ -2464,8 +2480,8 @@ function tlClick(r, e){   // toggles at once (a double click toggles twice: net 
   var d = TL_DEF[r], ends = !d.first ? ['b'] : e ? [e] : ['a', 'b'];
   if (d.first && !d.right) ends = ['a'];
   var all = ends.every(function(x){ return tlSelHas(r, x); });
-  ends.forEach(function(x){ if (all) delete tlSel[r + ':' + x]; else tlSel[r + ':' + x] = true; });
-  tlDraw();
+  ends.forEach(function(x){ if (all) tlUnmark(r, x); else if (!tlSelHas(r, x)) tlSel[r + ':' + x] = true; });
+  histMsgUntil = 0; tlDraw();
 }
 // ---- the drag as one state machine: pointerdown arms it, 4 px start it (computed from the pointerdown point), every
 // step is computed from the start state, and it ends on pointerup, pointercancel, lost capture, window blur, hidden
@@ -2560,7 +2576,7 @@ function tlGroupKeys(){
 }
 function tlSelText(){
   var n = [];
-  TL_DEF.forEach(function(d, r){ if (tlSelHas(r, 'a')) n.push(d.lab + ' Anfang'); if (tlSelHas(r, 'b')) n.push(d.lab + ' Ende'); });
+  var seen = {}; TL_DEF.forEach(function(d, r){ ['a', 'b'].forEach(function(e){ var k = tlEndKey(r, e); if (tlSelHas(r, e) && !(k && seen[k])){ if (k) seen[k] = true; n.push(k ? histName(k) : d.lab + (e === 'a' ? ' Anfang' : ' Ende')); } }); });
   return n.length + (n.length === 1 ? ' Ende' : ' Enden') + ' gew\u00e4hlt: ' + n.join(', ') + ' \u00b7 ziehen verschiebt sie gemeinsam \u00b7 Esc hebt auf';
 }
 // undo / redo: whole parameter states, one entry per finished action (max 100), not stored
@@ -2640,7 +2656,9 @@ function histUi(){ if (!tlUndoB || typeof HPOS === 'undefined') return; tlUndoB.
 var tlSelBar = null, tlSelBarT = null, tlUndoB = null, tlRedoB = null, tlStatTxt = null, tlSelB = null;
 function tlStatus(){
   if (!tlStat) return;
-  var h = tlHot >= 0 ? tlHints(tlHot) : [], txt = tlStop ? tlStop : performance.now() < histMsgUntil ? histMsg : tlSelN() ? tlSelText() : h.length ? TL_DEF[tlHot].lab + ': ' + h.join(' \u00b7 ')
+  var h = tlHot >= 0 ? tlHints(tlHot) : [], txt = tlStop ? tlStop : performance.now() < histMsgUntil ? histMsg
+    : TLD && TLD.started && !TLD.group && tlSelN() ? 'Normaler Zug: alles Sp\u00e4tere wandert mit. Die Markierung gilt nur, wenn du an einem markierten Ende ziehst.'
+    : tlSelN() ? tlSelText() : h.length ? TL_DEF[tlHot].lab + ': ' + h.join(' \u00b7 ')
     : tlHot >= 0 && tlRows[tlHot].zero ? TL_DEF[tlHot].lab + ': nach rechts aufziehen' : TL_HELP;
   if (tlStatTxt.textContent !== txt){ tlStatTxt.textContent = txt; tlStatTxt.title = txt; }
   tlSelB.hidden = !tlSelN();

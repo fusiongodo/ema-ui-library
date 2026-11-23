@@ -578,3 +578,7 @@ Real cause of "Command Z geht nicht": undo was detected by key position (`e.code
 ### Round 49 (23 Nov): Shift+click marks a whole row
 
 Alex: "Wenn ich mit Shift auf Zeilen drücke, dann soll die ganze Zeile mit Anfang und Ende markiert werden." Shift+click anywhere in a row marks all draggable ends, again clears them; Shift never starts a drag. Group move keeps its meaning: marked ends move together, unmarked ends keep their film time (the drag stops at a limit and names the reason). A marked end that already follows another marked end is not moved twice.
+
+### Round 49c (23 Nov)
+
+Status line texts after the reviewer: a normal drag while something is marked says so; stops read "kann nicht früher/später", "ist schon X s lang", "zwischen A und B bleiben mindestens 0,30 s"; ends that are the same moment are both shown as marked and count once (marking is now kept per moment, not per row).
