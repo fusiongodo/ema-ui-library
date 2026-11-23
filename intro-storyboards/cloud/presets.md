@@ -15,3 +15,9 @@ Note of 22 Nov, after round 38: `riseVmax` changed its meaning (now peak speed r
 Note of 22 Nov, after round 39: `riseAcc` and `riseVmax` no longer exist (replaced by `riseIn` and `riseOut`, default 50 / 50). The page ignores them in the line above.
 
 Note (22 Nov, after round 44): `startFirst` and `startLast` no longer exist either. A star starts at its own broadcast hit plus `riseDelay` ("Leuchten vor dem Aufstieg", default 0.12 s). The values above still load; the start times are derived.
+
+## 23 Nov 2026, Alex's values (after rounds 45 to 49, sent with the request to remove the upper limits)
+
+`camDur=3.4; riseDelay=0; riseIn=88; riseOut=19; giveCount=5; giveSpan=2.3; streamShift=6.9; ansRate=6; bcStart=8.65; hitLast=10.25; topFirst=9.9992; topLast=12.048; fallFirst=10.4492; fallLast=11.6992; landFirst=10.7672; landLast=12.5464; ringFirst=11.3755; ringLast=12.5464; raysOut=15; Ende=15.77`
+
+Not final: he wanted to push everything below "Linie: trifft ein" further back (film about 20 s) and was stopped by range limits.
