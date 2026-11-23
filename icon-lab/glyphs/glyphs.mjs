@@ -145,3 +145,16 @@ export const GLYPHS = [
   { n: 4, id: 'tab-insights', label: 'Insights', area: 'insights', ref: 'tab-insights.png', svg: bars },
   { n: 5, id: 'evaluation', label: 'Evaluation', area: 'insights', ref: 'evaluation.png', svg: doc },
 ];
+
+// ---------- 6 tab-mic · microphone (Alex 23 Nov 2026: shape M2, button look B1; sheets mic-*.png) ----------
+// Capsule 14 x 25 (r 7), U-holder with 2.4 clearance, short stem, no foot. Scaled 0.92 around (24,22.2).
+// Not in GLYPHS (no reference crop); build-glyphs.mjs writes svg/tab-mic.svg from it.
+// In the app it sits in a light-teal circle: fill #A9DAD3, glyph #1F5A59, shadow 0 4px 10px rgba(31,90,89,.18).
+export const MIC = (() => {
+  const k = 0.92, R = 7 + GAP + STROKE / 2, stemTop = 21.5 + R + STROKE / 2;
+  return svg(scaled(k, 24, 22.2,
+    `<rect x="17" y="4" width="14" height="25" rx="7" fill="currentColor"/>` +
+    `<path d="M${f(24 - R)},19.5V21.5A${f(R)},${f(R)} 0 0 0 ${f(24 + R)},21.5V19.5" stroke="currentColor" stroke-width="${sw(STROKE, k)}" stroke-linecap="round"/>` +
+    `<path d="M24,${f(stemTop)}V40" stroke="currentColor" stroke-width="${sw(STROKE, k)}" stroke-linecap="round"/>`,
+  ));
+})();

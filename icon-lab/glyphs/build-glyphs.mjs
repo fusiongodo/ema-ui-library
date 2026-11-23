@@ -4,12 +4,13 @@ import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { GLYPHS, TOKENS as T } from './glyphs.mjs';
+import { GLYPHS, MIC, TOKENS as T } from './glyphs.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 mkdirSync(join(here, 'svg'), { recursive: true });
 
 for (const g of GLYPHS) writeFileSync(join(here, 'svg', `${g.id}.svg`), g.svg + '\n');
+writeFileSync(join(here, 'svg', 'tab-mic.svg'), MIC + '\n');
 
 const sized = (g, px, extra = '') =>
   g.svg.replace('<svg ', `<svg width="${px}" height="${px}" ${extra}`);
