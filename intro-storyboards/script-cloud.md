@@ -582,3 +582,7 @@ Alex: "Wenn ich mit Shift auf Zeilen drücke, dann soll die ganze Zeile mit Anfa
 ### Round 49c (23 Nov)
 
 Status line texts after the reviewer: a normal drag while something is marked says so; stops read "kann nicht früher/später", "ist schon X s lang", "zwischen A und B bleiben mindestens 0,30 s"; ends that are the same moment are both shown as marked and count once (marking is now kept per moment, not per row).
+
+### Round 50 (23 Nov): no tight upper limits for times
+
+Alex could not push rows further back ("Warum sind da solche Limitierungen?"). Cause: every gap of the chain had a fixed maximum (6 s, some 3 to 10 s), chosen by me for a 13 s film. Now every time of the timeline may go up to 60 s, the film up to 120 s; only the limits the model needs remain (order, minimum flight 0.35, minimum fall 0.30, nothing before 0). The timeline always shows the whole film; the scale stays fixed during a drag and adapts on release.

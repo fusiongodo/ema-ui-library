@@ -572,8 +572,8 @@ function sstep(x){ x = clamp01(x); return x*x*(3 - 2*x); }   // smoothstep: the 
 var CAM_H0 = 1.15, CAM_D0 = Math.round((3.30 - CAM_H0) * 100) / 100;
 var UINAME = {};   // round 47b: panel names (group: label), filled when the panel is built
 var PDEF = [
-  ['camHold',   'Stern steht (s)', 0, 5.00, 0.05, CAM_H0],
-  ['camDur',    'Kamerafahrt (s)', 1.00, 10.00, 0.05, CAM_D0],
+  ['camHold',   'Stern steht (s)', 0, 60, 0.05, CAM_H0],
+  ['camDur',    'Kamerafahrt (s)', 1.00, 60, 0.05, CAM_D0],
   ['glowIn',    'Stern beim Treffer: Aufleuchten (s)', 0.02, 1.00, 0.01, 0.05],
   ['glowBright', 'Stern beim Treffer: Helligkeit (Faktor)', 0.5, 3.0, 0.05, 1],
   ['glowSize',  'Stern beim Treffer: Gr\u00f6\u00dfe (Faktor)', 0.5, 3.0, 0.05, 1],
@@ -582,22 +582,22 @@ var PDEF = [
   ['riseIn',    'Aufstieg: Beschleunigen (Anteil des Flugs, %)', 0, 100, 1, 50],
   ['riseOut',   'Aufstieg: Abbremsen vor der Linie (Anteil des Flugs, %)', 0, 100, 1, 50],
   // the timetable chain: each slider sets the distance to its predecessor (defaults: today's exact times, set below)
-  ['giveStart', 'Von au\u00dfen nach innen: Beginn', 0,     3.00, 0.05, 0],
+  ['giveStart', 'Von au\u00dfen nach innen: Beginn', 0,     60, 0.05, 0],
   ['giveCount', 'Von au\u00dfen nach innen: wie viele', 4,     40,   1,    18],
-  ['giveSpan',  'Von au\u00dfen nach innen: Dauer', 0.50,  5.00, 0.05, GIVE_SPAN],
-  ['streamShift', 'Von innen nach au\u00dfen: Beginn', 0.75,  3.00, 0.05, 0],
+  ['giveSpan',  'Von au\u00dfen nach innen: Dauer', 0.50,  60, 0.05, GIVE_SPAN],
+  ['streamShift', 'Von innen nach au\u00dfen: Beginn', 0.75,  60, 0.05, 0],
   ['ansRate',   'Von innen nach au\u00dfen: pro Sekunde', 1,     20,   0.5,  5],
-  ['bcStart',   'Broadcast beginnt',               0,     4.00, 0.05, 0],
-  ['hitLast',   'Broadcast endet (letzter Treffer)', 0.20, 5.00, 0.05, 0],
+  ['bcStart',   'Broadcast beginnt',               0,     60, 0.05, 0],
+  ['hitLast',   'Broadcast endet (letzter Treffer)', 0.20, 60, 0.05, 0],
   // five staggers (first / last each): leaving the cloud, at the line, leaving the line, in the heaps, leaving the heaps
-  ['topFirst',  'Linie: Erster trifft ein',        0.35,  6.00, 0.05, 0],
-  ['topLast',   'Linie: Letzter trifft ein',       0.10,  6.00, 0.05, 0],
-  ['fallFirst', 'Linie: Erster verl\u00e4sst',      0,     6.00, 0.05, 0],
-  ['fallLast',  'Linie: Letzter verl\u00e4sst',     0.10,  6.00, 0.05, 0],
-  ['landFirst', 'Verteilung: Erster trifft ein',   0.30,  6.00, 0.05, 0],
-  ['landLast',  'Verteilung: Letzter trifft ein',  0.10,  6.00, 0.05, 0],
-  ['ringFirst', 'Verteilung: Erster verl\u00e4sst', 0,     6.00, 0.05, 0],
-  ['ringLast',  'Verteilung: Letzter verl\u00e4sst', 0.10, 6.00, 0.05, 0],
+  ['topFirst',  'Linie: Erster trifft ein',        0.35,  60, 0.05, 0],
+  ['topLast',   'Linie: Letzter trifft ein',       0.10,  60, 0.05, 0],
+  ['fallFirst', 'Linie: Erster verl\u00e4sst',      0,     60, 0.05, 0],
+  ['fallLast',  'Linie: Letzter verl\u00e4sst',     0.10,  60, 0.05, 0],
+  ['landFirst', 'Verteilung: Erster trifft ein',   0.30,  60, 0.05, 0],
+  ['landLast',  'Verteilung: Letzter trifft ein',  0.10,  60, 0.05, 0],
+  ['ringFirst', 'Verteilung: Erster verl\u00e4sst', 0,     60, 0.05, 0],
+  ['ringLast',  'Verteilung: Letzter verl\u00e4sst', 0.10, 60, 0.05, 0],
   ['raysOut',   'Sichtbare Strahlen (Anteil, %)', 10, 100, 5,  100],
   ['cSize',     'Zentrum: Gr\u00f6\u00dfe',               0.5, 2.0, 0.05, 1.0],
   ['cBright',   'Zentrum: Helligkeit',             0.5, 1.5, 0.05, 1.0],
@@ -614,7 +614,8 @@ var PDEF = [
 var RKEY = 'cloud.range.v1', PDEF0 = {}; PDEF.forEach(function(d){ PDEF0[d[0]] = [d[2], d[3]]; });
 var RHARD = { giveCount: [1, 40], inThick: [0.05, 6], inLen: [0.25, 12], cSize: [0.1, 4], cBright: [0, 3], cPulse: [0, 10], cHalo: [0, 10], cHaloSize: [0.1, 6],
   ansRate: [0.5, 40], raysOut: [0, 100], outThick: [0.05, 6], outLen: [0.25, 8], riseIn: [0, 100], riseOut: [0, 100], riseDelay: [0, 5], bellGloss: [0, 10],
-  camHold: [0, 10], camDur: [0.5, 20], glowIn: [0, 3], glowBright: [0, 6], glowSize: [0, 6], glowFade: [0, 100] };
+  camHold: [0, 60], camDur: [0.5, 60], giveStart: [0, 60], giveSpan: [0.5, 60], streamShift: [0.75, 60], bcStart: [0, 60], hitLast: [0.2, 60],
+  topFirst: [0.35, 60], topLast: [0.1, 60], fallFirst: [0, 60], fallLast: [0.1, 60], landFirst: [0.3, 60], landLast: [0.1, 60], ringFirst: [0, 60], ringLast: [0.1, 60], glowIn: [0, 3], glowBright: [0, 6], glowSize: [0, 6], glowFade: [0, 100] };
 function rngGet(){ var o = {}; PDEF.forEach(function(d){ var z = PDEF0[d[0]]; if (d[2] !== z[0] || d[3] !== z[1]) o[d[0]] = [d[2], d[3]]; }); return o; }
 function rngPut(o){ PDEF.forEach(function(d){ var z = PDEF0[d[0]], r = o && o[d[0]], h = RHARD[d[0]];
   if (r && h && isFinite(+r[0]) && isFinite(+r[1]) && +r[0] < +r[1]){ d[2] = Math.max(h[0], +r[0]); d[3] = Math.min(h[1], +r[1]); if (!(d[2] < d[3])){ d[2] = z[0]; d[3] = z[1]; } }
@@ -2386,7 +2387,10 @@ var TL_DEF = [
   tlStg('Verteilung: verl\u00e4sst', 'ringFirst', 'ringLast', 'ring'),
   { lab: 'Kreis und MEjority', cls: 'cam', fixed: true, ring: true, set: function(){ var la = -1e9; for (var j = 0; j < N; j++) la = Math.max(la, S[j].tArr); return [PLAN.st.ring[0], la + GSH + DCAM]; } }
 ];
-function tlX(t){ return Math.max(0, Math.min(1, t / TEF())) * 100; }
+// round 50: the timeline always shows the whole film; during a drag the scale stands (tlScale) and follows on release
+var tlScale = 0;
+function tlTE(){ return tlScale || TEF(); }
+function tlX(t){ return Math.max(0, Math.min(1, t / tlTE())) * 100; }
 function tlPdef(k){ for (var i = 0; i < PDEF.length; i++) if (PDEF[i][0] === k) return PDEF[i]; return null; }
 function tlKids(k){ return CHAIN.filter(function(c){ return c[1] === k; }).map(function(c){ return c[0]; }); }
 // the keys a gesture changes, with their sign: [[key, +1 | -1], ...]
@@ -2431,8 +2435,14 @@ function tlStopText(lim){
 }
 // a drag starts from the effective value; it never sets the grabbed edge past a barrier (the edge stays, the status says why)
 var tlDrag = null;
+var FILM_MAX = 120;   // round 50: the whole film at most 120 s
 function tlCommit(){
   tlRaf = 0; pApply();
+  var gd = TLD;
+  if (gd && gd.started){
+    if (TEF() > FILM_MAX + 1e-9 && gd.ok){ for (var ko in gd.ok) if (ko !== '~r') P[ko] = gd.ok[ko]; pApply(); tlStop = 'h\u00e4lt an: der Film darf h\u00f6chstens ' + FILM_MAX + ' s lang sein'; tlStatus(); return; }
+    gd.ok = histSnap();
+  }
   var g = tlDrag; if (!g) return;
   var d = TL_DEF[g.r], e = d.eff(), s = d.set();
   if (e[g.i] - s[g.i] > 0.005 && g.key === 'hitLast'){   // the broadcast end may go below the held hits: set dashed, effective filled, the status says why
@@ -2504,7 +2514,7 @@ function tlMoving0(g){   // the ends that may move with this kind of drag
   return tlDesc(d.first, {});
 }
 function tlBegin(g){
-  g.started = true;
+  g.started = true; tlScale = TEF(); g.ok = null;
   var d = g.d, gi = g.mode === 'right' ? 1 : 0, gkey = g.mode === 'right' ? d.right : d.first || d.right;
   tlDrag = null;
   g.ks = g.group ? tlGroupKeys() : tlKeys(g.r, g.mode); g.st = {};
@@ -2532,7 +2542,7 @@ function tlAbort(){
   var g = TLD; if (!g) return; TLD = null;
   try { g.hit.releasePointerCapture(g.pid); } catch (er) {}
   if (g.started){ g.hit._drag = false; g.row.classList.remove('drag'); if (tlRaf){ cancelAnimationFrame(tlRaf); tlRaf = 0; } }
-  tlDrag = null; tlStop = '';
+  tlDrag = null; tlStop = ''; tlScale = 0;
   for (var k in g.before) if (k !== '~r') P[k] = g.before[k];
   try { pApply(); } finally { HIST_HOLD--; }
   HCUR = histSnap(); tlStatus();
@@ -2544,7 +2554,7 @@ function tlEnd(cancel){
   if (!g.started){ if (!cancel) tlClick(g.r, g.endG); tlStatus(); return; }
   g.hit._drag = false; g.row.classList.remove('drag');
   if (tlRaf){ cancelAnimationFrame(tlRaf); tlCommit(); }
-  tlDrag = null; tlStop = '';
+  tlDrag = null; tlStop = ''; tlScale = 0; tlDraw();
   histBase = g.before; histEnd(g.group ? tlSelN() + ' Enden verschoben' : g.d.lab + ' verschoben');
   tlStatus();
 }
@@ -2757,12 +2767,12 @@ function tlHeadPos(){ if (tlOn() && tlHeadEl){ var b = tlRul.getBoundingClientRe
 function tlNum(x){ return (x + 0).toFixed(2); }
 function tlDraw(){
   if (!tlOn() || !PLAN.st) return;
-  var te = TEF(), rk = te.toFixed(3);
+  var te = tlTE(), rk = te.toFixed(3);
   if (rk !== tlRulKey){ tlRulKey = rk;
     tlRul.querySelectorAll('.tlnum, .tltick').forEach(function(e){ e.remove(); }); tlVl.textContent = '';
-    for (var vs = 1; vs < te; vs++){ var vl = document.createElement('div'); vl.className = 'tlvl'; vl.style.left = tlX(vs) + '%'; tlVl.appendChild(vl); }
-    var step = te > 20 ? 2 : 1;
-    for (var k = 0; k * 0.5 <= te + 1e-9; k++){ var t = k * 0.5, big = Math.abs(t - Math.round(t)) < 1e-9;
+    var step = te > 100 ? 10 : te > 45 ? 5 : te > 20 ? 2 : 1, tick = te > 60 ? step : te > 30 ? 1 : 0.5;   // round 50: steps follow the length
+    for (var vs = step; vs < te; vs += step){ var vl = document.createElement('div'); vl.className = 'tlvl'; vl.style.left = tlX(vs) + '%'; tlVl.appendChild(vl); }
+    for (var k = 0; k * tick <= te + 1e-9; k++){ var t = k * tick, big = Math.abs(t - Math.round(t)) < 1e-9;
       var m = document.createElement('div'); m.className = 'tltick' + (big ? ' big' : ''); m.style.left = tlX(t) + '%'; tlRul.insertBefore(m, tlRul.firstChild);
       if (big && Math.round(t) % step === 0){ var nn = document.createElement('div'); nn.className = 'tlnum'; nn.textContent = String(Math.round(t)); nn.style.left = tlX(t) + '%'; tlRul.insertBefore(nn, tlRul.firstChild); } }
   }
