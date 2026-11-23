@@ -1237,6 +1237,7 @@ function rebuild(camA0){
   if (typeof scrub !== 'undefined' && scrub) scrub.max = String(TEF());
   if (typeof cur !== 'undefined' && cur > TEF()) cur = TEF();
   if (typeof marksEl !== 'undefined' && marksEl) marksDraw();
+  if (typeof loopEndCheck === 'function' && typeof LOOP !== 'undefined') loopEndCheck();
   // the camera (and so the giver check) follows the effective first arrival: once more if a clamp moved it
   if (camA0 === undefined && Math.abs(EFF.a0 - TT.topFirst) > 1e-9) rebuild(EFF.a0);
 }
@@ -1971,8 +1972,27 @@ function planHead(){
   var tA = PLAN_TA, tB = planEnd(), h = planParts.head;
   if (cur >= tA && cur <= tB){ h.style.display = ''; h.style.left = 'calc(var(--pl) + (100% - var(--pl)) * ' + planX(cur).toFixed(5) + ')'; } else h.style.display = 'none';
 }
+// round 50b: one central check for every way a value changes (drags of all kinds, sliders, gear, setParams, undo, load):
+// the whole film at most FILM_MAX s. A running gesture keeps its last good state (it "stops"); anything else is clamped
+// by shortening the latest timetable distances first.
+var FILM_MAX = 120, PAPPLY_OK = null, CAP_HIT = false, CAP_MSG = 'h\u00e4lt an: der Film darf h\u00f6chstens 120 s lang sein';
+var CAP_ORDER = ['ringLast', 'ringFirst', 'landLast', 'landFirst', 'fallLast', 'fallFirst', 'topLast', 'topFirst', 'hitLast', 'bcStart', 'streamShift', 'giveSpan', 'giveStart', 'camDur', 'camHold'];
+function filmCap(){
+  CAP_HIT = false; if (TEF() <= FILM_MAX + 1e-9) return;
+  CAP_HIT = true;
+  var held = (typeof TLD !== 'undefined' && TLD) || (typeof histSlider !== 'undefined' && histSlider);
+  if (held && PAPPLY_OK){ for (var k in PAPPLY_OK) if (k !== '~r') P[k] = PAPPLY_OK[k]; rebuild(); }
+  for (var it = 0; it < 40 && TEF() > FILM_MAX + 1e-9; it++){
+    var ex = TEF() - FILM_MAX, done = false;
+    for (var q = 0; q < CAP_ORDER.length && !done; q++){ var kk = CAP_ORDER[q], pd = tlPdef(kk); if (P[kk] - pd[2] > 1e-9){
+      P[kk] = Math.max(pd[2], Math.round(Math.floor((P[kk] - ex - 0.049) / 0.05 + 1e-9) * 0.05 * 1e6) / 1e6); done = true; } }
+    if (!done) break; rebuild();
+  }
+  if (typeof TLD !== 'undefined' && TLD) tlStop = CAP_MSG;
+  else if (typeof histMsgT !== 'undefined'){ histMsg = CAP_MSG; histMsgUntil = performance.now() + 4000; clearTimeout(histMsgT); histMsgT = setTimeout(function(){ if (typeof tlStatus === 'function') tlStatus(); }, 4010); }
+}
 function pApply(){
-  riseCurveSet(); rebuild(); capEnsure();
+  riseCurveSet(); rebuild(); filmCap(); PAPPLY_OK = histSnap(); capEnsure();
   try { localStorage.setItem(PKEY, JSON.stringify(Object.assign({ _v: 35 }, P))); } catch (e) {}
   render(cur); ui(); pShow();
   if (typeof histAuto === 'function') histAuto();
@@ -2160,7 +2180,7 @@ function setParams(obj){ paramsIn(obj); pApply(); }
     }
   }
   // round 45c: always build the film from the parameters (fresh load = after "Alle zuruecksetzen": one standard film)
-  riseCurveSet(); rebuild(); capEnsure();
+  riseCurveSet(); rebuild(); filmCap(); PAPPLY_OK = histSnap(); capEnsure();
   pShow();
 })();
 Object.defineProperty(window.__cloud, 'params', { get: function(){ var o = {}; for (var k in P) o[k] = k in DDEF ? filmOf(k) : P[k]; return o; } });
@@ -2207,7 +2227,8 @@ function marksDraw(){
   marksEl.textContent = '';
   Object.keys(marks).sort().forEach(function(k){
     var m = document.createElement('span'); m.className = 'mark'; m.textContent = k; m.dataset.t = String(marks[k]);
-    var fr = Math.min(marks[k], TEF()) / TEF();   // marks behind a shorter film stay stored, shown at the end
+    if (marks[k] > TEF() + 1e-9) return;   // round 50b: behind the film end: hidden, the time is kept
+    var fr = marks[k] / TEF();
     m.style.left = 'calc(var(--th) + (100% - 2 * var(--th)) * ' + fr.toFixed(5) + ')';
     marksEl.appendChild(m);
   });
@@ -2225,6 +2246,9 @@ function loopOn(){ return !!LOOP && LOOP.on && loopHas(); }
 function loopA(){ return LOOP.a === null ? 0 : Math.min(LOOP.a, Math.max(0, loopB() - LOOP_MIN)); }
 function loopB(){ return Math.min(TEF(), LOOP.b === null ? TEF() : LOOP.b); }   // a range behind a shorter film ends at the film end
 function loopSave(){ try { localStorage.setItem(LKEY, JSON.stringify(LOOP)); } catch (er) {} }
+// round 50b: a loop (partly) behind a shorter film switches off and keeps its times; it stays off until L
+function loopEndCheck(){ if (!LOOP || !LOOP.on) return; var e = TEF() + 1e-9;
+  if ((LOOP.a !== null && LOOP.a > e) || (LOOP.b !== null && LOOP.b > e)){ LOOP.on = false; loopSave(); if (typeof ui === 'function') ui(); } }
 function loopFix(fixed){   // swap, then keep LOOP_MIN (the side just set stays where it is if possible)
   var a = LOOP.a, b = LOOP.b;
   if (a !== null && b !== null && b < a){ LOOP.a = b; LOOP.b = a; a = LOOP.a; b = LOOP.b; fixed = fixed === 'a' ? 'b' : 'a'; }
@@ -2322,6 +2346,9 @@ document.addEventListener('keydown', function(e){
       if (marks[mk] !== undefined && Math.abs(marks[mk] - cur) <= 0.02){ delete marks[mk]; markNote('Marke ' + mk + ' entfernt'); }
       else { marks[mk] = cur; markNote('Marke ' + mk + ' \u00b7 ' + cur.toFixed(2) + ' s'); }
       marksSave(); marksDraw();
+    } else if (marks[mk] !== undefined && marks[mk] > TEF() + 1e-9){   // round 50b: a mark behind the end does nothing
+      var mtxt = 'Marke ' + mk + ' liegt hinter dem Filmende (' + marks[mk].toFixed(1).replace('.', ',') + ' s)'; markNote(mtxt);
+      if (typeof histMsgT !== 'undefined'){ histMsg = mtxt; histMsgUntil = performance.now() + 3000; clearTimeout(histMsgT); histMsgT = setTimeout(tlStatus, 3010); tlStatus(); }
     } else if (marks[mk] !== undefined) seek(marks[mk]);   // play state kept (seek re-anchors while playing)
     else if (mk === '0') seek(0);   // round 46: 0 without a mark = film start
     return;
@@ -2435,14 +2462,9 @@ function tlStopText(lim){
 }
 // a drag starts from the effective value; it never sets the grabbed edge past a barrier (the edge stays, the status says why)
 var tlDrag = null;
-var FILM_MAX = 120;   // round 50: the whole film at most 120 s
 function tlCommit(){
   tlRaf = 0; pApply();
-  var gd = TLD;
-  if (gd && gd.started){
-    if (TEF() > FILM_MAX + 1e-9 && gd.ok){ for (var ko in gd.ok) if (ko !== '~r') P[ko] = gd.ok[ko]; pApply(); tlStop = 'h\u00e4lt an: der Film darf h\u00f6chstens ' + FILM_MAX + ' s lang sein'; tlStatus(); return; }
-    gd.ok = histSnap();
-  }
+  if (CAP_HIT && TLD) return;   // round 50b: the cap in pApply held the drag
   var g = tlDrag; if (!g) return;
   var d = TL_DEF[g.r], e = d.eff(), s = d.set();
   if (e[g.i] - s[g.i] > 0.005 && g.key === 'hitLast'){   // the broadcast end may go below the held hits: set dashed, effective filled, the status says why
@@ -2770,7 +2792,7 @@ function tlDraw(){
   var te = tlTE(), rk = te.toFixed(3);
   if (rk !== tlRulKey){ tlRulKey = rk;
     tlRul.querySelectorAll('.tlnum, .tltick').forEach(function(e){ e.remove(); }); tlVl.textContent = '';
-    var step = te > 100 ? 10 : te > 45 ? 5 : te > 20 ? 2 : 1, tick = te > 60 ? step : te > 30 ? 1 : 0.5;   // round 50: steps follow the length
+    var step = te > 100 ? 10 : te > 30 ? 5 : te > 20 ? 2 : 1, tick = te > 60 ? step : te > 30 ? 1 : 0.5;   // round 50: steps follow the length
     for (var vs = step; vs < te; vs += step){ var vl = document.createElement('div'); vl.className = 'tlvl'; vl.style.left = tlX(vs) + '%'; tlVl.appendChild(vl); }
     for (var k = 0; k * tick <= te + 1e-9; k++){ var t = k * tick, big = Math.abs(t - Math.round(t)) < 1e-9;
       var m = document.createElement('div'); m.className = 'tltick' + (big ? ' big' : ''); m.style.left = tlX(t) + '%'; tlRul.insertBefore(m, tlRul.firstChild);

@@ -586,3 +586,7 @@ Status line texts after the reviewer: a normal drag while something is marked sa
 ### Round 50 (23 Nov): no tight upper limits for times
 
 Alex could not push rows further back ("Warum sind da solche Limitierungen?"). Cause: every gap of the chain had a fixed maximum (6 s, some 3 to 10 s), chosen by me for a 13 s film. Now every time of the timeline may go up to 60 s, the film up to 120 s; only the limits the model needs remain (order, minimum flight 0.35, minimum fall 0.30, nothing before 0). The timeline always shows the whole film; the scale stays fixed during a drag and adapts on release.
+
+### Round 50b (23 Nov): reviewer rejected round 50
+
+Found by the reviewer: the 120 s limit could be exceeded through the camera edges (132.7 s); a loop behind the end of a shortened film trapped playback in the last 0.2 s. Fixed: one central 120 s check for every path; a loop behind the end switches off and keeps its times; marks behind the end are hidden and come back. Ruler: 1 s up to 20 s, 2 s up to 30 s, 5 s up to 100 s, then 10 s. Open, Alex to decide: during long pauses the line is almost still (twinkle runs at ±12 % but is hardly visible on near-white stars).
