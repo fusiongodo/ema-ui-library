@@ -542,3 +542,12 @@ Alex's rule, in his words: "Der Aufstieg für einen Stern beginnt, wenn er vom B
 - The row "Aufstieg startet" is removed from the timeline (10 rows). A faint hatching in the broadcast bar shows when the hits lie.
 - Every one of the 600 stars gets a broadcast package. Single packages "von innen nach außen" are extra: the star lights up, but rises only after its broadcast hit. `raysOut` only decides which packages are visible.
 - **The default film changes** (with Alex's knowledge): the 12 stars hit first no longer wait; they start 0.12 s after their hit and fly up to 3.1 s. From the first arrival at the line (7.75 s) everything is as in round 17. The old state is in git (commit be0dff8 and before); Alex declined a separate archive copy.
+
+## Round 45: start of the film adjustable, glow on the hit as sliders (23 Nov)
+
+Alex: "Leuchten soll sofort passieren, wenn sie getroffen werden. Und dann steigen sie auf." and "Man müsste einstellen können, wie lange man still den Stern sieht, dann wie lange es dauert zum Rauszoomen." He also said the old rule "few questions" no longer fits here: for anything that changes how the film behaves, I list my assumptions first and build after his answer.
+
+- Two film times at the start: `camHold` "Stern steht" (default 1.15 s, 0 to 5) and `camDur` "Kamerafahrt" (default 2.15 s, 1 to 10). Two rows in the timeline (11 rows), right edge draggable, everything later follows. An inner camera clock stretches path, zoom, 2D-to-3D transition, fade-in of the neighbours and the spin-up of the cloud; twinkle stays on film time. A speed ramp of ±0.5 s at the end of the move avoids a kink when `camDur` differs from the default.
+- Group "Stern beim Treffer und Aufstieg": `glowIn` (default 0.05 s, was a fixed 0.3 s), `glowBright`, `glowSize` (factors on the gain of +35 % brightness and +20 % size), `riseDelay` (now counted from full brightness), `glowFade` (gain fades during the flight, default 0), `riseIn`, `riseOut`.
+- Start of a star = broadcast hit + glowIn + riseDelay. The default film is 0.05 s longer (T_END 13.46726).
+- Lesson: the round-44 complaint ("rises, then lights up") came from two silent assumptions of mine (0.3 s glow kept, 0.12 s delay from the hit).
