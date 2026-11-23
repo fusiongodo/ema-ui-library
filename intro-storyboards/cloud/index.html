@@ -68,14 +68,14 @@ body{overflow-x:hidden}
 .prow .rs{grid-column:3;grid-row:1 / 3;width:32px;height:32px;padding:0}
 .pbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .pbtns .btn{height:32px}
-/* wide windows: sliders to the right of the film, the page itself never scrolls; the panel scrolls inside if needed */
+/* wide windows: sliders to the right of the film; round 45c: no inner scroll box, the page scrolls, the film stays (sticky) */
 @media (min-width: 820px){
-  .wrap{padding-top:8px;padding-bottom:8px;}
+  .wrap{padding-top:8px;padding-bottom:8px;align-items:flex-start;}
   .col{width:auto;display:grid;column-gap:24px;align-items:start;
     grid-template-columns:min(430px, calc((100vh - 96px) * 390 / 844)) clamp(340px, 30vw, 420px);}
-  .col > .left{grid-column:1;}
-  .side{grid-column:2;grid-row:1 / 4;align-self:stretch;position:relative;}
-  .panel{position:absolute;left:0;right:0;top:0;max-height:100%;overflow-y:auto;margin-top:0;padding-right:6px;box-sizing:border-box;}
+  .col > .left{grid-column:1;grid-row:1 / 4;position:sticky;top:8px;align-self:start;}
+  .side{grid-column:2;grid-row:1 / 4;align-self:start;position:relative;}
+  .panel{position:relative;margin-top:0;padding-right:6px;box-sizing:border-box;}
   .panel summary{padding-top:0;}
   .prow{margin-top:4px;}
   .prow input{height:24px;}
@@ -1488,7 +1488,7 @@ function render(tf0){
       var hA = eIO(seg(t, 1.5, 3.2)), hR = eIO(seg(t, s.rise, s.rise + s.riseDur));
       var breath = 1 + 0.08 * Math.sin(2*Math.PI*tf0/1.6);
       var mod = lerp(breath, tw, eIO(seg(t, 3.2, 4.2)));
-      b = lerp(lerp(1.0, HERO_B, hA), s.bright, hR) * mod * eOut(seg(t, 0, 0.5));
+      b = lerp(lerp(1.0, HERO_B, hA), s.bright, hR) * mod * eOut(seg(tf0, 0, 0.5));   // round 45c: the first fade-in runs on film time
       size *= lerp(lerp(4.5, 1.5, hA), 1, hR);
     } else {
       b = s.bright * tw * eIO(seg(t, s.fade, s.fade + 0.5));
@@ -2141,8 +2141,9 @@ function setParams(obj){ paramsIn(obj); pApply(); }
       for (var kt in TDEF) if (!(kt in old) || !isFinite(+old[kt])) old[kt] = TDEF[kt];
       paramsIn(old);
     }
-    riseCurveSet(); rebuild(); capEnsure();
   }
+  // round 45c: always build the film from the parameters (fresh load = after "Alle zuruecksetzen": one standard film)
+  riseCurveSet(); rebuild(); capEnsure();
   pShow();
 })();
 Object.defineProperty(window.__cloud, 'params', { get: function(){ var o = {}; for (var k in P) o[k] = k in DDEF ? filmOf(k) : P[k]; return o; } });

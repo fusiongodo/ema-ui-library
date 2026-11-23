@@ -551,3 +551,10 @@ Alex: "Leuchten soll sofort passieren, wenn sie getroffen werden. Und dann steig
 - Group "Stern beim Treffer und Aufstieg": `glowIn` (default 0.05 s, was a fixed 0.3 s), `glowBright`, `glowSize` (factors on the gain of +35 % brightness and +20 % size), `riseDelay` (now counted from full brightness), `glowFade` (gain fades during the flight, default 0), `riseIn`, `riseOut`.
 - Start of a star = broadcast hit + glowIn + riseDelay. The default film is 0.05 s longer (T_END 13.46726).
 - Lesson: the round-44 complaint ("rises, then lights up") came from two silent assumptions of mine (0.3 s glow kept, 0.12 s delay from the hit).
+
+### Round 45c (23 Nov): reviewer rejected round 45
+
+- Severe, found by the reviewer: two default films. A fresh load never rebuilt from the parameters and kept the snapshot film without `glowIn` (end 13.42, "!" in four rows); after "Alle zurücksetzen" the new one ran (end 13.47). Fixed: the page always builds from the parameters on load; one source for "is default". Lesson: the builder's tests always clicked "Alle zurücksetzen" first and never saw the fresh state; acceptance must include a fresh load with empty storage.
+- The first star's fade-in runs on film time (not stretched by `camHold`).
+- Below 1100 px the panel no longer scrolls on its own; the whole page scrolls.
+- Marks and loop stay film times when the camera move changes (unchanged decision; Alex informed).
