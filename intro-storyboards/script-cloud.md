@@ -570,3 +570,7 @@ Alex: "Command Z geht nicht. Jetzt hat sich wieder voll viel verändert." Most l
 ### Round 47b (23 Nov)
 
 Reviewer findings on undo fixed: Cmd+Z ignored during a slider drag (one drag = one step), a damaged stored history is discarded on load, the status line uses the names of the UI, "Werte kopieren" has a fallback when the clipboard is blocked in an embedded frame.
+
+### Round 48 (23 Nov): Cmd+Z on a German keyboard
+
+Real cause of "Command Z geht nicht": undo was detected by key position (`e.code === 'KeyZ'`). On a German QWERTZ keyboard the key printed Z reports `KeyY`, so Cmd+Z never arrived. Builder and reviewer always tested with US key codes. Now letters (Z, Y, I, O, L) follow the printed key (`e.key`); digits stay on `e.code`. Lesson: test shortcuts with a German layout (key z, code KeyY); my earlier explanation (history lost on reload) was a guess and wrong for his case.

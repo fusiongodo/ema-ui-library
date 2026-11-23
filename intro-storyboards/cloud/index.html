@@ -2290,14 +2290,16 @@ scrub.addEventListener('pointercancel', scrubEnd);
 // the page does not scroll); arrows step the film 0.1 s (Shift: 1.0 s) and pause, except on a parameter slider
 function isParamSlider(el){ return el && el.tagName === 'INPUT' && el.type === 'range' && el.id.indexOf('p_') === 0; }
 document.addEventListener('keydown', function(e){
-  var isUndo = (e.metaKey || e.ctrlKey) && !e.altKey && (e.code === 'KeyZ' || (e.code === 'KeyY' && e.ctrlKey));
+  // round 48: letters follow the printed key (e.key: German Z is code KeyY); the code only when the key is no Latin letter
+  var kl = /^[a-z]$/i.test(e.key || '') ? e.key.toLowerCase() : ((/^Key([A-Z])$/.exec(e.code || '') || [])[1] || '').toLowerCase();
+  var isUndo = (e.metaKey || e.ctrlKey) && !e.altKey && (kl === 'z' || (kl === 'y' && e.ctrlKey));
   var tz = e.target, txt = tz && !tz.readOnly && (tz.tagName === 'TEXTAREA' || tz.isContentEditable || (tz.tagName === 'INPUT' && tz.type !== 'range' && tz.type !== 'button' && tz.type !== 'checkbox'));
   // round 47: inside a text field Cmd+Z takes back the typing only while the field is changed; otherwise the history
   if (txt && !(isUndo && tz.value === tz.dataset.v0)) return;
   if (!txt && e.target && e.target.closest && e.target.closest('.prngpop') && !isUndo) return;   // the range popover gets its keys
   if (isUndo){
     e.preventDefault(); e.stopPropagation(); if ((typeof TLD !== 'undefined' && TLD) || (typeof histSlider !== 'undefined' && histSlider)) return;   // ignored while a drag or a held slider runs
-    if (typeof histGo === 'function') histGo(e.code === 'KeyY' || e.shiftKey ? 1 : -1);
+    if (typeof histGo === 'function') histGo(kl === 'y' || e.shiftKey ? 1 : -1);
     return;
   }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -2322,11 +2324,11 @@ document.addEventListener('keydown', function(e){
     else if (mk === '0') seek(0);   // round 46: 0 without a mark = film start
     return;
   }
-  if (e.code === 'KeyI' || e.code === 'KeyO' || e.code === 'KeyL'){
+  if (kl === 'i' || kl === 'o' || kl === 'l'){
     var tg = e.target; if (tg && (tg.tagName === 'TEXTAREA' || tg.isContentEditable || (tg.tagName === 'INPUT' && tg.type !== 'range'))) return;
     e.preventDefault(); e.stopPropagation(); if (e.repeat) return;
-    if (e.code === 'KeyL'){ loopToggle(); return; }
-    var side = e.code === 'KeyI' ? 'a' : 'b';
+    if (kl === 'l'){ loopToggle(); return; }
+    var side = kl === 'i' ? 'a' : 'b';
     if (side === 'a') LOOP.a = cur; else LOOP.b = cur;
     LOOP.on = true; side = loopFix(side); loopSave();
     markNote(side === 'a' ? 'Schleife ab ' + loopA().toFixed(2) + ' s' : 'Schleife bis ' + loopB().toFixed(2) + ' s');
