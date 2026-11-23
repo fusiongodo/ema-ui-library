@@ -569,6 +569,7 @@ function sstep(x){ x = clamp01(x); return x*x*(3 - 2*x); }   // smoothstep: the 
 // ---------------------------------------------------------------- tuning parameters (panel). Defaults = the film as built.
 // round 45: the film start. h0 = the last 0.05 step before the camera has covered 0.5 % of its zoom path 0 .. 3.30 (exact 1.193)
 var CAM_H0 = 1.15, CAM_D0 = Math.round((3.30 - CAM_H0) * 100) / 100;
+var UINAME = {};   // round 47b: panel names (group: label), filled when the panel is built
 var PDEF = [
   ['camHold',   'Stern steht (s)', 0, 5.00, 0.05, CAM_H0],
   ['camDur',    'Kamerafahrt (s)', 1.00, 10.00, 0.05, CAM_D0],
@@ -2066,6 +2067,7 @@ function setParams(obj){ paramsIn(obj); pApply(); }
     ['Stern beim Treffer und Aufstieg', [['glowIn', 'Aufleuchten, s'], ['glowBright', 'Helligkeit beim Treffer'], ['glowSize', 'Gr\u00f6\u00dfe beim Treffer'], ['riseDelay', 'Leuchten vor dem Aufstieg, s'], ['glowFade', 'Abklingen im Aufstieg, %'], ['riseIn', 'Beschleunigen, %'], ['riseOut', 'Abbremsen, %']]],
     ['Glocken', [['bellGloss', 'Glanz']]]
   ];
+  PW.forEach(function(g){ g[1].forEach(function(x){ UINAME[x[0]] = g[0] + ': ' + x[1].replace(/, (s|%)$/, ''); }); });
   var pw = document.getElementById('prowsW'), pwm = [];
   var pwn = document.createElement('div'); pwn.className = 'pwnote'; pwn.textContent = 'Hier steht nur, was sich in der Zeitleiste nicht einstellen l\u00e4sst. Zeiten stellst du oben.'; pw.appendChild(pwn);
   var pwc = document.createElement('div'); pwc.className = 'pwcols'; pw.appendChild(pwc);
@@ -2095,10 +2097,22 @@ function setParams(obj){ paramsIn(obj); pApply(); }
   // the value line is not shown any more: the button copies it and says so; if the clipboard fails, the line shows selectable
   var cpB = document.getElementById('pCopy'), cpT = 0, cpL = document.getElementById('pLine');
   function cpSay(t){ cpB.textContent = t; clearTimeout(cpT); cpT = setTimeout(function(){ cpB.textContent = 'Werte kopieren'; }, 1500); }
-  function cpFail(){ cpSay('Kopieren nicht m\u00f6glich'); cpL.classList.add('show'); try { var r = document.createRange(); r.selectNodeContents(cpL); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } catch (e) {} }
+  var cpN = document.createElement('div'); cpN.className = 'pnote'; cpN.textContent = 'Kopieren hier nicht erlaubt, bitte Cmd+C'; cpN.hidden = true; cpL.parentNode.insertBefore(cpN, cpL.nextSibling);
+  function cpExec(txt){   // round 47b: fallback when the clipboard API is missing or refused (iframe without clipboard-write)
+    var ta = document.createElement('textarea'), ok = false, ae = document.activeElement; ta.value = txt; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta); try { if (ae && ae.focus) ae.focus({ preventScroll: true }); } catch (e) {}
+    return ok;
+  }
+  function cpOk(){ cpL.classList.remove('show'); cpN.hidden = true; cpSay('Kopiert'); }
+  function cpTry(txt){ if (cpExec(txt)) cpOk(); else cpFail(); }
+  function cpFail(){ cpSay('Kopieren nicht m\u00f6glich'); cpL.classList.add('show'); cpN.hidden = false; try { var r = document.createRange(); r.selectNodeContents(cpL); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } catch (e) {} }
   cpB.addEventListener('click', function(){
     var txt = pLine();
-    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ cpL.classList.remove('show'); cpSay('Kopiert'); }, cpFail); else cpFail(); } catch (e) { cpFail(); }
+    // the clipboard API only where the frame may use it (else Chrome logs a permissions-policy violation): otherwise the fallback at once
+    var pol = document.permissionsPolicy || document.featurePolicy, cpAllowed = !(pol && pol.allowsFeature && !pol.allowsFeature('clipboard-write'));
+    try { if (cpAllowed && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(cpOk, function(){ cpTry(txt); }); else cpTry(txt); } catch (e) { cpTry(txt); }
   });
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) { saved = null; }
@@ -2282,7 +2296,7 @@ document.addEventListener('keydown', function(e){
   if (txt && !(isUndo && tz.value === tz.dataset.v0)) return;
   if (!txt && e.target && e.target.closest && e.target.closest('.prngpop') && !isUndo) return;   // the range popover gets its keys
   if (isUndo){
-    e.preventDefault(); e.stopPropagation(); if (typeof TLD !== 'undefined' && TLD) return;   // ignored while a drag runs
+    e.preventDefault(); e.stopPropagation(); if ((typeof TLD !== 'undefined' && TLD) || (typeof histSlider !== 'undefined' && histSlider)) return;   // ignored while a drag or a held slider runs
     if (typeof histGo === 'function') histGo(e.code === 'KeyY' || e.shiftKey ? 1 : -1);
     return;
   }
@@ -2545,10 +2559,18 @@ var HKEY = 'cloud.hist.v1';
 function histStore(){ try { localStorage.setItem(HKEY, JSON.stringify({ h: HIST, p: HPOS })); } catch (e) {} }
 function histVals(){ var o = {}; PDEF.forEach(function(d){ o[d[0]] = d[0] in DDEF ? filmOf(d[0]) : P[d[0]]; }); return o; }
 function histNum(v){ return String(+v.toFixed(2)).replace('.', ','); }
+// round 47b: names as the interface shows them (UINAME is filled from the panel)
+function histName(k){
+  if (k === 'camDur') return 'Kamerafahrt, Dauer'; if (k === 'giveSpan') return 'Von au\u00dfen nach innen, Dauer';   // these store a duration, not an end
+  for (var r = 0; r < TL_DEF.length; r++){ var d = TL_DEF[r]; if (d.first === k) return d.lab + ', ' + (d.eff && /^Linie|^Verteilung/.test(d.lab) ? 'Erster' : 'Beginn'); }
+  for (var r2 = 0; r2 < TL_DEF.length; r2++){ var d2 = TL_DEF[r2]; if (d2.right === k) return d2.lab + ', ' + (/^Linie|^Verteilung/.test(d2.lab) ? 'Letzter' : 'Ende'); }
+  if (UINAME[k]) return UINAME[k];
+  var pd = tlPdef(k); return pd ? pd[1].replace(/\s*\([^)]*\)\s*$/, '') : k;
+}
 function histDiff(a, b, st0, st1){   // "Kamerafahrt 3,5 -> 2,15" for the keys this step set (film times for timetable keys)
   var parts = [];
   PDEF.forEach(function(d){ var k = d[0]; if (st0[k] === st1[k] || Math.abs(a[k] - b[k]) < 1e-9) return;
-    parts.push(d[1].replace(/\s*\([^)]*\)\s*$/, '') + ' ' + histNum(a[k]) + ' \u2192 ' + histNum(b[k])); });
+    parts.push(histName(k) + ' ' + histNum(a[k]) + ' \u2192 ' + histNum(b[k])); });
   if (st0['~r'] !== st1['~r']) parts.push('Reglerbereich');
   return parts.length > 2 ? parts.slice(0, 2).join(', ') + ' und ' + (parts.length - 2) + ' weitere' : parts.join(', ');
 }
@@ -2563,14 +2585,25 @@ function histAuto(){
 var HCUR = histSnap();
 (function(){   // restore the stored history; if the loaded state is not where it stood, the difference becomes one more step
   try { var o = JSON.parse(localStorage.getItem(HKEY) || 'null'); if (!o || !Array.isArray(o.h) || !o.h.length) return;
-    HIST = o.h.slice(-100); HPOS = Math.max(0, Math.min(HIST.length, +o.p || 0));
+    var okE = function(e){ if (!e || typeof e !== 'object' || !e.before || !e.after || typeof e.before !== 'object' || typeof e.after !== 'object') return false;
+      for (var q = 0; q < 2; q++){ var st = q ? e.after : e.before; if ('~r' in st){ if (typeof st['~r'] !== 'string') return false; var rr = JSON.parse(st['~r']); if (!rr || typeof rr !== 'object') return false; }
+        for (var kk in st) if (kk !== '~r' && (typeof st[kk] !== 'number' || !isFinite(st[kk]))) return false; }
+      return true; };
+    var hp = +o.p; if (!o.h.every(okE) || !(hp >= 0 && hp <= o.h.length) || hp !== Math.floor(hp)){ localStorage.removeItem(HKEY); return; }   // round 47b: a broken history is dropped
+    HIST = o.h.slice(-100); HPOS = Math.max(0, Math.min(HIST.length, hp - (o.h.length - HIST.length)));
     var at = HPOS > 0 ? HIST[HPOS - 1].after : HIST[0].before, same = true;
     for (var k in at) if (k in HCUR && at[k] !== HCUR[k]) same = false;
     if (!same) histPush(at, HCUR, 'Stand beim Laden');
-  } catch (e) { HIST = []; HPOS = 0; }
+  } catch (e) { HIST = []; HPOS = 0; try { localStorage.removeItem(HKEY); } catch (e2) {} }
 })();
 function histGo(dir){
-  if (typeof histSlider !== 'undefined' && histSlider) histSliderEnd();   // a slider still held (released outside the frame) is closed first
+  try { histGo0(dir); } catch (er){   // round 47b: a broken entry empties the history instead of throwing
+    HIST = []; HPOS = 0; HIST_HOLD = 0; try { localStorage.removeItem(HKEY); } catch (e2) {}
+    try { HCUR = histSnap(); } catch (e3) {}
+    histMsg = 'Verlauf war besch\u00e4digt und wurde geleert'; histMsgUntil = performance.now() + 4000; clearTimeout(histMsgT); histMsgT = setTimeout(tlStatus, 4010); histUi();
+  }
+}
+function histGo0(dir){
   if (!TLD && !histSlider && HIST_HOLD > 0) HIST_HOLD = 0;                 // nothing holds the history: a stuck hold must not block it
   if (rngPop) rngClose();
   var e = dir < 0 ? HIST[HPOS - 1] : HIST[HPOS]; if (!e) return;

@@ -566,3 +566,7 @@ Shift+0 sets mark 0 like 1 to 9; key 0 jumps to it, and to the start of the film
 ### Round 47 (23 Nov): undo hardened
 
 Alex: "Command Z geht nicht. Jetzt hat sich wieder voll viel verändert." Most likely cause (builder's reading, not confirmed by Alex): the undo history was lost on every reload, and a newly published version is a reload. Now the history lives in localStorage (`cloud.hist.v1`, at most 100 steps); Cmd+Z also works with the gear popover open; the status line names what was undone. Known: a stored state from before round 45 runs 0.05 s later from the first start on, because `glowIn` is new.
+
+### Round 47b (23 Nov)
+
+Reviewer findings on undo fixed: Cmd+Z ignored during a slider drag (one drag = one step), a damaged stored history is discarded on load, the status line uses the names of the UI, "Werte kopieren" has a fallback when the clipboard is blocked in an embedded frame.
