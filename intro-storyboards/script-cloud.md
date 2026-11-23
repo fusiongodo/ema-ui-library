@@ -558,3 +558,7 @@ Alex: "Leuchten soll sofort passieren, wenn sie getroffen werden. Und dann steig
 - The first star's fade-in runs on film time (not stretched by `camHold`).
 - Below 1100 px the panel no longer scrolls on its own; the whole page scrolls.
 - Marks and loop stay film times when the camera move changes (unchanged decision; Alex informed).
+
+### Round 46 (23 Nov): mark 0
+
+Shift+0 sets mark 0 like 1 to 9; key 0 jumps to it, and to the start of the film when no mark 0 is set.

@@ -264,7 +264,7 @@ body:focus{outline:none}
         <button class="ptbtn" id="pRngReset">Bereiche zur&uuml;cksetzen</button>
       </div>
       <div class="pline" id="pLine">alles Standard</div>
-      <div class="keys">Leertaste Play/Pause &middot; Pfeile 0,1 s &middot; Shift+1 bis 9 Marke setzen &middot; 1 bis 9 springen &middot; I / O Schleife von / bis &middot; L Schleife aus &middot; Cmd+Z r&uuml;ckg&auml;ngig &middot; Cmd+Shift+Z wiederholen</div>
+      <div class="keys">Leertaste Play/Pause &middot; Pfeile 0,1 s &middot; Shift+0 bis 9 Marke setzen &middot; 0 bis 9 springen &middot; 0 ohne Marke = Anfang &middot; I / O Schleife von / bis &middot; L Schleife aus &middot; Cmd+Z r&uuml;ckg&auml;ngig &middot; Cmd+Shift+Z wiederholen</div>
       </div>
     </details>
     </div>
@@ -2184,7 +2184,7 @@ again.addEventListener('click', function(){ play(0); });
 stage.addEventListener('click', function(){ play(0); });
 // marks 1..9 on the timeline: Shift + digit sets (or removes, within 0.02 s), digit jumps. Stored per viewer.
 var MKEY = 'cloud.marks.v1', marks = {}, marksEl = document.getElementById('marks');
-try { var mSaved = JSON.parse(localStorage.getItem(MKEY) || 'null'); if (mSaved && typeof mSaved === 'object') for (var mk0 in mSaved) if (/^[1-9]$/.test(mk0) && isFinite(+mSaved[mk0])) marks[mk0] = Math.max(0, Math.min(TEF(), +mSaved[mk0])); } catch (er) {}
+try { var mSaved = JSON.parse(localStorage.getItem(MKEY) || 'null'); if (mSaved && typeof mSaved === 'object') for (var mk0 in mSaved) if (/^[0-9]$/.test(mk0) && isFinite(+mSaved[mk0])) marks[mk0] = Math.max(0, Math.min(TEF(), +mSaved[mk0])); } catch (er) {}
 function marksSave(){ try { localStorage.setItem(MKEY, JSON.stringify(marks)); } catch (er) {} }
 function marksDraw(){
   marksEl.textContent = '';
@@ -2290,7 +2290,7 @@ document.addEventListener('keydown', function(e){
     if (!e.repeat){ if (playing) pause(); else play(); }
     return;
   }
-  var dm_ = /^(Digit|Numpad)([1-9])$/.exec(e.code || '');
+  var dm_ = /^(Digit|Numpad)([0-9])$/.exec(e.code || '');   // by code: Shift+0 is '=' on a German keyboard
   if (dm_){
     e.preventDefault(); e.stopPropagation();
     if (e.repeat) return;
@@ -2301,6 +2301,7 @@ document.addEventListener('keydown', function(e){
       else { marks[mk] = cur; markNote('Marke ' + mk + ' \u00b7 ' + cur.toFixed(2) + ' s'); }
       marksSave(); marksDraw();
     } else if (marks[mk] !== undefined) seek(marks[mk]);   // play state kept (seek re-anchors while playing)
+    else if (mk === '0') seek(0);   // round 46: 0 without a mark = film start
     return;
   }
   if (e.code === 'KeyI' || e.code === 'KeyO' || e.code === 'KeyL'){
