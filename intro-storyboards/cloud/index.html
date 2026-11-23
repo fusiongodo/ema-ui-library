@@ -196,6 +196,7 @@ body:focus{outline:none}
 .tlvl{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,0.06)}
 .tlvls{position:absolute;left:var(--tlL);right:var(--tlR);top:46px;bottom:0;pointer-events:none;z-index:2}
 .tllab{padding-left:4px}
+.tlrow{-webkit-user-select:none;user-select:none}
 .tllab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
 .tlval{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:#8C95A8}
 .tlval b{color:#FF9A5C;margin-right:5px;font-weight:700}
@@ -265,7 +266,7 @@ body:focus{outline:none}
         <button class="ptbtn" id="pRngReset">Bereiche zur&uuml;cksetzen</button>
       </div>
       <div class="pline" id="pLine">alles Standard</div>
-      <div class="keys">Leertaste Play/Pause &middot; Pfeile 0,1 s &middot; Shift+0 bis 9 Marke setzen &middot; 0 bis 9 springen &middot; 0 ohne Marke = Anfang &middot; I / O Schleife von / bis &middot; L Schleife aus &middot; Cmd+Z r&uuml;ckg&auml;ngig &middot; Cmd+Shift+Z wiederholen</div>
+      <div class="keys">Leertaste Play/Pause &middot; Pfeile 0,1 s &middot; Shift+0 bis 9 Marke setzen &middot; 0 bis 9 springen &middot; 0 ohne Marke = Anfang &middot; I / O Schleife von / bis &middot; L Schleife aus &middot; Shift+Klick in der Zeitleiste: ganze Zeile markieren &middot; Cmd+Z r&uuml;ckg&auml;ngig &middot; Cmd+Shift+Z wiederholen</div>
       </div>
     </details>
     </div>
@@ -2444,6 +2445,21 @@ var tlClickT = 0;
 function tlSelN(){ return Object.keys(tlSel).length; }
 function tlSelHas(r, e){ return !!tlSel[r + ':' + e]; }
 function tlEndKey(r, e){ var d = TL_DEF[r]; return e === 'a' ? (d.first || null) : (d.right || null); }
+// round 49: Shift+click anywhere in a row marks all its draggable ends (or clears them when all are marked)
+function tlRowToggle(r){
+  var d = TL_DEF[r]; if (d.fixed) return;
+  var ends = d.first ? (d.right ? ['a', 'b'] : ['a']) : ['b'];
+  var all = ends.every(function(x){ return tlSelHas(r, x); });
+  ends.forEach(function(x){ if (all) delete tlSel[r + ':' + x]; else tlSel[r + ':' + x] = true; });
+  tlDraw();
+}
+var tlShift = null;   // a Shift press on a row: marks on release in the same row, never drags
+window.addEventListener('pointerup', function(e){
+  var q = tlShift; if (!q || e.pointerId !== q.pid) return; tlShift = null;
+  var el = document.elementFromPoint(e.clientX, e.clientY), row = el && el.closest ? el.closest('.tlrow') : null;
+  if (row && tlRows[q.r] && tlRows[q.r].row === row) tlRowToggle(q.r);
+}, true);
+window.addEventListener('pointercancel', function(e){ if (tlShift && e.pointerId === tlShift.pid) tlShift = null; }, true);
 function tlClick(r, e){   // toggles at once (a double click toggles twice: net unchanged)
   var d = TL_DEF[r], ends = !d.first ? ['b'] : e ? [e] : ['a', 'b'];
   if (d.first && !d.right) ends = ['a'];
@@ -2465,7 +2481,7 @@ function tlMoving(g){ var m = tlMoving0(g);
   if (m.giveStart || m.giveSpan || m.streamShift || m.bcStart || m.hitLast) tlDesc('topFirst', m); return m; }
 function tlMoving0(g){   // the ends that may move with this kind of drag
   var d = g.d, m = {};
-  if (g.group){ Object.keys(tlSel).forEach(function(id){ var q = id.split(':'), k = tlEndKey(+q[0], q[1]); if (k) m[k] = true; }); return m; }
+  if (g.group){ Object.keys(tlSel).forEach(function(id){ var q = id.split(':'), k = tlEndKey(+q[0], q[1]); if (k) m[k] = true; }); return m; }   // only the marked ends move
   if (g.mode === 'right'){ var rk = d.right || d.first; return rk === 'giveSpan' ? { giveSpan: true } : tlDesc(rk, {}); }
   if (g.mode === 'left'){ m[d.first] = true; if (d.first === 'giveStart') m.giveStart = true; return m; }
   if (g.mode === 'alt'){ m[d.first] = true; if (d.right) m[d.right] = true; if (d.first === 'giveStart') m.giveSpan = true; return m; }
@@ -2532,8 +2548,13 @@ document.addEventListener('visibilitychange', function(){ if (document.hidden &&
 // (own end selected) - (parent end selected); giveSpan hangs on giveStart
 function tlGroupKeys(){
   var sel = {}; Object.keys(tlSel).forEach(function(id){ var q = id.split(':'), k = tlEndKey(+q[0], q[1]); if (k) sel[k] = true; });
-  var ks = [], par = function(k){ return k === 'giveSpan' ? 'giveStart' : CPAR[k]; };
-  CHAIN.map(function(c){ return c[0]; }).concat(['giveSpan']).forEach(function(k){
+  // the marked ends move by the drag, every other end keeps its film time: a key's distance changes by
+  // (own end marked) - (parent end marked), so nothing moves twice. Round 49: links the chain does not show: giveSpan
+  // hangs on giveStart, the earliest start (topFirst) on the broadcast start, everything after the camera on camDur / camHold
+  var PARG = { giveSpan: 'giveStart', topFirst: 'bcStart', giveStart: 'camDur', camDur: 'camHold' };
+  var par = function(k){ return k in PARG ? PARG[k] : CPAR[k]; };
+  var ks = [];
+  ['camHold', 'camDur'].concat(CHAIN.map(function(c){ return c[0]; }), ['giveSpan']).forEach(function(k){
     var sg = (sel[k] ? 1 : 0) - (par(k) && sel[par(k)] ? 1 : 0); if (sg) ks.push([k, sg]); });
   return ks;
 }
@@ -2623,7 +2644,7 @@ function tlStatus(){
     : tlHot >= 0 && tlRows[tlHot].zero ? TL_DEF[tlHot].lab + ': nach rechts aufziehen' : TL_HELP;
   if (tlStatTxt.textContent !== txt){ tlStatTxt.textContent = txt; tlStatTxt.title = txt; }
   tlSelB.hidden = !tlSelN();
-  if (tlSelBar){ var nS = tlSelN(), sbt = nS ? nS + (nS === 1 ? ' Ende markiert: es wandert' : ' Enden markiert: sie wandern') + ' gemeinsam' : 'Klick auf einen Rand oder Balken markiert Enden, die gemeinsam wandern';
+  if (tlSelBar){ var nS = tlSelN(), sbt = nS ? nS + (nS === 1 ? ' Ende markiert: es wandert' : ' Enden markiert: sie wandern') + ' gemeinsam \u00b7 Shift+Klick: ganze Zeile' : 'Klick auf einen Rand oder Balken markiert Enden, die gemeinsam wandern \u00b7 Shift+Klick: ganze Zeile';
     tlSelBar.classList.toggle('off', !nS); if (tlSelBarT.textContent !== sbt) tlSelBarT.textContent = sbt; }   // the bar keeps its place: no row ever moves
 }
 function tlBuild(){
@@ -2648,6 +2669,12 @@ function tlBuild(){
     row.appendChild(lab); row.appendChild(tr); row.appendChild(val); tlGrid.appendChild(row);
     var o = { row: row, tr: tr, fill: fill, set: set, tk: tk, hit: hit, val: val, ext: ext, tkKey: '' }; tlRows.push(o);
     row.addEventListener('pointerenter', function(){ tlHot = r; tlStatus(); });
+    row.addEventListener('pointerdown', function(ev){   // round 49: Shift = mark the whole row (capture: the bar never sees it)
+      if (!ev.shiftKey || ev.button !== 0) return;
+      ev.preventDefault(); ev.stopPropagation(); if (TLD) tlEnd(true);
+      tlShift = { pid: ev.pointerId, r: r };
+    }, true);
+    row.addEventListener('dblclick', function(ev){ if (ev.shiftKey){ ev.preventDefault(); ev.stopPropagation(); } }, true);
     if (d.hb){ o.hb = document.createElement('div'); o.hb.className = 'tlfill hband'; tr.insertBefore(o.hb, hit); }   // the range of the hits
     if (d.fixed) return;
     function zone(ev){ var b = hit.getBoundingClientRect(), x = ev.clientX - b.left;

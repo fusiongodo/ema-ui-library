@@ -574,3 +574,7 @@ Reviewer findings on undo fixed: Cmd+Z ignored during a slider drag (one drag = 
 ### Round 48 (23 Nov): Cmd+Z on a German keyboard
 
 Real cause of "Command Z geht nicht": undo was detected by key position (`e.code === 'KeyZ'`). On a German QWERTZ keyboard the key printed Z reports `KeyY`, so Cmd+Z never arrived. Builder and reviewer always tested with US key codes. Now letters (Z, Y, I, O, L) follow the printed key (`e.key`); digits stay on `e.code`. Lesson: test shortcuts with a German layout (key z, code KeyY); my earlier explanation (history lost on reload) was a guess and wrong for his case.
+
+### Round 49 (23 Nov): Shift+click marks a whole row
+
+Alex: "Wenn ich mit Shift auf Zeilen drücke, dann soll die ganze Zeile mit Anfang und Ende markiert werden." Shift+click anywhere in a row marks all draggable ends, again clears them; Shift never starts a drag. Group move keeps its meaning: marked ends move together, unmarked ends keep their film time (the drag stops at a limit and names the reason). A marked end that already follows another marked end is not moved twice.
