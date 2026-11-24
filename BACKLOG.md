@@ -34,6 +34,33 @@
 
 Below: ideas that are not being built yet. Newest first.
 
+## Talk-only mode: the whole app is one conversation (Alex, 24 Nov 2026)
+A mode in which the person only talks to the AI. The app is literally one chat (a call); everything else is logged in the background. The agent handles everything through smart questions: check-ins, protocols, intakes, deviations, trial steps. The person never has to operate the UI. The only exceptions: legal approvals on screen (Apple Health access, privacy consent) and starting / ending the call.
+- Benefit: for days with little energy or for people who cannot read or tap much, logging costs no screen work at all, and the data still lands in the same places (Today, Protocols, Insights).
+- Builds on: the global mic and draft cards (Decisions on voice), the guided mode that asks all scores, and the real voice stack (Realtime API, see "Real app").
+- Open: whether the agent still shows draft cards to confirm or confirms by voice ("I've noted Naltrexon at noon as skipped, right?"); how the screen looks during the call; whether this is a setting or a separate start screen.
+
+## Settings: next up, in the dummy first (Alex, 24 Nov 2026)
+Settings were forgotten so far, in the prototype and in the real app. **This is the most urgent next step, built in the dummy (prototype) first.** What Alex wants in it:
+- **Look:** pick the theme (today Wire and Studio) and a **dark mode**, which does not exist yet.
+- **Ambient music:** on or off; later pick the kind of music, like Brain.fm (see Ambient sound).
+- **Language.**
+- **Sharing with research (privacy):**
+  - By default the person is *asked* whether to share their data with research. They can switch the question off entirely, so they are never asked.
+  - **Scope**, if they share: (a) only with research: a researcher gets the data, evaluates it in a study and publishes; or (b) also in anonymised public statistics: a public website for all users of the app, e.g. "x % of our users take Epitalon (an unapproved peptide), and among them wellbeing and Apple Health sleep show this effect".
+  - Rule for (b): published only when fully anonymised and the group is large enough that nobody can be identified; never a figure where only 2 or 3 people take part (a minimum group size).
+  - Open (Alex): whether two scopes make sense at all.
+- Benefit: the app gets its basic switches, and the "Together" step (shared data) gets a clear, honest consent from the start.
+
+## Real app: start the implementation (Alex, 24 Nov 2026)
+The dummy prototype is nearly done; next comes the real implementation.
+- **Voice:** OpenAI's live voice API (Realtime API).
+- **Language model:** Claude. First Claude Sonnet, to use up the Anthropic API credit that comes with Alex's Max subscription; afterwards switch to "Neon" because it is cheaper (Alex's word; which model exactly is still open). So the model must be **swappable**.
+- **Data model:** designed and implemented again.
+- **Start fresh:** the current Swift app ("Untitled Project 2") does not look good enough; the new app starts from the prototype rather than from it. Alex: in the age of AI, quality over quantity.
+- Keep from the Swift app: its **Insights tab icon** is perfect; Alex sends it to the designer.
+- Benefit: the prototype's flows become a real app, and the model cost stays low once the credit is used up.
+
 ## Review of Insights and the trial flow (Alex, 18 Nov 2026)
 **Being changed now**
 - Pattern cards say what happened in words, numbers only after a tap: "After a skipped noon dose of Naltrexon, your fatigue, pain and brain fog were worse the same evening." / "Since you increased Naltrexon from 0.5 to 1 mg, your fatigue has decreased by 18 %." / a third card that is an evaluation of one protocol ("Your Rapamycin evaluation": shorter and worse sleep, slightly worse recovery, but lower pain, lower brain fog, more steps).
@@ -161,10 +188,17 @@ Cautions: historical props (torches, monks) turn into pathos quickly; stay abstr
 
 Making it: Claude has no image or video model; the storyboards are hand-written SVG. External services are an option (he is open to it). Video from a start and end frame: Kling about $0.07–0.14 per second, Veo 3.1 Fast about $0.10–0.12, Veo 3.1 Standard $0.40 (prices read 17 Nov 2026); an experiment of 20–30 clips is roughly $10–30. Generated video garbles text, so the wordmark is always laid over in code.
 
+## Protocol month view: redesign the intake calendar (Alex, 23 Nov 2026)
+The "Last 8 weeks" calendar on a protocol's page (e.g. Naltrexon) is hard to read: each day is a circle split by thin bars for morning, noon and evening, and a skipped dose is only a lighter bar. Redesign it in the technical style of the "Protocols · Week" frame (protocols/week): one row per dose or one clear mark per day, a filled dot for taken and a struck-through circle for skipped. Benefit: a missed dose stands out at a glance, and patterns like "noon missed on Saturdays" become visible without reading the legend. Not started; do not build yet.
+
+## Wire Today: a new colour for "Check-in now" (Alex, 24 Nov 2026)
+In the Wire design, the "Check-in now" card at the top of Today is a pink-lilac. Alex wants a different colour; which shade is still open. Benefit: the most important card on Today fits Wire's calm, neutral look. Not started; do not build yet.
+
 ## Decisions on voice (Alex, 17 Nov 2026)
 - Opening one draft card and saving it returns to the remaining drafts, not to the page.
 - An unsure value may be saved without forcing the user, but the stored entry carries a flag (`inferred` / unconfirmed).
 - Uncertainty is shown visually, not as text or a hard progress bar. Direction: a small sky sign per entry (clear sun = all confirmed, sun behind a cloud = partly inferred, cloud = mostly guessed).
+  - Update 23 Nov 2026: the sky sign was removed; unconfirmed drafts are now shown greyed instead, colour comes back with the saved entry.
 - The guided mode asks all scores, not only the likely changes.
 - The prototype is also used for presentations; example texts should read well aloud.
 
@@ -377,7 +411,7 @@ When the icons are taken up again with Blender or another program (the clay look
 - Fixed templates (4, 8, 12 weeks) or free configuration?
 
 ## Ambient sound
-Soft background sound in the real app (Alex, 17 Nov 2026: calm, focus-music feel). Not in the browser prototype; sound does not start reliably there. Needs an off switch and must never start on its own.
+Soft background sound in the real app (Alex, 17 Nov 2026: calm, focus-music feel). Not in the browser prototype; sound does not start reliably there. Needs an off switch and must never start on its own. Addition (Alex, 24 Nov 2026): the switch lives in Settings; later the person picks the kind of music, like Brain.fm.
 
 ## Insights that stay hidden until a set time (Alex, 21 Nov 2026)
 On a protocol the person can choose to see its insights only after a number of weeks from the start, e.g. "show me after 6 weeks". Until then the insight sits in Insights as a locked, hidden card: it is there, you can look forward to it, but its result stays covered.

@@ -52,6 +52,7 @@ section{scroll-margin-top:56px}
 .strike{text-decoration:line-through;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{background:var(--white);border-radius:999px;padding:5px 10px;font-size:12px}
+.dslots{margin-top:10px} .dslots .chip{background:var(--grey);cursor:default} .dslots .chip.next{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}   /* today's slots on the Today tile of Protocols (render.js tile.day) */
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .pills span{border:1px solid var(--line);background:var(--white);border-radius:999px;padding:5px 11px;font-size:12px}
 .pills span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -111,7 +112,7 @@ section{scroll-margin-top:56px}
 .note{font-size:11.5px;color:var(--muted);padding:0 4px} .note.danger{color:#b65a4a}
 .tabs{display:flex;justify-content:space-around;align-items:center;background:var(--white);border-radius:24px;padding:8px 4px;font-size:10.5px;color:var(--muted)}
 .tabs .on{color:var(--ink);font-weight:700}
-.tabs .fab{width:42px;height:42px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:17px;margin-top:-22px}
+.tabs .fab{width:42px;height:42px;border-radius:50%;background:var(--white);color:var(--ink);display:grid;place-items:center;font-size:17px;margin-top:-22px}
 .fold .cv{font-style:normal}
 .tile .btn{margin-top:10px}
 /* slider: unchanged = muted value, light fill; .moved (Play) = strong value, dark fill, tick + "was N" at the last value */
@@ -418,6 +419,19 @@ section{scroll-margin-top:56px}
 .rv.cl-on .rv-cn{display:block}
 .rv-ok{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--grey);font-size:11px;font-weight:700}
 .rv.cmp.ok{background:rgba(255,255,255,.7);box-shadow:none}
+/* draft (compact, unconfirmed; the listening layer): greyed until confirmed, colour comes back with the saved entry */
+.rv.cmp.rv-draft :is(.rv-t b,.rv-t .n){color:#6B6B6B}   /* a touch darker than --muted: 5.3:1 on white */
+.rv.cmp:is(.rv-draft,.rv-saved){background:#fff;box-shadow:inset 0 0 0 1.5px #D9D9D9}   /* voice drafts: white, a thin outline, no fill */
+.rv.cmp.rv-saved .rv-t b{color:var(--ink)} .rv.cmp.rv-saved .rv-ok{background:var(--ink);color:#fff}   /* saved: normal ink, a black tick */
+/* doseday (protocols/deviation-heard): one protocol's day, one equal tile per dose; skipped = struck through, emblem greyed,
+   lifted like a heard row; the heard words below */
+.dd-s{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px;padding:4px 0 8px}
+.dd-t{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:8px 4px;border:1px solid var(--line);border-radius:10px;text-align:center;font-size:11.5px}
+.dd-t b{font-size:12.5px} .dd-em{font-size:16px;line-height:1.2} .dd-st{color:var(--muted);font-size:11px}
+.dd-ck{font-style:normal;font-weight:700;color:#2E7D4F;margin-right:3px}
+.dd-skipped{background:#F2F2F0;border-color:transparent} .dd-skipped .dd-em{filter:grayscale(1);opacity:.5}
+.dd-skipped .dd-d{color:var(--muted)} .dd-skipped .dd-st{color:var(--ink);font-weight:600}
+.dd-q{font-size:11px;color:var(--muted);font-style:italic;padding:0 0 8px}
 .rv-wait{display:none}
 .rv-ask{padding:7px 0;border-top:1px solid var(--line);text-align:center;font-size:12px;font-weight:600;color:var(--muted)}
 /* transcript line and companion slot (Cozy draws the figure, lib/buddy.js) */
@@ -745,12 +759,14 @@ a,button,label{cursor:pointer;-webkit-tap-highlight-color:rgba(61,111,216,.18)}
 .stage .tabs > span{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
 .stage .tabs > span:before{content:"";width:22px;height:22px;border-radius:7px;background:currentColor;opacity:.2}   /* icon slot */
 .stage .tabs > span.on:before{opacity:.75}
-.stage .tabs .fab{flex:none;align-self:flex-start;width:56px;height:56px;margin:-14px 4px 0;font-size:24px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.stage .tabs .fab{flex:none;align-self:flex-start;width:56px;height:56px;margin:-14px 4px 0;font-size:24px;box-shadow:0 4px 16px rgba(0,0,0,.08)}   /* the look of the mic in the add sheet (.mic.sm): white, dark glyph, soft shadow */
 .stage .phone:has(> .foot){padding-bottom:0}
 .stage .foot{position:sticky;bottom:0;z-index:2;display:flex;flex-direction:column;gap:10px;margin:0 calc(-1 * var(--gut));padding:12px var(--gut) max(var(--gut), var(--home));background:linear-gradient(rgba(247,247,245,0),#F7F7F5 12px)}
 .stage .sheet .foot{background:linear-gradient(rgba(238,244,247,0),#EEF4F7 12px)}
 /* half-height sheet: the page stays visible (dimmed) above it; the content scrolls inside, buttons stay pinned */
 .stage .phone.sheet.half{top:auto;height:58%}
+.stage .phone.sheet.half.fit{height:auto;max-height:58%}   /* fit:true = only as tall as its content (protocols/add-0-choose) */
+.stage .phone.fit .choice div{min-height:0;padding:16px}
 /* review card, transcript, companion at iOS scale */
 .stage .rv{border-radius:var(--rad);padding:2px var(--pad)}
 .stage .rv-h{gap:12px;padding:14px 0 12px}
@@ -787,6 +803,15 @@ a,button,label{cursor:pointer;-webkit-tap-highlight-color:rgba(61,111,216,.18)}
 .stage .half .say:not(.live){font-size:var(--t-sub);line-height:1.4}   /* drafts: the transcript is context, the cards come first */
 .stage .half .stats{padding:20px 0} .stage .half .stats b{font-size:34px} .stage .half .stats span{margin-top:6px}   /* guided summary: the values large */
 .stage .ret .rv.cmp{animation:none}
+/* Wire, the check-in sheets (checkins/entry, entry-heard, entry-heard-all): compact sliders so all five, the note and Save fit
+   on one screen: a 30 pt track, no end labels (the value says it); the note one line */
+.frame[data-theme="wire"] .stage .layer:is([data-id="checkins/entry"],[data-id="checkins/entry-heard"],[data-id="checkins/entry-heard-all"]) .slider{padding-top:10px;padding-bottom:1px}
+.frame[data-theme="wire"] .stage .layer:is([data-id="checkins/entry"],[data-id="checkins/entry-heard"],[data-id="checkins/entry-heard-all"]) .slider .tr{margin-top:-5px}   /* the 44 pt touch strip stays; it reaches 7 pt into the padding above and below, so the drawn row is 30 pt */
+.frame[data-theme="wire"] .stage .layer[data-id="checkins/entry-heard"] .note{margin:2px 0 -6px;font-weight:600;color:var(--muted)}   /* "Not mentioned · same as last time": a quiet section label */
+.frame[data-theme="wire"] .stage .layer:is([data-id="checkins/entry"],[data-id="checkins/entry-heard"],[data-id="checkins/entry-heard-all"]) .slider .ends{display:none}
+.frame[data-theme="wire"] .stage .layer[data-id="checkins/entry-heard"] .field .box{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:var(--row)}
+.stage .dd-s{gap:8px;padding:4px 0 12px} .stage .dd-t{gap:4px;padding:12px 6px;border-radius:14px;font-size:var(--t-sub)}
+.stage .dd-t b{font-size:var(--t-body)} .stage .dd-em{font-size:22px} .stage .dd-st{font-size:var(--t-sub)} .stage .dd-q{font-size:var(--t-foot);padding:0 0 14px}
 .stage .phone.sheet.under{z-index:2}   /* a full sheet below a half-height one: under the dim */
 /* live rows (review `live`): dots until the words are in, then value, quote and tint fill in */
 @keyframes rv-hear{from{background-color:transparent}}
@@ -798,6 +823,52 @@ a,button,label{cursor:pointer;-webkit-tap-highlight-color:rgba(61,111,216,.18)}
 .stage .rv-live{animation:rv-hear .5s ease var(--at) backwards}
 .stage .rv-live > :is(.rv-v,.rv-q,.pills){animation:say-in .45s ease var(--at) backwards}
 @media (prefers-reduced-motion:reduce){ .stage .rv-wait{display:none} .stage .rv-live,.stage .rv-live > *{animation:none} }
+/* MICHELD (render.js micheld): the tab-bar mic while held. At the bottom of a half sheet, its centre exactly over the tab-bar
+   mic: the tab bar's mic centre sits --mh-c above the tab gap (here 56 bar, fab 56 from 14 above the bar: 42; Studio 33),
+   the sheet's own bottom padding is taken back by the margin. Lock pill above, caption beside it. */
+.mh{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mh-top{position:relative;display:flex;justify-content:center}
+.mh-lock{display:flex;flex-direction:column;align-items:center;gap:2px;width:30px;padding:7px 0 6px;border-radius:15px;background:var(--white);color:var(--muted);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.mh-lock i{display:block;width:16px;height:16px} .mh-lock svg{display:block;width:100%;height:100%}
+.mh-lock .mh-up{width:12px;height:12px;opacity:.75}
+.mh-cap{position:absolute;left:calc(50% + 24px);top:50%;transform:translateY(-50%);width:110px;font-size:11px;line-height:1.25;color:var(--muted)}
+.mh-mic{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--white);color:var(--ink);box-shadow:0 0 0 6px rgba(0,0,0,.07),0 4px 16px rgba(0,0,0,.08)}   /* white like the tab-bar mic, so the colour does not jump when held */
+.mh-mic svg{display:block;width:24px;height:24px}
+.mh.locked .mh-lock{width:24px;height:24px;padding:0;justify-content:center;border-radius:50%} .mh.locked .mh-lock i{width:13px;height:13px}
+.stage .mh{--mh-s:64px;--mh-c:42px;gap:18px;margin-bottom:calc(var(--tabgap) + var(--mh-c) - var(--mh-s) / 2 - max(var(--gut), var(--home)))}
+.stage .mh-lock{width:44px;padding:11px 0 9px;border-radius:22px;gap:4px;cursor:pointer}   /* 44 pt wide */
+.stage .mh-lock i{width:22px;height:22px} .stage .mh-lock .mh-up{width:16px;height:16px}
+.stage .mh-cap{left:calc(50% + 34px);width:124px;font-size:var(--t-foot)}
+.stage .mh-mic{width:var(--mh-s);height:var(--mh-s);cursor:pointer;box-shadow:0 0 0 8px rgba(0,0,0,.07),0 4px 16px rgba(0,0,0,.08)} .stage .mh-mic svg{width:30px;height:30px}
+.stage .mh.locked .mh-lock{width:32px;height:32px;padding:0;cursor:default} .stage .mh.locked .mh-lock i{width:17px;height:17px}
+/* bud think: a small thought bubble at the companion's upper right, two tiny circles trailing towards the head, three dots in turn */
+.bud.think{position:relative}
+.bud-th{position:absolute;left:calc(50% + 30px);top:0;display:flex;gap:4px;padding:7px 9px;border-radius:14px;background:var(--white);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.bud-th:before,.bud-th:after{content:"";position:absolute;border-radius:50%;background:inherit;box-shadow:inherit}
+.bud-th:before{width:8px;height:8px;left:3px;bottom:-11px}
+.bud-th:after{width:5px;height:5px;left:-3px;bottom:-18px}
+.bud-th i{width:5px;height:5px;border-radius:50%;background:var(--muted);opacity:.3;animation:bud-th 1.2s ease-in-out infinite}
+.bud-th i:nth-child(2){animation-delay:.2s} .bud-th i:nth-child(3){animation-delay:.4s}
+@keyframes bud-th{0%,70%,100%{opacity:.3}30%{opacity:1}}
+.stage .bud-th{left:calc(50% + 60px);top:6px;gap:6px;padding:12px 14px;border-radius:20px}
+.stage .bud-th i{width:8px;height:8px}
+.stage .bud-th:before{width:12px;height:12px;left:2px;bottom:-14px}
+.stage .bud-th:after{width:7px;height:7px;left:-9px;bottom:-23px}
+@media (prefers-reduced-motion:reduce){ .bud-th i{animation:none;opacity:.6} }
+/* toast: a dark compact snackbar; on a tab page it floats just above the tab bar (after the spacer, before the bar) */
+.toast{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;border-radius:12px;background:#2B2B2B;color:#fff;font-size:12px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.toast-l{flex:1;min-width:0} .toast-a{font-weight:700;color:#9CD3B4}
+.phone > .toast{order:1} .phone:has(> .toast) > .tabs{order:2}
+.stage .phone > .toast{position:sticky;z-index:3;bottom:calc(56px + 2 * var(--gap));min-height:var(--row);padding:0 6px 0 18px;border-radius:16px;font-size:var(--t-sub)}
+.stage .toast-a{display:flex;align-items:center;min-height:var(--tap);padding:0 12px;cursor:pointer}
+/* say big: a static transcript on a half sheet keeps the size it had while listening (the global mic's layer) */
+.stage .half .say.big{font-size:19px;line-height:1.4}
+/* mic tight: under a review card that must fit without scrolling, smaller and close to "Ask me instead" */
+.stage .mic.sm{width:56px;height:56px;font-size:24px;margin:6px auto 0} .stage .mic.sm + .note{margin-top:-4px;font-size:var(--t-foot)}   /* sm: the size of the tab-bar mic */
+.stage .rv ~ .mic.tight{width:60px;height:60px;margin:0 auto} .stage .mic.tight + .note[data-go]{margin-top:-8px}
+/* fold row marked new (open:[[name, value, strike, "new"]]): a quiet tag after the name */
+.fnew{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--grey);color:var(--muted);font-size:10px;font-weight:600;vertical-align:1px}
+.stage .fnew{padding:2px 8px;font-size:var(--t-min)}
 .pinfo{width:320px;max-width:100%}
 @media (min-width:961px){ .pinfo{max-height:calc(844px * var(--ps,1));overflow-y:auto} }
 .pinfo .why{margin:8px 0 0;font-size:13px}
@@ -881,3 +952,90 @@ a,button,label{cursor:pointer;-webkit-tap-highlight-color:rgba(61,111,216,.18)}
 .frame[data-theme="dusk"] :is(.hero,.ngrid){--hs:12%;--h0:18%;--h1:30%;--h2:40%}
 /* emblem (symptom framework): only Studio draws it (lib/cozy.js, lib/studio.css); everywhere else nothing */
 .emb{display:none}
+
+/* ---------- Protocols folds on a dot line (render.js fold.rail; Wire · Lattice only, Alex 24 Nov 2026, from the iOS Day view;
+   Wire · Calm and Studio keep the plain rows) ----------
+   Each open row hangs on a vertical line: filled dot = taken, ring = planned, ⌀ in blue = skipped (the name struck,
+   "skipped" in blue under it). A tap on the dot strikes / unstrikes the row (lib/play.js); a tap on the name still opens
+   the protocol's history. Studio: dot and word hidden, the rows as before. */
+.fold .fdot,.fold .fsk{display:none}
+.frame[data-theme="wire"][data-wstyle="lattice"] .stage .fold.rail .item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;grid-template-areas:"d n r" "d k r";
+  column-gap:10px;row-gap:1px;align-items:center;border-top:0;padding:8px 0}
+.frame[data-theme="wire"][data-wstyle="lattice"] .stage .fold.rail .item:first-of-type{border-top:1px solid var(--line);padding-top:12px}
+.frame[data-theme="wire"][data-wstyle="lattice"] .stage .fold.rail .item:last-child{padding-bottom:12px}
+.frame[data-theme="wire"][data-wstyle="lattice"] .stage .fold.rail .item > span:nth-of-type(2){grid-area:n}
+.frame[data-theme="wire"][data-wstyle="lattice"] .stage .fold.rail .item > span:last-child{grid-area:r}
+.frame[data-theme="wire"][data-wstyle="lattice"] .stage .fold.rail .fdot{display:block;grid-area:d;align-self:stretch;position:relative;cursor:pointer;margin:-8px 0}
+.frame[data-theme="wire"][data-wstyle="lattice"] .stage .fold.rail .fdot:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1.5px solid #DDD;transform:translateX(-50%)}
+.frame[data-theme="wire"][data-wstyle="lattice"] .stage .fold.rail .item:first-of-type .fdot:before{top:50%}
+.frame[data-theme="wire"][data-wstyle="lattice"] .stage .fold.rail .item:last-child .fdot:before{bottom:50%}
+.frame[data-theme="wire"][data-wstyle="lattice"] .stage .fold.rail .fdot:after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;
+  transform:translate(-50%,-50%);box-sizing:border-box;border:1.5px solid #999;background:var(--white)}
+.frame[data-theme="wire"][data-wstyle="lattice"] .stage .fold.rail.fr-taken .fdot:after{background:var(--ink);border-color:var(--ink)}
+.frame[data-theme="wire"][data-wstyle="lattice"] .stage .fold.rail .item.sk .fdot:after{width:16px;height:16px;border-color:var(--skip);
+  background:linear-gradient(135deg,transparent 44%,var(--skip) 44%,var(--skip) 56%,transparent 56%),var(--white)}
+.frame[data-theme="wire"][data-wstyle="lattice"] .stage .fold.rail .item:not(.sk) .strike{text-decoration:none;color:inherit}
+.frame[data-theme="wire"][data-wstyle="lattice"] .stage .fold.rail .item.sk > span:nth-of-type(2),.frame[data-theme="wire"][data-wstyle="lattice"] .stage .fold.rail .item.sk > span:last-child{text-decoration:line-through;color:var(--muted)}
+.frame[data-theme="wire"][data-wstyle="lattice"] .stage .fold.rail .item.sk .fsk{display:block;grid-area:k;color:var(--skip);font-size:var(--t-sub)}
+.stage{--skip:#3B7DD8}
+
+/* week grid with a key (protocols/consistency): ring = planned, ⊖ blue = skipped */
+.wg .o{color:#999} .wg .sk,.wg-key .sk{color:var(--skip,#3B7DD8);font-style:normal} .wg-key .o{color:#999;font-style:normal} .wg-key .p{color:var(--accent);font-weight:700;font-style:normal}
+.wg-key{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 0 6px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.stage .wg-key{font-size:var(--t-foot)}
+
+/* Wire · Middle (between Calm and Lattice, Alex 24 Nov 2026): no dot line, but a skipped row reads as in Lattice:
+   the name struck, "skipped" in blue under it */
+.frame[data-theme="wire"][data-wstyle="middle"] .stage .fold.rail .item.sk{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n r" "k r";column-gap:10px;row-gap:1px;align-items:center}
+.frame[data-theme="wire"][data-wstyle="middle"] .stage .fold.rail .item.sk > span:nth-of-type(2){grid-area:n}
+.frame[data-theme="wire"][data-wstyle="middle"] .stage .fold.rail .item.sk > span:last-child{grid-area:r}
+.frame[data-theme="wire"][data-wstyle="middle"] .stage .fold.rail .item.sk .fsk{display:block;grid-area:k;color:var(--skip);font-size:var(--t-sub)}
+
+/* Play: "3 designs for this page" (play.js looksHTML, screens with looks:true), at the top of the info column */
+.pinfo .looks{background:var(--white);border-radius:14px;padding:10px 12px;margin-bottom:12px;box-shadow:0 0 0 2px #3B7DD8 inset}
+.pinfo .looks b{display:block;font-size:13px;margin-bottom:8px}
+.pinfo .looks .lk{display:flex;gap:6px}
+.pinfo .looks button{flex:1;border:0;border-radius:999px;padding:7px 0;font:600 12.5px -apple-system,system-ui,sans-serif;background:#EEF0F1;color:var(--ink);cursor:pointer}
+.pinfo .looks button.on{background:var(--ink);color:#fff}
+.pinfo .looks .lk-n{display:block;margin-top:7px;font-size:11.5px;color:var(--muted)}
+
+/* ---------- Settings (render.js nset, qr; screens/settings/*): Notion-style. The page is white; each heading is followed by
+   one soft block with its rows (thin lines between); switches green (Alex, 24 Nov 2026). Both themes. ---------- */
+.ns h4{margin:6px 4px 6px;font-size:15px;font-weight:700}
+.ns .ns-n{margin:-2px 4px 6px;color:var(--muted);font-size:12px}
+.ns-b{background:#F4F4F2;border-radius:14px;padding:0 12px}
+.ns-r{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(0,0,0,.06);font-size:13px;cursor:pointer}
+.ns-r:first-child{border-top:0}
+.ns-l{flex:1;min-width:0;display:flex;flex-direction:column} .ns-l small{color:var(--muted);font-size:11.5px;margin-top:1px}
+.ns-v{color:var(--muted);white-space:nowrap} .ns-v b{font-weight:600;margin-left:2px}
+.ns-ck{color:var(--ink);font-weight:700;visibility:hidden} .ns-o.on .ns-ck{visibility:visible}
+.ns-r.toggle{padding:10px 0;justify-content:flex-start} .ns-r.toggle i{flex:none}
+.ns-time{background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;white-space:nowrap}
+.stage .ns h4{font-size:var(--t-body);margin:10px 4px 8px}
+.stage .ns .ns-n{margin:-4px 4px 8px;font-size:var(--t-sub)}
+.stage .ns-b{border-radius:var(--rad);padding:0 var(--pad)}
+.stage .ns-r{min-height:var(--row);padding:12px 0;font-size:var(--t-body)} .stage .ns-r.toggle{padding:12px 0}
+.stage .ns-l small{font-size:var(--t-sub)} .stage .ns-v{font-size:var(--t-body)} .stage .ns-time{font-size:var(--t-sub);padding:6px 12px}
+/* white page: the layer, the status bar behind it (frame) and the fade above the tab bar */
+.frame:has(.stage > .layer[data-id^="settings/"]:not(.leaving):not(.sheet)){background:#fff!important}
+.stage .layer[data-id^="settings/"]:not(.sheet){background:#fff!important}
+.stage .layer[data-id^="settings/"] .tabs:after{background:linear-gradient(rgba(255,255,255,0),#fff 14px)!important}
+.layer[data-id^="settings/"] .toggle i.on,.frame .stage .layer[data-id^="settings/"] .toggle i.on{background:#34C759!important}
+.layer[data-id^="settings/"] .pills span:not(.on){background:#F4F4F2!important;border-color:transparent}
+.layer[data-id^="settings/"] .field .box{background:#F4F4F2!important}
+.layer[data-id^="settings/"] .qr-w{background:#F4F4F2!important;border-radius:var(--rad,14px);padding:20px 0} .layer[data-id^="settings/"] .qr-g{background:#fff!important}
+.head .hbtns{display:flex;gap:8px}
+.qr-w{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0}
+.qr-g{display:grid;grid-template-columns:repeat(21,1fr);width:180px;height:180px;padding:14px;background:var(--white);border-radius:18px}
+.qr-g i{display:block} .qr-g i.k{background:var(--ink);border-radius:1px}
+.qr-w span{color:var(--muted);font-size:12.5px}
+
+/* time wheel (render.js wheel): iOS picker, vertical carousels with snap, the middle row on a grey band */
+.wheel{position:relative;display:flex;justify-content:center;align-items:center;gap:4px;height:180px;margin:4px 0}
+.wheel .wh-band{position:absolute;left:0;right:0;top:50%;height:36px;transform:translateY(-50%);background:var(--grey);border-radius:10px;pointer-events:none}
+.wheel .wh-c{position:relative;width:72px;height:180px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:72px 0;box-sizing:border-box;
+  -webkit-mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);cursor:ns-resize}
+.wheel .wh-c::-webkit-scrollbar{display:none}
+.wheel .wh-c span{display:block;height:36px;line-height:36px;text-align:center;font-size:22px;font-variant-numeric:tabular-nums;scroll-snap-align:center}
+.wheel .wh-s{position:relative;font-size:22px;font-weight:600}
+.stage .layer[data-id^="settings/"]:not(.sheet) :is(.foot,.shead){background:#fff!important}   /* the foot fade and a sticky head take the white too */

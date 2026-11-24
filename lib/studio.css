@@ -58,7 +58,7 @@
   --th-shadow:none; --th-shadow-flat:none; --th-shadow-s:none;
   --th-tint:var(--st-tint); --th-tint-ink:var(--ink); --th-tint-muted:var(--muted); --th-tint-shadow:none;
   --th-ca:var(--st-black); --th-ca-ink:#fff;
-  --th-btn:var(--st-black); --th-btn-ink:#fff; --th-fab:#2F6B6A;
+  --th-btn:var(--st-black); --th-btn-ink:#fff; --th-fab:#fff;
   --th-track:rgba(20,20,22,.08); --th-fill0:rgb(var(--st-fill-rgb) / .35); --th-mark:var(--st-fill); --th-knob:#fff;
   --th-glow:rgb(var(--st-fill-rgb) / .28); --halo:var(--st-fill-rgb);
   --th-curve:var(--st-fill); --th-dot:var(--st-fill); --th-bar:var(--st-fill);
@@ -127,6 +127,7 @@
 .frame[data-theme="studio"] .stage .tile.cz-empty .st-art img{display:block;width:100%;height:auto}
 .frame[data-theme="studio"] .stage .tile.cz-empty:has(.st-art) > div:first-of-type{padding-right:116px}
 .frame[data-theme="studio"] .stage .bud-f{background:radial-gradient(120% 100% at 30% 15%,var(--st-tile-hi),var(--st-tile) 60%,var(--st-tile-lo));box-shadow:inset 0 1px 1px rgba(255,255,255,.7)}
+.frame[data-theme="studio"] .stage .bud-f[data-st="listening"]{background:var(--grey);box-shadow:none}   /* listening: the plain empty circle as in Wire (Alex, 24 Nov 2026) */
 .frame[data-theme="studio"] .stage .bud-f .bd{position:absolute;left:-2px;right:-2px;bottom:-4px}
 .frame[data-theme="studio"] .stage .bud.says .bud-f .bd{left:-16px;right:-16px;bottom:-12px}
 .frame[data-theme="studio"] .stage .bud-l{font-weight:600;color:var(--ink);letter-spacing:-.01em}
@@ -160,6 +161,9 @@
 .frame[data-theme="studio"] .stage .tile.st-planned .st-slots .chip.st-next{background:rgba(255,255,255,.6)!important;color:var(--muted)}
 .frame[data-theme="studio"] .stage .tile.st-planned .st-ck{display:inline-block;width:13px;height:13px;margin-left:5px;color:var(--ink)}
 .frame[data-theme="studio"] .stage .tile.st-planned .st-ck svg{display:block;width:100%;height:100%;stroke-width:3}
+/* the card is the way into All protocols (go, r:"›"): it keeps its composition (no link-card grid); the › sits at the top right,
+   on the title line, as on the other Studio link tiles (ink, 15 px, 20 px from the edge; checkins/overview-next) */
+.frame[data-theme="studio"] .stage .tile.st-planned .top > .r{position:absolute;right:20px;top:21px;z-index:1}
 /* the same tint on Check-ins, the check-in card ("YOUR CHECK-IN", mint #E7F6EC), and on Insights, the Apple Health card
    ("Your tracker already knows more", rosé #FBEDF6); white chips stay white (--st-chip). The Health card: a clay watch
    (lib/clay-icons.js, art) at its top right, no frame, and the text beside it keeps clear of it. The watch stands upright
@@ -192,6 +196,9 @@
 .frame[data-theme="studio"] .stage .cz-ic-b{display:grid;margin-bottom:14px}
 .frame[data-theme="studio"] .stage .choice .cz-ic-b{width:62px;height:62px;border-radius:22px;margin-bottom:14px}
 .frame[data-theme="studio"] .stage .choice .cz-ic-b svg{width:36px;height:36px}
+.frame[data-theme="studio"] .stage .phone.fit .choice > div{padding:16px}   /* the compact add sheet (protocols/add-0-choose): smaller cards */
+.frame[data-theme="studio"] .stage .phone.fit .choice .cz-ic-b{width:48px;height:48px;border-radius:17px;margin-bottom:10px}
+.frame[data-theme="studio"] .stage .phone.fit .choice .cz-ic-b svg{width:28px;height:28px}
 /* clay tile (lib/clay-icons.js, cozy.js studio pass): the render brings its own tile and colours, kept as rendered (no gradient,
    no shadow); the Studio tile it replaces only gives size and corner radius, which mask it */
 .frame[data-theme="studio"] .stage .cz-ic.cz-clay{background:none;box-shadow:none;overflow:hidden}
@@ -325,19 +332,18 @@
 .frame[data-theme="studio"] .stage .draft .pill{background:var(--st-chip)}
 .frame[data-theme="studio"] .stage .week div.on{background:var(--st-card);box-shadow:none}
 .frame[data-theme="studio"] .stage .week i.d{background:var(--st-fill)}
-/* the mic of a form: a round teal tile, the same soft dimension as the icon tiles */
-.frame[data-theme="studio"] .stage .mic{color:var(--st-ink);
-  background:radial-gradient(130% 110% at 30% 14%,var(--st-tile-hi) 0%,var(--st-tile) 55%,var(--st-tile-lo) 100%);
-  box-shadow:inset 0 2px 2px rgba(255,255,255,.7),inset 0 -4px 8px rgb(var(--st-ink-rgb) / .10),0 12px 26px -14px rgb(var(--st-ink-rgb) / .55)}
-.frame[data-theme="studio"] .stage .mic > .cz-g{width:44px;height:44px;vertical-align:0;color:inherit;filter:drop-shadow(0 2px 1.5px rgb(var(--st-ink-rgb) / .25))}
-.frame[data-theme="studio"] .stage .mic > .cz-g [fill-opacity]{fill:#fff;fill-opacity:1}
+/* the mic of a form: the tab-bar mic's look (B1 + M2): flat light teal, glyph M2 (cozy.js), the tab fab's soft shadow */
+.frame[data-theme="studio"] .stage .mic{color:#1F5A59;background:#A9DAD3;box-shadow:0 4px 10px rgba(31,90,89,.18)}
+.frame[data-theme="studio"] .stage .mic > .cz-g{width:44px;height:44px;vertical-align:0;color:inherit}
 .frame[data-theme="studio"] .stage .rv ~ .mic > .cz-g{width:36px;height:36px}
+.frame[data-theme="studio"] .stage .mic.sm > .cz-g{width:28px;height:28px}
 .frame[data-theme="studio"] .stage .mic + .note[data-go]{color:var(--ink);font-weight:600}
 
 /* ---------- slider: the pill slider (lib/themes.css) on a grouped grey card, the area colour in the fill ---------- */
 .frame[data-theme="studio"] .stage .slider{--sl-fill:var(--st-fill);--sl-fill-rgb:var(--st-fill-rgb);--sl-track:#E8E7E3;background:var(--st-card)}
 .frame[data-theme="studio"] .stage .slider + .slider:before{background:rgba(20,20,22,.06)}
 .frame[data-theme="studio"] .stage .slider .hq{color:var(--muted)}
+.frame[data-theme="studio"] .stage .slider .mx{color:#6D6D72}   /* "/10": readable (4.6:1 on the card), still lighter than the number (lib/themes.css) */
 
 /* ---------- bars and score curves ---------- */
 .frame[data-theme="studio"] .stage .bar{height:8px;border-radius:4px;background:rgba(20,20,22,.07)}
@@ -404,12 +410,12 @@
 .frame[data-theme="studio"] .stage .pa.big{background:none;padding:6px 2px 2px}
 .frame[data-theme="studio"] .stage .pa.big .pa-l{font-weight:700;font-size:26px;line-height:1.18}
 .frame[data-theme="studio"] .stage .pa.big .pa-c{background:var(--st-card)}
-.frame[data-theme="studio"] .stage .tile.cz-link{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ic l r" "ic n r";column-gap:14px;align-items:center;padding:16px 18px;border-radius:24px}
-.frame[data-theme="studio"] .stage .tile.cz-link > div,.frame[data-theme="studio"] .stage .tile.cz-link .top{display:contents}
-.frame[data-theme="studio"] .stage .tile.cz-link .cz-ic{grid-area:ic}
-.frame[data-theme="studio"] .stage .tile.cz-link .l{grid-area:l;align-self:end}
-.frame[data-theme="studio"] .stage .tile.cz-link .n{grid-area:n;align-self:start;margin:0}
-.frame[data-theme="studio"] .stage .tile.cz-link .r{grid-area:r;color:var(--muted);font-size:var(--t-body)}
+.frame[data-theme="studio"] .stage .tile.cz-link:not(.st-planned){display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"ic l r" "ic n r";column-gap:14px;align-items:center;padding:16px 18px;border-radius:24px}
+.frame[data-theme="studio"] .stage .tile.cz-link:not(.st-planned) > div,.frame[data-theme="studio"] .stage .tile.cz-link:not(.st-planned) .top{display:contents}
+.frame[data-theme="studio"] .stage .tile.cz-link:not(.st-planned) .cz-ic{grid-area:ic}
+.frame[data-theme="studio"] .stage .tile.cz-link:not(.st-planned) .l{grid-area:l;align-self:end}
+.frame[data-theme="studio"] .stage .tile.cz-link:not(.st-planned) .n{grid-area:n;align-self:start;margin:0}
+.frame[data-theme="studio"] .stage .tile.cz-link:not(.st-planned) .r{grid-area:r;color:var(--muted);font-size:var(--t-body)}
 .frame[data-theme="studio"] .stage .cpw{border-radius:28px;background:var(--st-card)}
 .frame[data-theme="studio"] .stage .cpw-t1 b{font-size:19px}
 .frame[data-theme="studio"] .stage .cpw-t1 .n{color:var(--muted)}
@@ -511,10 +517,9 @@
 .frame[data-theme="studio"] .stage .tabs .cz-ti{display:grid;place-items:center;width:52px;height:32px;border-radius:16px;font-style:normal}
 .frame[data-theme="studio"] .stage .tabs > span.on .cz-ti{background:var(--st-tile)}
 .frame[data-theme="studio"] .stage .tabs .cz-ti svg{display:block;width:26px;height:26px}
-.frame[data-theme="studio"] .stage .tabs .fab{align-self:center;width:52px;height:52px;margin:0 4px;color:#fff;
-  background:radial-gradient(120% 120% at 30% 18%,#4E9792 0%,#2F6B6A 60%,#245756 100%);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.28),0 8px 18px -8px rgb(47 107 106 / .75)}   /* the mic leads to Voice: teal on every page */
-.frame[data-theme="studio"] .stage .tabs .fab .cz-g{width:26px;height:26px;color:#fff;vertical-align:0}
+.frame[data-theme="studio"] .stage .tabs .fab{align-self:center;width:52px;height:52px;margin:0 4px;color:#1F5A59;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.14)}   /* the mic leads to Voice: a white circle with the M2 glyph on every page (Alex 24 Nov: the Wire add-sheet look), a clear shadow lifts it off the tab bar; no ring, no gradient, not raised */
+.frame[data-theme="studio"] .stage .tabs .fab .cz-g{width:26px;height:26px;color:#1F5A59;vertical-align:0}   /* glyph M2 (cozy.js), half the circle */
 
 /* ---------- sheets: white, a large top radius, a small grabber ---------- */
 .frame[data-theme="studio"] .stage .phone.sheet{background:#fff;border-radius:32px 32px 0 0;box-shadow:0 -8px 40px rgba(20,20,22,.10)}
@@ -549,6 +554,18 @@
 .frame[data-theme="studio"] .stage .rv.cmp.ok{background:transparent;box-shadow:inset 0 0 0 1.5px var(--st-card-2)}
 .frame[data-theme="studio"] .stage .rv.cmp.ok :is(.rv-t b,.rv-t .n){color:var(--muted)}
 .frame[data-theme="studio"] .stage .rv.cmp.ok .cz-ic{filter:saturate(.5);opacity:.75}
+/* the voice draft cards (draft:true): white like the sheet, only the thin outline of the confirmed card. Unconfirmed
+   (.rv-draft): the emblem on a neutral tile, greyscale and faded, title and line muted (#6B6B71 on white = 5.3:1), › at the end.
+   Saved (.rv-saved = draft + ok): the same outline, the emblem in full colour, the title in ink, the line secondary, the black
+   tick. A plain ok card (no draft) keeps the look above */
+.frame[data-theme="studio"] .stage .rv.cmp:is(.rv-draft,.rv-saved){background:#fff;box-shadow:inset 0 0 0 1.5px var(--st-card-2)}
+.frame[data-theme="studio"] .stage .rv.cmp.ok.rv-saved .rv-t b{color:var(--ink)}
+.frame[data-theme="studio"] .stage .rv.cmp.ok.rv-saved .rv-t .n{color:var(--muted)}
+.frame[data-theme="studio"] .stage .rv.cmp.ok.rv-saved .cz-ic{filter:none;opacity:1}
+.frame[data-theme="studio"] .stage .rv.cmp.rv-draft{--st-tile:#E2E1DE; --st-tile-hi:#EEEDEA; --st-tile-lo:#CFCECA; --st-ink:#6B6B71; --st-ink-rgb:107 107 113}
+.frame[data-theme="studio"] .stage .rv.cmp.rv-draft .cz-ic{background:radial-gradient(120% 100% at 30% 15%,var(--st-tile-hi),var(--st-tile) 60%,var(--st-tile-lo));box-shadow:inset 0 1px 1px rgba(255,255,255,.7)}
+.frame[data-theme="studio"] .stage .rv.cmp.rv-draft .cz-ic > :is(img,svg){filter:grayscale(1);opacity:.7}
+.frame[data-theme="studio"] .stage .rv.cmp.rv-draft :is(.rv-t b,.rv-t .n){color:var(--muted)}
 .frame[data-theme="studio"] .stage .rv-ok{background:var(--st-black);color:#fff}
 .frame[data-theme="studio"] .stage .rv-ok .cz-g{width:18px;height:18px;color:inherit;vertical-align:0}
 .frame[data-theme="studio"] .stage .rv-ask{color:var(--ink);font-weight:600;border-top-color:rgba(20,20,22,.07)}
@@ -559,6 +576,23 @@
 .frame[data-theme="studio"] .stage .chips.quiet .chip:is([data-go="close"],[data-go="back"]:last-child){width:var(--tap);justify-content:center;padding:0;border-radius:50%;font-size:22px}
 .frame[data-theme="studio"] .stage .chips.quiet .chip:not([data-go]){background:none!important;color:var(--muted);padding-left:4px}
 .frame[data-theme="studio"] .stage .half .stats{color:var(--ink)}
+/* the held mic (micheld): the tab-bar mic's look (white + M2), a step larger, a soft grey ring while pressed; the lock pill a grey card */
+.frame[data-theme="studio"] .stage .mh{--mh-c:33px}
+.frame[data-theme="studio"] .stage .mh-mic{color:#1F5A59;background:#fff;box-shadow:0 0 0 9px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.14)}
+.frame[data-theme="studio"] .stage .mh-mic svg{width:32px;height:32px}   /* glyph M2 (cozy.js), half the circle; locked: the stop square */
+.frame[data-theme="studio"] .stage .mh.locked .mh-mic svg{width:30px;height:30px}
+.frame[data-theme="studio"] .stage .mh-lock{background:var(--st-card);color:var(--ink);box-shadow:none}
+.frame[data-theme="studio"] .stage .mh-lock .mh-up{color:var(--muted)}
+.frame[data-theme="studio"] .stage .mh.locked .mh-lock{background:var(--st-tint);color:var(--st-ink)}
+.frame[data-theme="studio"] .stage .mh-cap{color:var(--muted);font-weight:500}
+/* the companion's thought bubble (bud think): a grey card bubble, teal dots */
+.frame[data-theme="studio"] .stage .bud-th{background:var(--st-card);box-shadow:none}
+.frame[data-theme="studio"] .stage .bud-th i{background:var(--st-ink)}
+/* toast: near-black, white text, the action in the pastel of where it leads (colour = place) */
+.frame[data-theme="studio"] .stage .toast{background:var(--st-black);color:#fff;font-weight:500;border-radius:20px;box-shadow:var(--st-shadow-float)}
+.frame[data-theme="studio"] .stage .toast-a{color:var(--st-tile);font-weight:600}
+.frame[data-theme="studio"] .stage .rv ~ .mic.tight > .cz-g{width:30px;height:30px}
+.frame[data-theme="studio"] .stage .fnew{background:var(--st-tint);color:var(--st-ink)}   /* a new fold row: the pale tint of its area */
 
 /* ---------- companion figure: its own small life (breathing, blinking, nodding); the keyframes live in lib/cozy.css ---------- */
 .frame[data-theme="studio"] .stage .bd svg *{transform-box:fill-box}
@@ -611,3 +645,41 @@
 .frame[data-theme="studio"] .stage .emb:has(> .st-emb) + .big + .note{text-align:center}   /* the area's name and its line centred under the emblem */
 .frame[data-theme="studio"] .stage .layer[data-id="checkins/q-cat-fatigue"] .list .item:not([data-go]) .lt{color:var(--muted)}   /* not in the app yet */
 .frame[data-theme="studio"] .stage .layer:is([data-id="checkins/config-next"],[data-id="checkins/config-added"]) .list .item:has(> .r.acc) > span:first-child{color:var(--accent);font-weight:600}
+
+/* ---------- the check-in sheets (checkins/entry, entry-heard, entry-heard-all): compact pill sliders, so all five, the note
+   and Save fit on one screen. Name left, "3/10" right on the same line, the heard words one short line under the name; a
+   30 pt rail drawn inside the 44 pt touch strip, no end labels (the value says it) ---------- */
+.frame[data-theme="studio"] .stage .layer:is([data-id="checkins/entry"],[data-id="checkins/entry-heard"],[data-id="checkins/entry-heard-all"]) .slider{padding:8px var(--pad) 2px}
+.frame[data-theme="studio"] .stage .layer:is([data-id="checkins/entry"],[data-id="checkins/entry-heard"],[data-id="checkins/entry-heard-all"]) .slider .st{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}
+.frame[data-theme="studio"] .stage .layer:is([data-id="checkins/entry"],[data-id="checkins/entry-heard"],[data-id="checkins/entry-heard-all"]) .slider .st .l{grid-area:1/1;font-size:var(--t-body);line-height:1.3}
+.frame[data-theme="studio"] .stage .layer:is([data-id="checkins/entry"],[data-id="checkins/entry-heard"],[data-id="checkins/entry-heard-all"]) .slider .v{display:contents}
+.frame[data-theme="studio"] .stage .layer:is([data-id="checkins/entry"],[data-id="checkins/entry-heard"],[data-id="checkins/entry-heard-all"]) .slider .vx{grid-area:2/1;display:flex;flex-wrap:nowrap;justify-content:flex-start;min-width:0;overflow:hidden;text-align:left}
+.frame[data-theme="studio"] .stage .layer:is([data-id="checkins/entry"],[data-id="checkins/entry-heard"],[data-id="checkins/entry-heard-all"]) .slider .hq{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--t-sub);line-height:1.35}
+.frame[data-theme="studio"] .stage .layer:is([data-id="checkins/entry"],[data-id="checkins/entry-heard"],[data-id="checkins/entry-heard-all"]) .slider .vn{grid-area:1/2/3/3;font-size:26px}
+.frame[data-theme="studio"] .stage .layer:is([data-id="checkins/entry"],[data-id="checkins/entry-heard"],[data-id="checkins/entry-heard-all"]) .slider .tr{height:44px;margin-top:-1px}   /* the 44 pt touch strip (lib/play.js) stays; the drawn rail is 30 pt inside it */
+.frame[data-theme="studio"] .stage .layer:is([data-id="checkins/entry"],[data-id="checkins/entry-heard"],[data-id="checkins/entry-heard-all"]) .slider .rail{top:7px;bottom:7px}
+.frame[data-theme="studio"] .stage .layer:is([data-id="checkins/entry"],[data-id="checkins/entry-heard"],[data-id="checkins/entry-heard-all"]) .slider :is(.rail,.fill){border-radius:15px}
+.frame[data-theme="studio"] .stage .layer:is([data-id="checkins/entry"],[data-id="checkins/entry-heard"],[data-id="checkins/entry-heard-all"]) .slider .fill{width:calc(28px + var(--p,0) * (100% - 30px))}
+.frame[data-theme="studio"] .stage .layer:is([data-id="checkins/entry"],[data-id="checkins/entry-heard"],[data-id="checkins/entry-heard-all"]) .slider .dots i{left:calc(15px + var(--i) * (100% - 30px));width:5px;height:5px;margin:-2.5px 0 0 -2.5px}
+.frame[data-theme="studio"] .stage .layer:is([data-id="checkins/entry"],[data-id="checkins/entry-heard"],[data-id="checkins/entry-heard-all"]) .slider.moved .dots i.lv.on{width:7px;height:7px;margin:-3.5px 0 0 -3.5px}
+.frame[data-theme="studio"] .stage .layer:is([data-id="checkins/entry"],[data-id="checkins/entry-heard"],[data-id="checkins/entry-heard-all"]) .slider .knob{left:calc(15px + var(--p,0) * (100% - 30px));width:26px;height:26px;margin:-13px 0 0 -13px}
+.frame[data-theme="studio"] .stage .layer:is([data-id="checkins/entry"],[data-id="checkins/entry-heard"],[data-id="checkins/entry-heard-all"]) .slider .ends{display:none}
+.frame[data-theme="studio"] .stage .layer[data-id="checkins/entry-heard"] .field .box{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:var(--row)}   /* the note: one line, tap to read it all */
+.frame[data-theme="studio"] .stage .layer[data-id="checkins/entry-heard"] .note{margin:2px 0 -6px;padding:0 var(--pad);font-size:var(--t-foot);font-weight:600;color:var(--muted)}   /* "Not mentioned · same as last time" */
+
+/* ---------- doseday (protocols/deviation-heard): the technical look of Protocols · Day / Week and of Wire, not the clay
+   world (Alex, 23 Nov 2026): a white card with a hairline (the sheet is white too), no icon tile in the head, the fold
+   glyphs ☀ ◐ ☾ as text in ink (lib/cozy.js leaves .dd-em alone), thin outlined tiles; the skipped one grey-filled, its
+   glyph muted, the dose struck through, "Skipped" bold; one accent, the green of the tick, also on the small mic ---------- */
+.frame[data-theme="studio"] .stage .rv.dd{padding-bottom:6px;background:#fff;box-shadow:inset 0 0 0 1px rgba(20,20,22,.12)}
+.frame[data-theme="studio"] .stage .dd-t{border:1px solid rgba(20,20,22,.14);border-radius:14px}
+.frame[data-theme="studio"] .stage .dd-em{color:var(--ink)}
+.frame[data-theme="studio"] .stage .dd-t b{font-weight:700;color:var(--ink)}
+.frame[data-theme="studio"] .stage .dd-d{color:var(--ink)}
+.frame[data-theme="studio"] .stage .dd-st{color:var(--muted)}
+.frame[data-theme="studio"] .stage .dd-ck{color:#2E7D4F}
+.frame[data-theme="studio"] .stage .dd-skipped{background:#F2F2F0;border-color:transparent}
+.frame[data-theme="studio"] .stage .dd-skipped .dd-d{color:var(--muted)}
+.frame[data-theme="studio"] .stage .dd-skipped .dd-st{color:var(--ink);font-weight:700}
+.frame[data-theme="studio"] .stage .dd-q{color:var(--muted)}
+.frame[data-theme="studio"] .stage .dd-q .cz-g{width:15px;height:15px;margin-right:5px;vertical-align:-2px;color:#2E7D4F}

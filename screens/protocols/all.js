@@ -1,6 +1,6 @@
 SCREENS.push({ id:"protocols/all", area:"Protocols", status:"idea", title:"Protocols · All protocols",
   tabs:"idea", tab:"Protocols", sub:"9 active · 1 ended",
-  why:"The collection behind the Today folds, opened from the quiet 'All protocols' card at the end of the Protocols tab; ‹ goes back to today. One row per protocol, a group is one row that unfolds. The dots on the right are the last 14 days, so a gap shows without opening anything. Tap a row for its history.",
+  why:"The collection behind the Today folds, opened from the Today tile at the top of the Protocols tab; ‹ goes back to today. One row per protocol, a group is one row that unfolds. The dots on the right are the last 14 days, so a gap shows without opening anything. Tap a row for its history.",
   concept:[
     "<b>Rows say only what isn't default</b> (PRINCIPLES 3): dose and slot; 'daily' is not printed, a course shows its day ('day 4 of 14').",
     "<b>14-day strip:</b> filled = taken, ring = planned but skipped, small dot = not planned. Newest on the right (today).",

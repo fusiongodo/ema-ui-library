@@ -1,5 +1,5 @@
 /* the page, shared with its later states (screens/health/today-briefs.js: one quiet line under the head, another date) */
-const TODAY_HOME_HEAD = {t:"head", l:"Good afternoon", greet:true, n:"Tuesday, 3 November", r:"🔔"};
+const TODAY_HOME_HEAD = {t:"head", l:"Good afternoon", greet:true, n:"Tuesday, 3 November", r:"🔔", r2:"⚙", go2:"settings/home"};   // ⚙ = Settings (Alex, 24 Nov 2026)
 const TODAY_HOME_W = [
   {t:"tile", tone:"lilac", cta:true, h:84, l:"Check-in now", n:"Fatigue · Wellbeing · Pain · Thirst · Brain\u00a0fog", go:"checkins/entry"},
   {t:"row", items:[

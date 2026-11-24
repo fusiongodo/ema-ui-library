@@ -48,6 +48,7 @@
     <!-- Cozy archived (21 Nov 2026), its code stays (Studio runs on its decorator): restore with <option value="cozy">Cozy</option> before Studio, and in lib/play.js THEMES (plus the default and the stored-value fallback) -->
     <label id="p-todl">Time <select id="p-tod"><option value="auto">Auto</option><option value="morning">Morning</option><option value="noon">Noon</option><option value="evening">Evening</option><option value="night">Night</option></select></label>
     <label id="p-eml">Emblems <select id="p-em"><option value="a">A</option><option value="b">B</option><option value="c">C</option></select></label>
+    <label id="p-wsl">Style <select id="p-ws"><option value="calm">Calm</option><option value="middle">Middle</option><option value="lattice">Lattice</option></select></label>
   </div>
   <div class="pwrap" id="pwrap">
     <div class="fbox" id="fbox"><div class="frame">
@@ -61,6 +62,7 @@
 
 <!-- ====== SCREENS: one line per file ====== -->
 <script src="screens/today/home.js"></script>
+<script src="screens/today/home-protocol-added.js"></script>
 <script src="screens/checkins/overview.js"></script>
 <script src="screens/checkins/config.js"></script>
 <script src="screens/checkins/overview-next.js"></script>
@@ -80,6 +82,13 @@
 <script src="screens/protocols/plan-editor.js"></script>
 <script src="screens/protocols/today-folds.js"></script>
 <script src="screens/protocols/today-folds-empty.js"></script>
+<script src="screens/protocols/today-folds-added.js"></script>
+<script src="screens/protocols/consistency.js"></script>
+<script src="screens/settings/home.js"></script>
+<script src="screens/settings/reminders.js"></script>
+<script src="screens/settings/checkins.js"></script>
+<script src="screens/settings/refer.js"></script>
+<script src="screens/settings/feedback.js"></script>
 <script src="screens/protocols/add-0-choose.js"></script>
 <script src="screens/protocols/add-1-name.js"></script>
 <script src="screens/protocols/add-2-dose.js"></script>
@@ -169,6 +178,7 @@
 <script src="screens/play/connect.js"></script>
 <script src="screens/voice/voice.js"></script>
 <script src="screens/voice/listen.js"></script>
+<script src="screens/voice/thinking.js"></script>
 <script src="screens/voice/drafts.js"></script>
 <script src="screens/voice/drafts-1.js"></script>
 <script src="screens/voice/drafts-2.js"></script>
@@ -178,6 +188,11 @@
 <script src="screens/voice/guided-4.js"></script>
 <script src="screens/voice/guided-5.js"></script>
 <script src="screens/voice/guided-done.js"></script>
+<script src="screens/voice/add-hold.js"></script>
+<script src="screens/voice/add-locked.js"></script>
+<script src="screens/voice/add-thinking.js"></script>
+<script src="screens/voice/add-review.js"></script>
+<script src="screens/voice/add-review-2.js"></script>
 <script src="screens/questionnaires/home.js"></script>
 <script src="screens/questionnaires/area.js"></script>
 <script src="screens/questionnaires/cat-fatigue.js"></script>
@@ -201,6 +216,7 @@
 <script src="flows/play.js"></script>
 <script src="flows/voice-free.js"></script>
 <script src="flows/voice-guided.js"></script>
+<script src="flows/voice-add-protocol.js"></script>
 <script src="flows/questionnaires.js"></script>
 <script src="flows/log-symptom.js"></script>
 <script src="flows/add-symptom.js"></script>

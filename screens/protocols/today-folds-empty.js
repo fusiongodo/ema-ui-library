@@ -3,7 +3,7 @@ SCREENS.push({ id:"protocols/today-folds-empty", area:"Protocols", status:"idea"
   why:"Empty state. Setup widget with suggestion chips; disappears once the first protocol exists.",
   ref:"refs/juno-setup-widget.png",
   w:[
-    {t:"head", l:"Protocols"},
+    {t:"head", l:"Protocols", n:"Nothing planned yet"},
     {t:"tile", tone:"lilac", h:150, l:"Set up your protocols", n:"Type, tap a suggestion, or just say it",
       chips:["+ Naltrexon","+ Magnesium","+ HBOT session","🎙 Say it"],
       go:["protocols/add-2-dose",null,null,"protocols/add-listen"]},
