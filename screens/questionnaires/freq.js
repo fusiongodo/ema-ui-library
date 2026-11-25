@@ -1,5 +1,5 @@
 /* Questionnaires: how often, for the chosen area (Fatigue). Stacked over checkins/q-area. */
-SCREENS.push({ id:"checkins/q-freq", area:"Check-ins", status:"idea", title:"Questionnaires · how often",
+SCREENS.push({ id:"checkins/q-freq", area:"Check-ins", status:"idea", title:"Earlier: Questionnaires · how often",
   sheet:true,
   why:"One choice with a default (every month), then start now or just add it for later.",
   concept:[

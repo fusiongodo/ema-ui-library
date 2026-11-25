@@ -48,6 +48,7 @@
     <!-- Cozy archived (21 Nov 2026), its code stays (Studio runs on its decorator): restore with <option value="cozy">Cozy</option> before Studio, and in lib/play.js THEMES (plus the default and the stored-value fallback) -->
     <label id="p-todl">Time <select id="p-tod"><option value="auto">Auto</option><option value="morning">Morning</option><option value="noon">Noon</option><option value="evening">Evening</option><option value="night">Night</option></select></label>
     <label id="p-eml">Emblems <select id="p-em"><option value="a">A</option><option value="b">B</option><option value="c">C</option></select></label>
+    <label id="p-pall">Palette <select id="p-pal"><option value="soft">Soft</option><option value="white">White</option><option value="cool">Cool</option><option value="cream">Cream (old)</option></select></label>
     <label id="p-wsl">Style <select id="p-ws"><option value="calm">Calm</option><option value="middle">Middle</option><option value="lattice">Lattice</option></select></label>
   </div>
   <div class="pwrap" id="pwrap">
@@ -193,6 +194,11 @@
 <script src="screens/voice/add-thinking.js"></script>
 <script src="screens/voice/add-review.js"></script>
 <script src="screens/voice/add-review-2.js"></script>
+<script src="screens/questionnaires/plan-instruments.js"></script>
+<script src="screens/onboarding/levels.js"></script>
+<script src="screens/questionnaires/rand-parts.js"></script>
+<script src="screens/questionnaires/plan.js"></script>
+<script src="screens/questionnaires/cockpit-drafts.js"></script>
 <script src="screens/questionnaires/home.js"></script>
 <script src="screens/questionnaires/area.js"></script>
 <script src="screens/questionnaires/cat-fatigue.js"></script>
@@ -201,6 +207,9 @@
 <script src="screens/questionnaires/done.js"></script>
 <script src="screens/questionnaires/home-filled.js"></script>
 <script src="screens/questionnaires/home-added.js"></script>
+<script src="screens/questionnaires/calendar.js"></script>
+<script src="screens/onboarding/onboarding.js"></script>
+<script src="screens/today/updates.js"></script>
 
 <!-- ====== FLOWS: one line per file ====== -->
 <script src="flows/add-protocol.js"></script>
@@ -220,6 +229,7 @@
 <script src="flows/questionnaires.js"></script>
 <script src="flows/log-symptom.js"></script>
 <script src="flows/add-symptom.js"></script>
+<script src="flows/onboarding.js"></script>
 
 <script src="lib/flows.js"></script>
 <script src="lib/play.js"></script>

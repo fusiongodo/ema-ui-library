@@ -1,6 +1,6 @@
 /* Questionnaires: pick a symptom area. One published questionnaire per area (outcome-measures app model, Entwurf 2).
    Only Fatigue links on in the prototype. */
-SCREENS.push({ id:"checkins/q-area", area:"Check-ins", status:"idea", title:"Questionnaires · area",
+SCREENS.push({ id:"checkins/q-area", area:"Check-ins", status:"idea", title:"Earlier: Questionnaires · area",
   sheet:true,
   why:"The area comes first, the questionnaire follows from it, so nobody has to know instrument names.",
   concept:[

@@ -1,6 +1,6 @@
 /* Questionnaires: the questionnaires of one area (Fatigue), headed by the area's emblem (Studio only, `emblem`).
    Stacked over checkins/q-area. */
-SCREENS.push({ id:"checkins/q-cat-fatigue", area:"Check-ins", status:"idea", title:"Questionnaires · Fatigue",
+SCREENS.push({ id:"checkins/q-cat-fatigue", area:"Check-ins", status:"idea", title:"Earlier: Questionnaires · Fatigue",
   sheet:true,
   why:"The area's emblem heads its questionnaires; the recommended one, comparable with studies, on top.",
   concept:[

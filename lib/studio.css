@@ -683,3 +683,15 @@
 .frame[data-theme="studio"] .stage .dd-skipped .dd-st{color:var(--ink);font-weight:700}
 .frame[data-theme="studio"] .stage .dd-q{color:var(--muted)}
 .frame[data-theme="studio"] .stage .dd-q .cz-g{width:15px;height:15px;margin-right:5px;vertical-align:-2px;color:#2E7D4F}
+
+/* ---------- palettes to compare (Play bar "Palette", lib/play.js data-palette; Alex, 24 Nov 2026: a really white ground,
+   light grey blocks instead of the beige / cream). cream = as before. Declared on the same elements as the base values. ---------- */
+.frame[data-theme="studio"][data-palette="white"],.frame[data-theme="studio"][data-palette="white"] .layer,.frame[data-theme="studio"][data-palette="white"] [data-world]{
+  --st-page:#FFFFFF; --st-page-rgb:255 255 255; --st-card:#F3F3F3; --st-card-2:#E8E8E8}   /* neutral grey */
+.frame[data-theme="studio"][data-palette="cool"],.frame[data-theme="studio"][data-palette="cool"] .layer,.frame[data-theme="studio"][data-palette="cool"] [data-world]{
+  --st-page:#FFFFFF; --st-page-rgb:255 255 255; --st-card:#F2F4F7; --st-card-2:#E5E8ED}   /* a breath of blue (iOS-like) */
+.frame[data-theme="studio"][data-palette="soft"],.frame[data-theme="studio"][data-palette="soft"] .layer,.frame[data-theme="studio"][data-palette="soft"] [data-world]{
+  --st-page:#FFFFFF; --st-page-rgb:255 255 255; --st-card:#F7F7F8; --st-card-2:#EDEDEF}   /* lighter still, the blocks barely there */
+/* "Check-in now" on Today: the same grey as every other block, not a tint (Alex, 24 Nov 2026: "nicht abheben, zu messy");
+   the black arrow button still marks it as the one thing to do */
+.frame[data-theme="studio"] .stage .tile.tint.cta[data-label="Check-in now"]{background:var(--st-card)!important}

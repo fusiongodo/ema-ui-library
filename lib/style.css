@@ -1023,12 +1023,7 @@ a,button,label{cursor:pointer;-webkit-tap-highlight-color:rgba(61,111,216,.18)}
 .layer[data-id^="settings/"] .toggle i.on,.frame .stage .layer[data-id^="settings/"] .toggle i.on{background:#34C759!important}
 .layer[data-id^="settings/"] .pills span:not(.on){background:#F4F4F2!important;border-color:transparent}
 .layer[data-id^="settings/"] .field .box{background:#F4F4F2!important}
-.layer[data-id^="settings/"] .qr-w{background:#F4F4F2!important;border-radius:var(--rad,14px);padding:20px 0} .layer[data-id^="settings/"] .qr-g{background:#fff!important}
 .head .hbtns{display:flex;gap:8px}
-.qr-w{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0}
-.qr-g{display:grid;grid-template-columns:repeat(21,1fr);width:180px;height:180px;padding:14px;background:var(--white);border-radius:18px}
-.qr-g i{display:block} .qr-g i.k{background:var(--ink);border-radius:1px}
-.qr-w span{color:var(--muted);font-size:12.5px}
 
 /* time wheel (render.js wheel): iOS picker, vertical carousels with snap, the middle row on a grey band */
 .wheel{position:relative;display:flex;justify-content:center;align-items:center;gap:4px;height:180px;margin:4px 0}
@@ -1039,3 +1034,99 @@ a,button,label{cursor:pointer;-webkit-tap-highlight-color:rgba(61,111,216,.18)}
 .wheel .wh-c span{display:block;height:36px;line-height:36px;text-align:center;font-size:22px;font-variant-numeric:tabular-nums;scroll-snap-align:center}
 .wheel .wh-s{position:relative;font-size:22px;font-weight:600}
 .stage .layer[data-id^="settings/"]:not(.sheet) :is(.foot,.shead){background:#fff!important}   /* the foot fade and a sticky head take the white too */
+
+/* Wire: statistical emblems on Insights' pattern cards (play.js wireEmblems; Alex, 24 Nov 2026): drawing b (grey, open)
+   in a white tile with a thin frame, whatever "Emblems" says (that choice is Studio's) */
+.frame[data-theme="wire"] .stage .pa:not(.big) > .pa-ic.w-em{width:56px;height:56px;box-sizing:border-box;border-radius:15px;background:#fff;border:1px solid var(--line);display:grid;place-items:center}
+.frame[data-theme="wire"] .stage .pa:not(.big) > .pa-ic.w-em > svg{display:none;width:48px;height:48px}
+.frame[data-theme="wire"] .stage .pa:not(.big) > .pa-ic.w-em > svg[data-v="b"]{display:block}
+.frame[data-theme="wire"] .stage .tabs > span.w-tg:before{display:none}
+.frame[data-theme="wire"] .stage .tabs > span .w-ti{display:block;width:22px;height:22px;opacity:.45} .frame[data-theme="wire"] .stage .tabs > span .w-ti svg{width:100%;height:100%;display:block}
+.frame[data-theme="wire"] .stage .tabs > span.on .w-ti{opacity:1}
+
+/* ---------- Wire palettes (Play bar "Palette", data-palette; Alex, 24 Nov 2026: a white ground, cards very soft as in
+   Studio). soft = default; cream = the old Wire (off-white ground, white cards). The tab bar, the mic and the emblem tiles
+   stay white. ---------- */
+.frame[data-theme="wire"]:not([data-palette="cream"]){--white:#F7F7F8;--wbg:#FFFFFF;--wbg-rgb:255,255,255;background:#fff}
+.frame[data-theme="wire"][data-palette="white"]{--white:#F3F3F3}
+.frame[data-theme="wire"][data-palette="cool"]{--white:#F2F4F7}
+.frame[data-theme="wire"]:not([data-palette="cream"]) .stage .phone:not(.sheet){background:#fff}
+.frame[data-theme="wire"]:not([data-palette="cream"]) .stage .tabs:after{background:linear-gradient(rgba(255,255,255,0),#fff 14px)}
+.frame[data-theme="wire"]:not([data-palette="cream"]) .stage .tabs:before,.frame[data-theme="wire"]:not([data-palette="cream"]) .stage .tabs .fab{background:#fff}
+
+/* page-head bell and gear (lib/play.js headGlyphs): soft-solid glyphs, gear a touch larger (Alex, 24 Nov 2026) */
+.stage .head .circle.has-hg{padding:0;width:var(--tap);min-width:var(--tap);color:var(--ink)}
+.stage .head .circle .hg{display:block;width:27px;height:27px} .stage .head .circle .hg-gear{width:26px;height:26px}
+.stage .head .circle .hg svg{width:100%;height:100%;display:block}
+
+/* Wire: calendar glyph on the Consistency tile (lib/play.js wireEmblems) */
+.frame[data-theme="wire"] .stage .tile .l .w-cal{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:7px;color:#9B9A97}
+.frame[data-theme="wire"] .stage .tile .l .w-cal svg{width:100%;height:100%;display:block}
+/* nset line:true – the Notion-like settings (settings/home, Alex' reference 25 Nov 2026): heading over a hairline, rows on the
+   white page with a grey description, values as small select pills */
+.stage .ns.line h4{font-size:var(--t-body);margin:22px 0 4px;padding-bottom:10px;border-bottom:1px solid rgba(0,0,0,.08)}
+.stage .ns.line .ns-b{background:none;border-radius:0;padding:0}
+.stage .ns.line .ns-r{border-top:0;padding:10px 0;align-items:center}
+.stage .ns.line .ns-l{gap:2px} .stage .ns.line .ns-l small{line-height:1.3}
+.ns-drop{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(0,0,0,.12);border-radius:8px;padding:6px 10px;font-size:var(--t-sub,12px);white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.ns-drop b{font-weight:400;color:var(--muted);font-size:11px;line-height:1;margin-top:-4px}
+.stage .ns.line .ns-v{font-size:var(--t-sub)}
+
+/* line settings: the reminder time as the same small select pill; off rows grey their time (settings/reminders drafts, 25 Nov 2026) */
+.stage .ns.line .ns-time{background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:8px;padding:6px 10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.stage .ns.line .ns-rm.off .ns-time,.ns-drop.ns-off{color:var(--muted)}
+.stage .ns.line .ns-rm .ns-time + i{margin-left:4px}
+
+/* questionnaires by diagnosis (checkins/q-plan, checkins/qp-*, 25 Nov 2026): a small grey tag under a question whose wording is not yet checked against the original */
+.wcheck{display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.02em;color:var(--muted);background:rgba(0,0,0,.06);border-radius:6px;padding:2px 7px}
+
+/* questionnaire results: rights notice (plan-instruments.js, Instruments review 25 Nov 2026) */
+.qcr{font-size:10.5px;color:var(--muted);opacity:.85}
+
+/* vas: EQ-5D visual analogue scale (render.js case "vas") */
+.vas{display:flex;align-items:center;justify-content:center;gap:28px;margin:6px 0 10px}
+.vas-box{display:flex;flex-direction:column;align-items:center;gap:6px;width:116px;text-align:center}
+.vas-box small{font-size:10.5px;font-weight:700;letter-spacing:.04em;color:var(--ink)}
+.vas-v{display:grid;place-items:center;width:84px;height:52px;border:1.5px solid var(--ink);border-radius:10px;font-size:26px;font-weight:700}
+.vas-s{display:flex;flex-direction:column;align-items:center;gap:8px}
+.vas-end{font-size:11px;line-height:1.25;color:var(--muted);text-align:center}
+.vas-tr{position:relative;width:64px;height:270px;margin:6px 0;touch-action:none;cursor:pointer}
+.vas-tr:before{content:"";position:absolute;left:31px;top:0;bottom:0;width:2px;background:var(--ink);border-radius:1px}
+.vas-tr .vt{position:absolute;left:26px;width:12px;height:1px;background:var(--ink);opacity:.45}
+.vas-tr .vt.m{left:22px;width:20px;opacity:.75} .vas-tr .vt.l{left:18px;width:28px;opacity:1;height:1.5px}
+.vas-tr .vn{position:absolute;left:50px;transform:translateY(-50%);font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.vas-k{display:none;position:absolute;left:4px;width:56px;height:3px;margin-top:-1.5px;background:#3B7DD8;border-radius:2px;box-shadow:0 0 0 3px rgba(59,125,216,.18)}
+.vas.set .vas-k{display:block}
+/* no answer, no Next: the button stays inactive until the scale is touched (Instruments review, 25 Nov 2026) */
+.stage .layer:has(.vas:not(.set)) .btn{opacity:.3;pointer-events:none}
+
+/* Check-ins hub (25 Nov 2026): in Wire the Check-ins card has no colour (Alex: "sollte keine Farbe haben, nur eine Top-Row");
+   Studio keeps its green tint. Wire colour of its Check-in now row: a small select next to the phone (lib/play.js CNOWS, data-cnow); sage is the default. */
+.frame[data-theme="wire"] .stage .tile.plain{background:var(--white)!important}
+.frame{--cg-sage:#DCE8D6;--cg-pista:#E5EFC6;--cg-mint:#D3EFE2;--cg-euca:#E0E9E3;--cg-teal:#D2EBEA}
+.frame[data-theme="wire"] .stage .layer[data-id="checkins/overview-next"] .tile.cta[data-label="Check-in now"]{background:var(--cg-sage)!important}
+.frame[data-theme="wire"][data-cnow="pista"] .stage .layer[data-id="checkins/overview-next"] .tile.cta[data-label="Check-in now"]{background:var(--cg-pista)!important}
+.frame[data-theme="wire"][data-cnow="mint"] .stage .layer[data-id="checkins/overview-next"] .tile.cta[data-label="Check-in now"]{background:var(--cg-mint)!important}
+.frame[data-theme="wire"][data-cnow="euca"] .stage .layer[data-id="checkins/overview-next"] .tile.cta[data-label="Check-in now"]{background:var(--cg-euca)!important}
+.frame[data-theme="wire"][data-cnow="teal"] .stage .layer[data-id="checkins/overview-next"] .tile.cta[data-label="Check-in now"]{background:var(--cg-teal)!important}
+.pinfo .cnow{display:block;font-size:12px;color:var(--muted);margin-bottom:10px}
+.pinfo .cnow[hidden]{display:none}
+.pinfo .cnow select{font:12px -apple-system,system-ui,sans-serif;margin-left:4px}
+/* bell with a dot (head dot:true) and the questionnaire month (qcal), 25 Nov 2026: Wire and Studio */
+.head .circle.dot{position:relative}
+.head .circle.dot::after{content:"";position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:#E2553F;box-shadow:0 0 0 2px var(--white)}
+.qcal{background:var(--white);border-radius:14px;padding:10px 10px 8px}
+.qcal .qc-m{display:block;font-size:13px;margin:0 4px 6px}
+.qc-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.qc-g i{font-style:normal;font-size:10.5px;color:var(--muted);padding-bottom:2px}
+.qc-g span{font-size:12px;line-height:28px;height:28px;width:28px;margin:auto;border-radius:50%;color:var(--ink)}
+.qc-g span.on{background:var(--ink);color:#fff;font-weight:600}
+.qc-g span.on.dsq{background:var(--accent)}
+.qc-g span.now{box-shadow:inset 0 0 0 2px var(--accent)}
+.qc-g span.on.now{box-shadow:0 0 0 2px var(--white),0 0 0 4px var(--accent)}
+.frame[data-theme="studio"] .stage .qcal{background:var(--st-card);border-radius:18px}
+.frame[data-theme="studio"] .stage .qc-g span.on{background:var(--st-fill)}
+.frame[data-theme="studio"] .stage .qc-g span.on.dsq{background:var(--st-ink)}
+.frame[data-theme="studio"] .stage .qc-g span.now{box-shadow:inset 0 0 0 2px var(--st-ink)}
+.frame[data-theme="studio"] .stage .qc-g span.on.now{box-shadow:0 0 0 2px var(--st-card),0 0 0 4px var(--st-ink)}
+.frame[data-theme="studio"] .stage .head .circle.dot::after{box-shadow:0 0 0 2px var(--st-card)}

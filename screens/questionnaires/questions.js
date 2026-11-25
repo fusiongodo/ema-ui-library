@@ -5,7 +5,7 @@
   const A = ["All of the time","Most of the time","A good bit of the time","Some of the time","A little of the time","None of the time"];
   Q.forEach((q,i)=>{
     const next = i < Q.length-1 ? `checkins/q-${i+2}` : "checkins/q-done";
-    SCREENS.push({ id:`checkins/q-${i+1}`, area:"Check-ins", status:"idea", title:`Questionnaires · question ${i+1} of 4`,
+    SCREENS.push({ id:`checkins/q-${i+1}`, area:"Check-ins", status:"idea", title:`Earlier: Questionnaires · question ${i+1} of 4`,
       sheet:true,
       why:"One question per screen; a tap on an answer moves on, no extra Next button.",
       w:[

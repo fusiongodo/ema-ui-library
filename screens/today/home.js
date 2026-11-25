@@ -1,5 +1,5 @@
 /* the page, shared with its later states (screens/health/today-briefs.js: one quiet line under the head, another date) */
-const TODAY_HOME_HEAD = {t:"head", l:"Good afternoon", greet:true, n:"Tuesday, 3 November", r:"🔔", r2:"⚙", go2:"settings/home"};   // ⚙ = Settings (Alex, 24 Nov 2026)
+const TODAY_HOME_HEAD = {t:"head", l:"Good afternoon", greet:true, n:"Tuesday, 3 November", r:"🔔", go:"today/updates", r2:"⚙", go2:"settings/home"};   // ⚙ = Settings (Alex, 24 Nov 2026); 🔔 = Updates (screens/today/updates.js)
 const TODAY_HOME_W = [
   {t:"tile", tone:"lilac", cta:true, h:84, l:"Check-in now", n:"Fatigue · Wellbeing · Pain · Thirst · Brain\u00a0fog", go:"checkins/entry"},
   {t:"row", items:[
@@ -27,3 +27,9 @@ SCREENS.push({ id:"today/home-scores-closed", area:"Today", status:"idea", title
     "<b>A heading row, not a card:</b> it takes one line when closed and grows with the number of scores when open.",
   ],
   w:[TODAY_HOME_HEAD, ...TODAY_HOME_W.map(w=>w.t === "fold" && w.spark ? {t:"fold", l:w.l, m:w.m, go:"today/home"} : w)]});
+/* Option kept in the Library (Alex, 25 Nov 2026): the solid house from his Notion-like reference as the Today tab icon.
+   Tried in both themes, judged weaker than the current one, so only here. house:true is read by lib/play.js. */
+SCREENS.push({ id:"today/home-house-tab", area:"Today", status:"idea", title:"Today · option: house as tab icon",
+  tabs:"idea", tab:"Today", of:"today/home", house:true,
+  why:"Option, not chosen (Alex, 25 Nov 2026): the Today tab with a solid house (door cut out) after a Notion-like reference, instead of the current house with roof line and chimney. Visible in Play in Studio and Wire.",
+  w:[TODAY_HOME_HEAD, ...TODAY_HOME_W]});

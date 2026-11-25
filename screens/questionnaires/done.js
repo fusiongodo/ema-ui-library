@@ -1,5 +1,5 @@
 /* Questionnaires: the result after the last question. Done returns to the Questionnaires page, now filled. */
-SCREENS.push({ id:"checkins/q-done", area:"Check-ins", status:"idea", title:"Questionnaires · saved",
+SCREENS.push({ id:"checkins/q-done", area:"Check-ins", status:"idea", title:"Earlier: Questionnaires · saved",
   sheet:true,
   why:"The score in one line, what it means, and when the next one is due.",
   w:[
