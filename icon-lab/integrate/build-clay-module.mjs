@@ -15,6 +15,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { GLYPHS } from "../glyphs/glyphs.mjs";
 import { STAT_EMBLEMS } from "../glyphs/stat-emblems.mjs";
+import { EXTRA_GLYPHS } from "../glyphs/extra-glyphs.mjs";   // hand-made glyphs: page-head bell and gear, Alex' references
 
 const LAB = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(LAB, "..", "lib", "clay-icons.js");
@@ -38,9 +39,12 @@ const CLAY = {
 };
 /* a render other than <id>-on-tile.png: the approved variant (B for the three times of day) */
 const FILE = { "morning": "morning-on-tile-b.png", "noon": "noon-on-tile-b.png", "evening": "evening-on-tile-b.png",
-  "protocol-group": "protocol-group-c4-on-tile.png", "thirst": "thirst-drink-on-tile.png" };
+  "protocol-group": "protocol-group-c4-on-tile.png", "thirst": "thirst-drink-on-tile.png",
+  "protocol-injection": "protocol-injection-c-grey-on-tile.png", "crash": "crash-battery-on-tile.png" };
 /* a render in another folder than out/<id>/: the approved variant (group tile: idea C4, the floating cluster) */
-const DIR = { "protocol-group": "protocol-group-c4", "thirst": "thirst-drink" };   // thirst: the person drinking (Alex, 21 Nov), not the glass
+const DIR = { "protocol-group": "protocol-group-c4", "thirst": "thirst-drink",   // thirst: the person drinking (Alex, 21 Nov), not the glass
+  "protocol-injection": "protocol-injection-c-grey",   // injection: teal tile, grey plunger, away from the Juno model (Alex, 26 Nov 2026)
+  "crash": "crash-battery" };   // crash: our own idea, shoe → empty battery, instead of Juno's shoe with a falling arrow (Alex, 26 Nov 2026)
 
 /* object renders without a tile, by display box in Studio (px, width × height): the setup card on Protocols (week-box) and,
    closed, the status card after setup ("Today · all as planned", week-box-closed, the same box),
@@ -65,6 +69,10 @@ try {
   }
 } finally { rmSync(tmp, { recursive: true, force: true }); }
 const glyph = Object.fromEntries(GLYPHS.map(g => [g.id, g.svg.replace(/^<svg /, '<svg aria-hidden="true" ')]));
+/* the glyph lines: GLYPHS in order, the hand-made EXTRA_GLYPHS right after tab-insights (each with its comment line) */
+const line = (k, v, trail = "") => `    "${k}": ${JSON.stringify(v)},${trail}`;
+const extraLines = EXTRA_GLYPHS.flatMap(g => [...(g.comment ? [`    /* ${g.comment} */`] : []), line(g.id, g.svg.replace(/^<svg /, '<svg aria-hidden="true" '), g.trail)]);
+const glyphLines = Object.entries(glyph).flatMap(([k, v]) => [line(k, v), ...(k === "tab-insights" ? extraLines : [])]);
 /* statistical emblems: three styles each (a, b, c), shown one at a time by data-emblem on the phone frame (lib/studio.css) */
 const emblem = Object.fromEntries(STAT_EMBLEMS.map(e => [e.id, Object.fromEntries(Object.entries(e.svg).map(([v, s]) => [v, s.replace(/^<svg /, '<svg aria-hidden="true" ')]))]));
 
@@ -82,7 +90,7 @@ ${Object.entries(clay).map(([k, v]) => `    "${k}": "${v}",`).join("\n")}
 ${Object.entries(art).map(([k, v]) => `    "${k}": "${v}",`).join("\n")}
   },
   glyph: {
-${Object.entries(glyph).map(([k, v]) => `    "${k}": ${JSON.stringify(v)},`).join("\n")}
+${glyphLines.join("\n")}
   },
   emblem: {
 ${Object.entries(emblem).map(([k, v]) => `    "${k}": ${JSON.stringify(v)},`).join("\n")}

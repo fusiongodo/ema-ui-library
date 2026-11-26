@@ -158,6 +158,57 @@ REFERENCE = {
         "lilac": {"lit": "#C2AFCF", "mid": "#9389A1", "shadow": "#736481"},  # plunger rod, thumb cap
         "tile_icon_width": 0.63,                 # syringe bbox width / tile width
     },
+    # protocol-injection colour variants (further from the Juno model): 3 marks, needle ~15 % shorter;
+    # "lilac" = plunger rod + thumb cap colour (key kept for parity). ./render.sh protocol_injection a|b|c
+    "protocol-injection-a": {
+        "tile": "#AFB5E5",                       # periwinkle (= protocol-pill)
+        "cream": {"lit": "#F1F2EC", "mid": "#DBD4CA", "shadow": "#C5BCAE"},
+        "marks": "#BDB3A6",
+        "lilac": {"lit": "#DFC0AE", "mid": "#BA8E73", "shadow": "#9B6E57"},  # terracotta
+        "tile_icon_width": 0.63,
+        "set_compare": ("protocol-injection", "protocol-pill", "protocol-capsule"),
+    },
+    "protocol-injection-b": {
+        "tile": "#A0C1E0",                       # soft blue
+        "cream": {"lit": "#F1F2EC", "mid": "#DBD4CA", "shadow": "#C5BCAE"},
+        "marks": "#BDB3A6",
+        "lilac": {"lit": "#F2A396", "mid": "#EC8E84", "shadow": "#D27B71"},  # coral
+        "tile_icon_width": 0.63,
+        "set_compare": ("protocol-injection", "protocol-pill", "protocol-capsule"),
+    },
+    "protocol-injection-c": {
+        "tile": "#97CACB",                       # soft teal
+        "cream": {"lit": "#F1F2EC", "mid": "#DBD4CA", "shadow": "#C5BCAE"},
+        "marks": "#BDB3A6",
+        "lilac": {"lit": "#E3CDB8", "mid": "#CAA98A", "shadow": "#957441"},  # sand
+        "tile_icon_width": 0.63,
+        "set_compare": ("protocol-injection", "protocol-pill", "protocol-capsule"),
+    },
+    # round 2: same tiles and shape, grey plunger. ./render.sh protocol_injection a-grey|b-grey|c-grey
+    "protocol-injection-a-grey": {
+        "tile": "#AFB5E5",                       # periwinkle (= protocol-pill)
+        "cream": {"lit": "#F1F2EC", "mid": "#DBD4CA", "shadow": "#C5BCAE"},
+        "marks": "#BDB3A6",
+        "lilac": {"lit": "#CFCCC8", "mid": "#A9A5A0", "shadow": "#85817C"},  # warm-neutral grey plunger
+        "tile_icon_width": 0.63,
+        "set_compare": ("protocol-injection", "protocol-pill", "protocol-capsule"),
+    },
+    "protocol-injection-b-grey": {
+        "tile": "#A0C1E0",                       # soft blue
+        "cream": {"lit": "#F1F2EC", "mid": "#DBD4CA", "shadow": "#C5BCAE"},
+        "marks": "#BDB3A6",
+        "lilac": {"lit": "#CFCCC8", "mid": "#A9A5A0", "shadow": "#85817C"},  # warm-neutral grey plunger
+        "tile_icon_width": 0.63,
+        "set_compare": ("protocol-injection", "protocol-pill", "protocol-capsule"),
+    },
+    "protocol-injection-c-grey": {
+        "tile": "#97CACB",                       # soft teal
+        "cream": {"lit": "#F1F2EC", "mid": "#DBD4CA", "shadow": "#C5BCAE"},
+        "marks": "#BDB3A6",
+        "lilac": {"lit": "#CFCCC8", "mid": "#A9A5A0", "shadow": "#85817C"},  # warm-neutral grey plunger
+        "tile_icon_width": 0.63,
+        "set_compare": ("protocol-injection", "protocol-pill", "protocol-capsule"),
+    },
     "calendar": {
         "tile": "#F4DBD6",                       # pale pink
         "body": {"lit": "#F4F3F1", "mid": "#EEE9E8", "shadow": "#D1CEC9"},    # warm white slab
@@ -433,6 +484,28 @@ REFERENCE = {
         "coral": {"lit": "#F8AC9B", "mid": "#F28B78", "shadow": "#D46F5D"},  # salmon arrow (ref)
         "tile_icon_width": 0.68,                 # shoe width ~0.68 of the tile, as the reference
         "set_compare": ("steps", "pain", "fatigue"),
+    },
+    "crash-battery": {                           # crash, battery version: shoe -> empty battery (sketch variant 1)
+        "tile": "#DCE6E4",                       # calm grey-mint (provisional)
+        "grey": {"lit": "#C4C0BB", "mid": "#9C9791", "shadow": "#78736D"},   # shoe sole + heel counter
+        "tile_icon_width": 0.86,                 # shoe left .. battery nub right / tile width
+        # sheet (composite.py opt-in): row 1 at 260 px, row 2 the same at 52 px; paths from blender/
+        "sheet_cells": (("Sketch variant 1", "out/crash-battery/sketch-variant-1.png"),
+                        ("Ours", None),
+                        ("Old crash", "out/crash/crash-on-tile.png")),
+        "sheet_small": 52,
+    },
+    "crash-battery-big": {                       # round 3 variant: same row, bigger (group 0.92 of the tile)
+        "tile": "#DCE6E4",
+        "grey": {"lit": "#C4C0BB", "mid": "#9C9791", "shadow": "#78736D"},
+        "tile_icon_width": 0.92,
+        "set_compare": ("crash-battery", "fatigue", "protocol-pill"),
+    },
+    "crash-battery-diag": {                      # round 3 variant: shoe upper left, battery lower right
+        "tile": "#DCE6E4",
+        "grey": {"lit": "#C4C0BB", "mid": "#9C9791", "shadow": "#78736D"},
+        "tile_icon_width": 0.88,                 # larger extent (width ~ height) / tile
+        "set_compare": ("crash-battery", "fatigue", "protocol-pill"),
     },
     "dizziness": {
         "tile": "#CFC8EC",                       # pale lavender

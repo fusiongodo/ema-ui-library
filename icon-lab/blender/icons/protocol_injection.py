@@ -29,12 +29,31 @@ SCREEN_ANGLE_DEG = float(os.environ.get("CLAY_INJ_ANGLE", "44"))   # axis above 
 TOWARD_CAM_DEG = float(os.environ.get("CLAY_INJ_TILT", "20"))      # plunger end toward the camera
 MARK_ROLL_DEG = float(os.environ.get("CLAY_INJ_MARK_ROLL", "40"))  # marks: from camera-facing toward upper left
 
+# ---------------------------------------------------------------- colour variants
+# CLAY_VARIANT=a|b|c|a-grey|b-grey|c-grey (render.sh: ./render.sh protocol_injection a) renders a colour
+# variant (REFERENCE["protocol-injection-<v>"]) with 3 marks and a ~15 % shorter needle
+# into out/protocol-injection-<v>/. Unset: the original icon, unchanged.
+VARIANT = os.environ.get("CLAY_VARIANT", "").strip().lower()
+SLUG = "protocol-injection" + (f"-{VARIANT}" if VARIANT else "")
+# plunger material per variant: (base, light stop, dark stop), calibrated on the render
+# against REFERENCE[SLUG]["lilac"] (plunger colour) lit / mid / shadow
+VARIANT_PLUNGER = {
+    "a": ("#A86E45", "#E9CDB8", "#975E50"),   # terracotta
+    "b": ("#E76F5F", "#F3A797", "#DA7B7A"),   # coral
+    "c": ("#BD9468", "#E9D7C2", "#7B541B"),   # sand
+}
+GREY_PLUNGER = ("#928E87", "#D7D7D1", "#79787F")   # warm-neutral clay grey (round 2)
+VARIANT_PLUNGER.update({f"{k}-grey": GREY_PLUNGER for k in "abc"})
+
 # ---------------------------------------------------------------- mesh
 N_PROFILE = int(os.environ.get("CLAY_INJ_N", "760"))   # points along each profile
 N_SEG = int(os.environ.get("CLAY_INJ_SEG", "176"))     # segments around the axis
 
 # ---------------------------------------------------------------- marks / nose groove
 MARK_X = (0.460, 0.520, 0.580, 0.640)   # 4 marks, spacing 0.06
+if VARIANT:
+    MARK_X = (0.460, 0.550, 0.640)       # variants: 3 marks over the same span
+NEEDLE_X0 = 0.014 if not VARIANT else 0.014 + 0.15 * (0.250 - 0.014)  # variants: needle ~15 % shorter
 MARK_LEN = 0.08                          # arc length across the axis
 MARK_W = 0.0095                          # half width of the soft bump
 MARK_D = 0.0050                          # depth (shallow)
@@ -55,6 +74,10 @@ CREAM_SHADE = float(os.environ.get("CLAY_INJ_CREAM_SHADE_W", "0.12"))
 LILAC_LIGHT_HEX = os.environ.get("CLAY_INJ_LILAC_LIGHT", "#CDBCDC")
 LILAC_DARK_HEX = os.environ.get("CLAY_INJ_LILAC_DARK", "#5A4570")
 LILAC_GRAD = float(os.environ.get("CLAY_INJ_LILAC_GRAD", "0.8"))
+if VARIANT:
+    LILAC_HEX, LILAC_LIGHT_HEX, LILAC_DARK_HEX = (
+        os.environ.get(k, v) for k, v in zip(("CLAY_INJ_LILAC", "CLAY_INJ_LILAC_LIGHT", "CLAY_INJ_LILAC_DARK"),
+                                             VARIANT_PLUNGER[VARIANT]))
 MARK_HEX = os.environ.get("CLAY_INJ_MARK_HEX", "#B4A897")   # base colour at the floor of the marks
 MARK_W8 = float(os.environ.get("CLAY_INJ_MARK_W", "1.0"))
 EDGE_LIFT = float(os.environ.get("CLAY_INJ_EDGE_LIFT", "1.00"))  # cream would clip with x1.08
@@ -91,7 +114,7 @@ def _tcap(x, r, x0, r0, x1, r1):
 
 
 def cream_sdf(x, r):
-    needle = _tcap(x, r, 0.014, 0.0145, 0.250, 0.0195)
+    needle = _tcap(x, r, NEEDLE_X0, 0.0145, 0.250, 0.0195)
     hub = _tcap(x, r, 0.238, 0.030, 0.305, 0.062)
     hub = _smax(hub, x - 0.333, 0.01)
     nose = _rbox(x, r, 0.324, 0.392, NOSE_R, 0.017)
@@ -316,11 +339,11 @@ def _mask(objs):
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    out_dir = argv[0] if argv else os.path.join(os.path.dirname(HERE), "out", "protocol-injection")
+    out_dir = argv[0] if argv else os.path.join(os.path.dirname(HERE), "out", SLUG)
     os.makedirs(out_dir, exist_ok=True)
     ct.reset_scene()
 
-    body = revolve("Body", trace_profile(cream_sdf, 0.0, 0.79, N_PROFILE), N_SEG)
+    body = revolve("Body", trace_profile(cream_sdf, NEEDLE_X0 - 0.014, 0.79, N_PROFILE), N_SEG)
     carve_marks(body)
     plunger = revolve("Plunger", trace_profile(lilac_sdf, 0.753, 1.0, N_PROFILE // 3), N_SEG)
     objs = [body, plunger]
@@ -360,10 +383,10 @@ def main():
         bpy.context.scene.cycles.use_denoising = False
         ct.render(os.path.join(out_dir, "part-mask.png"))
         return
-    t = ct.render(os.path.join(out_dir, "protocol-injection.png"))
+    t = ct.render(os.path.join(out_dir, f"{SLUG}.png"))
     if not os.environ.get("CLAY_NO_BLEND"):
-        ct.save_blend(os.path.join(out_dir, "protocol-injection.blend"))
-    print("TIMES", {"protocol-injection": round(t, 1)})
+        ct.save_blend(os.path.join(out_dir, f"{SLUG}.blend"))
+    print("TIMES", {SLUG: round(t, 1)})
 
 
 main()

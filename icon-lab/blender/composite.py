@@ -150,6 +150,24 @@ def sheet(rows, out_path):
     img.convert("RGB").save(out_path)
 
 
+def sheet_fixed(cells, small, out_path):
+    """One label row, the cells at BIG px, then the same cells at `small` px (list size)."""
+    pad, gap, label_h = 40, 36, 34
+    w = pad * 2 + len(cells) * BIG + (len(cells) - 1) * gap
+    h = pad * 2 + label_h + BIG + 28 + small
+    img = Image.new("RGBA", (w, h), SHEET_BG)
+    d = ImageDraw.Draw(img)
+    f = font(20)
+    for i, (label, im) in enumerate(cells):
+        x = pad + i * (BIG + gap)
+        tw = d.textlength(label, font=f)
+        d.text((x + (BIG - tw) / 2, pad), label, fill="#444444", font=f)
+        img.alpha_composite(im.convert("RGBA").resize((BIG, BIG), Image.LANCZOS), (x, pad + label_h))
+        img.alpha_composite(im.convert("RGBA").resize((small, small), Image.LANCZOS),
+                            (x + (BIG - small) // 2, pad + label_h + BIG + 28))
+    img.convert("RGB").save(out_path)
+
+
 CARD_W, CARD_H = 1024, 640  # no-tile card composite (#31 week-box)
 
 
@@ -254,6 +272,14 @@ def main(icon):
     p = os.path.join(out, f"{icon}-on-tile.png")
     c.save(p)
     print("wrote", p)
+    if ct.REFERENCE[icon].get("sheet_cells"):
+        # opt-in fixed sheet: row 1 the cells at BIG px, row 2 the same at sheet_small px (None = ours)
+        cells = [(lbl, c if src is None else Image.open(os.path.join(HERE, src)))
+                 for lbl, src in ct.REFERENCE[icon]["sheet_cells"]]
+        sp = os.path.join(out, f"{icon}-sheet.png")
+        sheet_fixed(cells, ct.REFERENCE[icon].get("sheet_small", SMALL), sp)
+        print("wrote", sp)
+        return
     cb = None
     if ct.REFERENCE[icon].get("tile_b"):
         # opt-in second tile colour from the same render: <icon>-on-tile-b.png
