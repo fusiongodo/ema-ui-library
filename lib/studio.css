@@ -275,6 +275,15 @@
 .frame[data-theme="studio"] .stage .pk .plr:has(> .cz-ic-k){grid-template-columns:40px minmax(0,1fr) auto 12px;margin-left:60px;padding-left:0}   /* the separators indent with it */
 .frame[data-theme="studio"] .stage .plr > .cz-ic.cz-clay.cz-ic-k{width:40px;height:40px;border-radius:14px}
 .frame[data-theme="studio"] .stage .plr > .cz-clay.st-ended{opacity:.5}
+/* therapy emblem (cozy.js THERAPY): an inline SVG with its own tile, in the clay tile's place, the size and corners the clay tiles
+   of these rows render at (52 / 19: the icon-tile rule above outweighs the 48 / 17 of the row rule). Not a .cz-ic, so the
+   icon-tile rules that recolour rects and shrink svgs leave it alone; Inter bold as in the sketch, under its own family name so
+   no other Studio text changes */
+.frame[data-theme="studio"] .stage .plr > .st-ther{display:block;width:52px;height:52px;border-radius:19px;overflow:hidden;font-style:normal}
+.frame[data-theme="studio"] .stage .st-ther svg{display:block;width:100%;height:100%}
+.frame[data-theme="studio"] .stage .st-ther text{font-family:"EMA Inter",Inter,system-ui,sans-serif;font-weight:700}
+@font-face{font-family:"EMA Inter";font-style:normal;font-weight:700;font-display:swap;   /* Google Fonts, Inter 700 latin; loaded only when an emblem draws */
+  src:url(https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYAZ9hiJ-Ek-_EeA.woff2) format("woff2")}
 /* intake calendar head (cozy.js studio pass): calendar tile, "Intake", the span muted; the section heading it repeats hides */
 .frame[data-theme="studio"] .stage .st-calh{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
 .frame[data-theme="studio"] .stage .st-calh b{font-size:13px;font-weight:600;color:var(--ink)}
