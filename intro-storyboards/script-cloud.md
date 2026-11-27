@@ -602,3 +602,7 @@ Alex wants only a part of the film on the start screen of the app prototype (e.g
 ### Round 51b (27 Nov): reviewer rejected round 51
 
 Found by the reviewer: the sentence explaining "Ausschnitt" was cut off; a flag covered the knob of the playhead. Fixed: the sentence is the first, green sentence under the timeline; flags have their own strip at the top of the ruler and only the pennant can be grabbed; pennants flip outwards when start and end are close; the button stops a running preview; nonsense values (swapped, outside the film, not numbers) are swapped, clamped, or fall back to the whole film.
+
+### Round 51c (27 Nov)
+
+The knob of the playhead is now grabbable itself (13 px hit area below the 14 px flag strip, above the flags); pennants that sit beside their line get a short connecting stroke.

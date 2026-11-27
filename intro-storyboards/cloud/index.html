@@ -224,8 +224,8 @@ body:focus{outline:none}
 .tlmk{position:absolute;top:4px;height:18px;border-radius:2px;pointer-events:none}
 .tlmk.word{background:rgba(255,241,201,0.55)}
 .tlmk.gloss{background:rgba(255,255,255,0.25)}
-.tlhead{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,0.8);pointer-events:none;z-index:3}
-.tlhead::before{content:"";position:absolute;top:16px;left:-4px;width:9px;height:9px;border-radius:50%;background:#FFF}
+.tlhead{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,0.8);pointer-events:none;z-index:6}
+.tlhead::before{content:"";position:absolute;top:14px;left:-6px;width:9px;height:9px;border:2px solid transparent;background-clip:padding-box;border-radius:50%;background-color:#FFF;pointer-events:auto;cursor:ew-resize;touch-action:none}   /* round 51c: the knob takes the press (above the flags, below their strip) */
 .tlstatus{margin-top:4px;color:#C9D0DC;display:flex;align-items:center;gap:6px;min-height:20px}
 .tlstxt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tlsbtn{font:inherit;font-size:11px;background:none;border:0;color:#FFD27A;cursor:pointer;padding:1px 4px;flex:none;text-decoration:underline}
@@ -261,6 +261,8 @@ html.emb .cutnote{display:none!important}
 .tlcline{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#1D9E75}
 .tlcflag{position:absolute;top:0;height:14px;line-height:14px;padding:0 6px;font-size:10px;font-weight:600;color:#FFF;background:#1D9E75;white-space:nowrap;
   cursor:ew-resize;touch-action:none;pointer-events:auto;box-sizing:border-box}
+.tlcconn{position:absolute;top:6px;height:2px;background:#1D9E75}
+.tlcconn[hidden]{display:none}
 .tlcflag.r{border-radius:0 3px 3px 0}
 .tlcflag.l{border-radius:3px 0 0 3px}
 .cutfade{position:absolute;left:0;top:0;right:0;bottom:0;background:#0B1120;opacity:0;pointer-events:none;z-index:5}
@@ -2889,6 +2891,14 @@ function tlBuild(){
     function up(){ tlRul.removeEventListener('pointermove', at); tlRul.removeEventListener('pointerup', up); tlRul.removeEventListener('pointercancel', up); scrubEnd(); }
     at(ev); tlRul.addEventListener('pointermove', at); tlRul.addEventListener('pointerup', up); tlRul.addEventListener('pointercancel', up);
   });
+  tlHeadEl.addEventListener('pointerdown', function(ev){   // round 51c: the white knob scrubs (it has priority over the flags)
+    if (ev.button !== 0) return;
+    ev.preventDefault(); ev.stopPropagation(); try { tlHeadEl.setPointerCapture(ev.pointerId); } catch (er) {}
+    var b = tlRul.getBoundingClientRect(), te = tlTE(), x0 = ev.clientX, c0 = cur; scrubStart();
+    function at(e2){ seek(Math.max(0, Math.min(te, c0 + (e2.clientX - x0) / Math.max(1, b.width) * te))); }
+    function up(){ tlHeadEl.removeEventListener('pointermove', at); tlHeadEl.removeEventListener('pointerup', up); tlHeadEl.removeEventListener('pointercancel', up); scrubEnd(); }
+    tlHeadEl.addEventListener('pointermove', at); tlHeadEl.addEventListener('pointerup', up); tlHeadEl.addEventListener('pointercancel', up);
+  });
   tlEl.addEventListener('pointerleave', function(){ if (!tlStop) { tlHot = -1; tlStatus(); } });
   var side = document.querySelector('.side'); side.insertBefore(tlEl, side.firstChild);
 }
@@ -2953,7 +2963,7 @@ tlBuild();
 window.addEventListener('resize', tlHeadPos);
 tlPlace();
 // ---------------------------------------------------------------- round 51: cut flags, buttons, "Ausschnitt ansehen"
-var cutEl = null, cutBand = null, cutLA = null, cutLB = null, cutFA = null, cutFB = null, cutKey = '',
+var cutEl = null, cutCA = null, cutCB = null, cutBand = null, cutLA = null, cutLB = null, cutFA = null, cutFB = null, cutKey = '',
     cutBtn = document.getElementById('cutBtn'), cutRep = document.getElementById('cutRep'), cutView = document.getElementById('cutView'),
     cutNote = document.getElementById('cutNote'), cutFade = document.getElementById('cutFade'), cutViewSkip = 0, cutS, planS;
 function cutBuild(){
@@ -2962,7 +2972,8 @@ function cutBuild(){
   cutLA = document.createElement('div'); cutLA.className = 'tlcline'; cutLB = document.createElement('div'); cutLB.className = 'tlcline';
   cutFA = document.createElement('div'); cutFA.className = 'tlcflag a'; cutFA.id = 'tlCutA'; cutFA.textContent = 'Start'; cutFA.title = 'Ausschnitt Start (Shift+I) \u00b7 ziehen';
   cutFB = document.createElement('div'); cutFB.className = 'tlcflag b'; cutFB.id = 'tlCutB'; cutFB.textContent = 'Ende'; cutFB.title = 'Ausschnitt Ende (Shift+O) \u00b7 ziehen';
-  [cutBand, cutLA, cutLB, cutFA, cutFB].forEach(function(x){ cutEl.appendChild(x); });
+  cutCA = document.createElement('div'); cutCA.className = 'tlcconn'; cutCB = document.createElement('div'); cutCB.className = 'tlcconn';   // round 51c: pennant beside its line
+  [cutBand, cutLA, cutLB, cutCA, cutCB, cutFA, cutFB].forEach(function(x){ cutEl.appendChild(x); });
   tlGrid.appendChild(cutEl);
   cutDrag(cutFA, 'a'); cutDrag(cutFB, 'b');
 }
@@ -2990,7 +3001,9 @@ function cutDraw(){
       if (lb + wb > W){ db = 'l'; lb = Math.min(pb - wb, W - wb); la = Math.min(la, lb - wa); } }
     la = Math.max(0, Math.min(W - wa - wb, la)); lb = Math.max(la + wa, Math.min(W - wb, lb));
     cutFA.style.left = la.toFixed(1) + 'px'; cutFB.style.left = lb.toFixed(1) + 'px';
-    cutFA.className = 'tlcflag ' + da; cutFB.className = 'tlcflag ' + db; }
+    cutFA.className = 'tlcflag ' + da; cutFB.className = 'tlcflag ' + db;
+    [[cutCA, pa, la, wa - 2], [cutCB, pb, lb, wb]].forEach(function(q){ var x = q[1], l = q[2], r = q[2] + q[3], c0 = x < l - 0.5 ? x : x > r + 0.5 ? r : null, c1 = x < l - 0.5 ? l : x > r + 0.5 ? x : null;
+      q[0].hidden = c0 === null; if (c0 !== null){ q[0].style.left = c0.toFixed(1) + 'px'; q[0].style.width = (c1 - c0).toFixed(1) + 'px'; } }); }
 }
 function cutStep(label, fn){ var before = histSnap(); fn(); cutSave(); cutKey = ''; cutDraw(); histBase = before; histEnd(label); }
 function cutToggle(){
