@@ -590,3 +590,11 @@ Alex could not push rows further back ("Warum sind da solche Limitierungen?"). C
 ### Round 50b (23 Nov): reviewer rejected round 50
 
 Found by the reviewer: the 120 s limit could be exceeded through the camera edges (132.7 s); a loop behind the end of a shortened film trapped playback in the last 0.2 s. Fixed: one central 120 s check for every path; a loop behind the end switches off and keeps its times; marks behind the end are hidden and come back. Ruler: 1 s up to 20 s, 2 s up to 30 s, 5 s up to 100 s, then 10 s. Open, Alex to decide: during long pauses the line is almost still (twinkle runs at ±12 % but is hardly visible on near-white stars).
+
+## Round 51: clip flags and embed mode (27 Nov)
+
+Alex wants only a part of the film on the start screen of the app prototype (e.g. just the turning cloud), set in the editor with a start and an end flag "in der Spur", not typed. Agreed with the session that built the start screen (lib/splash.js, lib/intro-cloud/build.mjs): the clip travels in the values line, no video export for now.
+
+- Editor: button "Ausschnitt", two green flags "Start" / "Ende" on the ruler (draggable; Shift+I / Shift+O set them at the playhead), switch "wiederholen", button "Ausschnitt ansehen". "Werte kopieren" appends `von=…; bis=…` and `schleife=1`. The loop (I/O/L) stays separate.
+- Embed mode (`window.INTRO_EMBED = true` before load, `window.INTRO_VALS` = values line): no controls, no localStorage, stage fills the frame, 0.3 s fade-in from #0B1120 when the clip does not start at 0, messages to the parent `{cloudIntro:'start', end}`, `'end'`, `'fail'`; reduced motion shows the last frame. The prototype's build can drop its four string patches and read this file directly.
+- For the other session: splash.js treats `end: null` as finite (isFinite(null) is true) and would fade out after 3 s with `schleife=1`.

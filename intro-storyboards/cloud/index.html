@@ -1,5 +1,15 @@
 <title>The Cloud</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<script>
+// round 51: embed mode (window.INTRO_EMBED === true, set before the page loads): dark at once, any real error reports 'fail'
+(function(){ if (window.INTRO_EMBED !== true) return;
+  var de = document.documentElement; de.className += ' emb'; de.style.background = '#0B1120'; if (document.body) document.body.style.background = '#0B1120';
+  var sent = false;
+  window.__introFail = function(){ if (sent) return; sent = true; try { parent.postMessage({ cloudIntro: 'fail' }, '*'); } catch (e) {} };
+  window.onerror = function(msg){ if (/ResizeObserver/.test(String(msg || ''))) return; window.__introFail(); };
+  window.addEventListener('error', function(e){ var t = e && e.target; if (t && t.tagName === 'SCRIPT') window.__introFail(); }, true);   // three.js not loaded
+})();
+</script>
 <style>
 :root{
   --page:#EEF0F4; --ink:#1A2233; --muted:#5B6578; --accent:#A8731A;
@@ -21,8 +31,8 @@ body{overflow-x:hidden}
 body:focus{outline:none}
 .wrap{min-height:100vh;min-height:100dvh;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
   padding:12px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));}
-.col{width:min(430px, 100%, calc((100vh - 96px) * 390 / 844));}
-@supports (height:100dvh){ .col{width:min(430px, 100%, calc((100dvh - 96px) * 390 / 844));} }
+.col{width:min(430px, 100%, calc((100vh - 130px) * 390 / 844));}
+@supports (height:100dvh){ .col{width:min(430px, 100%, calc((100dvh - 130px) * 390 / 844));} }
 .stage{position:relative;width:100%;aspect-ratio:390/844;border-radius:28px;overflow:hidden;background:#0B1120;
   cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
@@ -73,7 +83,7 @@ body:focus{outline:none}
 @media (min-width: 820px){
   .wrap{padding-top:8px;padding-bottom:8px;align-items:flex-start;}
   .col{width:auto;display:grid;column-gap:24px;align-items:start;
-    grid-template-columns:min(430px, calc((100vh - 96px) * 390 / 844)) clamp(340px, 30vw, 420px);}
+    grid-template-columns:min(430px, calc((100vh - 130px) * 390 / 844)) clamp(340px, 30vw, 420px);}
   .col > .left{grid-column:1;grid-row:1 / 4;position:sticky;top:8px;align-self:start;}
   .side{grid-column:2;grid-row:1 / 4;align-self:start;position:relative;}
   .panel{position:relative;margin-top:0;padding-right:6px;box-sizing:border-box;}
@@ -86,7 +96,7 @@ body:focus{outline:none}
   .keys{display:block;margin-top:6px;font-size:11px;color:var(--muted)}
 }
 @supports (height:100dvh){ @media (min-width: 820px){
-  .col{grid-template-columns:min(430px, calc((100dvh - 96px) * 390 / 844)) clamp(340px, 30vw, 420px);}
+  .col{grid-template-columns:min(430px, calc((100dvh - 130px) * 390 / 844)) clamp(340px, 30vw, 420px);}
 } }
 .pnote{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.35}
 .plan{--pl:44px;margin-top:10px;background:#0B1120;border-radius:8px;padding:9px 8px 5px;font-size:10px;line-height:10px;color:#8C95A8}
@@ -159,7 +169,7 @@ body:focus{outline:none}
   html,body{height:auto;overflow:visible}
   .wrap{height:auto;min-height:100vh;align-items:flex-start;justify-content:stretch;padding:8px 16px}
   .col{width:100%;height:auto;display:grid;column-gap:20px;align-items:start;
-    grid-template-columns:min(400px, calc((100vh - 112px) * 390 / 844)) minmax(0, 1fr);grid-template-rows:auto}
+    grid-template-columns:min(400px, calc((100vh - 146px) * 390 / 844)) minmax(0, 1fr);grid-template-rows:auto}
   .col > .left{grid-column:1;grid-row:1;position:sticky;top:8px;align-self:start}   /* the film stays while the page scrolls */
   .side{grid-column:2;grid-row:1;align-self:start;display:flex;flex-direction:column;min-height:0;position:static}
   .bar .scrubw{display:none}
@@ -180,13 +190,13 @@ body:focus{outline:none}
 }
 .tl{background:#0B1120;border-radius:8px;padding:6px 8px 6px;color:#AEB6C6;font-size:11px;--tlL:150px;--tlR:128px;user-select:none;-webkit-user-select:none}
 .tlgrid{position:relative}
-.tlruler{position:relative;height:46px;margin-left:var(--tlL);margin-right:var(--tlR);cursor:pointer;touch-action:none}
-.tlruler .marks{top:17px;--th:0px}
+.tlruler{position:relative;height:60px;margin-left:var(--tlL);margin-right:var(--tlR);cursor:pointer;touch-action:none}
+.tlruler .marks{top:31px;--th:0px}
 .tlruler .mark{width:16px;height:16px;border-radius:50%;background:rgba(255,210,122,0.28);color:#FFE6B0;font-size:12px;line-height:16px;font-weight:600}
 .tlruler .mark::after{display:none}
 .tlruler .lstrip{opacity:.5;top:auto;bottom:0;height:10px;transform:none}
 .tlruler .loopw{--th:0px}
-.tlnum{position:absolute;top:21px;transform:translateX(-50%);font-size:10px;line-height:10px;color:#8C95A8;font-variant-numeric:tabular-nums;pointer-events:none}
+.tlnum{position:absolute;top:35px;transform:translateX(-50%);font-size:10px;line-height:10px;color:#8C95A8;font-variant-numeric:tabular-nums;pointer-events:none}
 .tltick{position:absolute;bottom:0;width:1px;height:4px;background:rgba(255,255,255,0.25);pointer-events:none}
 .tltick.big{height:8px;background:rgba(255,255,255,0.45)}
 .tlrow{display:grid;grid-template-columns:var(--tlL) minmax(0,1fr) var(--tlR);height:28px;align-items:center;box-sizing:border-box;border-bottom:1px solid rgba(255,255,255,0.12)}
@@ -194,7 +204,7 @@ body:focus{outline:none}
 .tlrow:hover, .tlrow.drag{background:rgba(255,255,255,0.10)}
 .tlrow:hover .tllab, .tlrow.drag .tllab, .tlrow:hover .tlval, .tlrow.drag .tlval{color:#FFF}
 .tlvl{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,0.06)}
-.tlvls{position:absolute;left:var(--tlL);right:var(--tlR);top:46px;bottom:0;pointer-events:none;z-index:2}
+.tlvls{position:absolute;left:var(--tlL);right:var(--tlR);top:60px;bottom:0;pointer-events:none;z-index:2}
 .tllab{padding-left:4px}
 .tlrow{-webkit-user-select:none;user-select:none}
 .tllab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
@@ -233,6 +243,28 @@ body:focus{outline:none}
 .tlend::before{content:"";position:absolute;top:-4px;left:-1px;width:5px;height:5px;border-radius:50%;background:#FFF}
 .tlfill.both{box-shadow:0 0 0 1.5px rgba(255,255,255,0.9)}
 .tltext{color:#8C95A8;min-height:14px;line-height:1.3}
+/* round 51: the cut for the app's start screen (green flags on the ruler); its row and the flag band are always reserved */
+.row3{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--muted);height:28px}
+.cuttxt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row3 .btn[hidden]{display:none}
+.row3 .btn{padding:0 8px}
+.btn.cutb.on{color:#1D9E75;border-color:#1D9E75}
+.tlcut{position:absolute;left:var(--tlL);right:var(--tlR);top:0;bottom:0;pointer-events:none;z-index:4}
+.tlcut[hidden]{display:none}
+.tlcband{position:absolute;top:15px;bottom:0;background:rgba(29,158,117,0.12)}
+.tlcline{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#1D9E75}
+.tlcflag{position:absolute;top:0;height:14px;line-height:14px;padding:0 6px;font-size:10px;font-weight:600;color:#FFF;background:#1D9E75;white-space:nowrap;
+  cursor:ew-resize;touch-action:none;pointer-events:auto;box-sizing:border-box}
+.tlcflag.a{border-radius:0 3px 3px 0}
+.tlcflag.b{border-radius:3px 0 0 3px;transform:translateX(-100%)}
+.cutfade{position:absolute;left:0;top:0;right:0;bottom:0;background:#0B1120;opacity:0;pointer-events:none;z-index:5}
+/* round 51: embed mode: the film only, filling the frame (cover, centred) */
+html.emb, html.emb body{background:#0B1120!important;overflow:hidden!important;height:100%;margin:0!important;padding:0!important}
+html.emb body{pointer-events:none}
+html.emb .bar, html.emb .row2, html.emb .row3, html.emb .side, html.emb .keys{display:none!important}
+html.emb .wrap{padding:0!important;min-height:0!important;height:100%}
+html.emb .stage{position:fixed;left:50%;top:50%;width:max(100vw, calc(100vh * 390 / 844));height:auto;aspect-ratio:390/844;transform:translate(-50%,-50%);
+  border-radius:0;cursor:default;pointer-events:none}
 </style>
 
 <div class="wrap">
@@ -240,6 +272,7 @@ body:focus{outline:none}
     <div class="left">
     <div class="stage" id="stage" tabindex="-1" aria-label="Intro-Animation, tippen startet neu">
       <div class="word" id="word">MEjority</div>
+      <div class="cutfade" id="cutFade"></div>
     </div>
     <div class="bar">
       <button class="btn icon" id="play" aria-label="Abspielen">
@@ -252,6 +285,10 @@ body:focus{outline:none}
     <div class="row2">
       <span id="step">Ein Stern</span>
       <span class="r2btns"><button class="btn loopb" id="loopBtn" aria-pressed="false">Schleife</button><button class="btn again" id="again" hidden>Noch mal</button></span>
+    </div>
+    <div class="row2 row3">
+      <span class="cuttxt" id="cutTxt"></span>
+      <span class="r2btns"><button class="btn cutb" id="cutBtn" aria-pressed="false" title="Ausschnitt: nur dieser Teil l&auml;uft im Startscreen der App">Ausschnitt</button><button class="btn cutb" id="cutRep" aria-pressed="false" hidden>wiederholen</button><button class="btn" id="cutView" hidden>Ausschnitt ansehen</button></span>
     </div>
     </div>
     <div class="side">
@@ -266,7 +303,7 @@ body:focus{outline:none}
         <button class="ptbtn" id="pRngReset">Bereiche zur&uuml;cksetzen</button>
       </div>
       <div class="pline" id="pLine">alles Standard</div>
-      <div class="keys">Leertaste Play/Pause &middot; Pfeile 0,1 s &middot; Shift+0 bis 9 Marke setzen &middot; 0 bis 9 springen &middot; 0 ohne Marke = Anfang &middot; I / O Schleife von / bis &middot; L Schleife aus &middot; Shift+Klick in der Zeitleiste: ganze Zeile markieren &middot; Cmd+Z r&uuml;ckg&auml;ngig &middot; Cmd+Shift+Z wiederholen</div>
+      <div class="keys">Leertaste Play/Pause &middot; Pfeile 0,1 s &middot; Shift+0 bis 9 Marke setzen &middot; 0 bis 9 springen &middot; 0 ohne Marke = Anfang &middot; I / O Schleife von / bis &middot; L Schleife aus &middot; Shift+I / Shift+O Ausschnitt Start / Ende (Ausschnitt: nur dieser Teil l&auml;uft im Startscreen der App) &middot; Shift+Klick in der Zeitleiste: ganze Zeile markieren &middot; Cmd+Z r&uuml;ckg&auml;ngig &middot; Cmd+Shift+Z wiederholen</div>
       </div>
     </details>
     </div>
@@ -277,6 +314,12 @@ body:focus{outline:none}
 <script>
 (function(){
 'use strict';
+// round 51: embed mode (window.INTRO_EMBED === true): no controls, no keys, no clicks, nothing read from or written to localStorage
+var EMB = window.INTRO_EMBED === true;
+function lsWin(){ try { return window.localStorage; } catch (e) { return null; } }
+var localStorage = EMB ? { getItem: function(){ return null; }, setItem: function(){}, removeItem: function(){} } : (localStorage || lsWin());
+if (EMB) ['keydown', 'keyup', 'keypress', 'pointerdown', 'pointerup', 'pointermove', 'mousedown', 'mouseup', 'click', 'dblclick', 'touchstart', 'wheel', 'contextmenu'].forEach(function(t){
+  window.addEventListener(t, function(e){ e.stopPropagation(); if (t === 'wheel' || t === 'contextmenu') e.preventDefault(); }, true); });
 // ---------------------------------------------------------------- constants
 // TB = the moment the first broadcast signal left the centre in the earlier versions; SHIFT stays 0 (one version).
 var TB = 5.50, SHIFT = 0;
@@ -1803,9 +1846,11 @@ function ui(){
   playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Abspielen');
   again.hidden = loopOn() || cur < TEF();
   if (typeof loopDraw === 'function') loopDraw();
+  if (typeof cutDraw === 'function') cutDraw();
 }
 function frame(now){
   if (!playing) return;
+  if (VIEW){ viewFrame(now); return; }   // round 51: the cut as the app shows it
   var raw = curAnchor + Math.max(0, now - t0wall) / 1000 * speed;
   if (loopOn()){
     // loop: at the range end (or the film end, if the range reaches past it) back to the range start, no pause.
@@ -1852,7 +1897,9 @@ function pLine(){
     var v = d[0] in DDEF ? filmOf(d[0]) : P[d[0]], g = Math.abs(v * 20 - Math.round(v * 20)) < 1e-6;   // off the 0.05 grid: 3 places
     parts.push(d[0] + '=' + String(+v.toFixed(d[0] in DDEF && !g ? 4 : 2)));
   });
-  return (parts.length ? parts.join('; ') : 'alles Standard') + '; Ende=' + TEF().toFixed(2);
+  var cs = typeof cutLine === 'function' ? cutLine() : '';   // round 51: the cut for the app's start screen
+  if (cs && !parts.length) return 'Ende=' + TEF().toFixed(2) + cs;
+  return (parts.length ? parts.join('; ') : 'alles Standard') + '; Ende=' + TEF().toFixed(2) + cs;
 }
 function pShow(){
   PDEF.forEach(function(d){
@@ -1981,7 +2028,7 @@ function filmCap(){
   CAP_HIT = false; if (TEF() <= FILM_MAX + 1e-9) return;
   CAP_HIT = true;
   var held = (typeof TLD !== 'undefined' && TLD) || (typeof histSlider !== 'undefined' && histSlider);
-  if (held && PAPPLY_OK){ for (var k in PAPPLY_OK) if (k !== '~r') P[k] = PAPPLY_OK[k]; rebuild(); }
+  if (held && PAPPLY_OK){ for (var k in PAPPLY_OK) if (k.charAt(0) !== '~') P[k] = PAPPLY_OK[k]; rebuild(); }
   for (var it = 0; it < 40 && TEF() > FILM_MAX + 1e-9; it++){
     var ex = TEF() - FILM_MAX, done = false;
     for (var q = 0; q < CAP_ORDER.length && !done; q++){ var kk = CAP_ORDER[q], pd = tlPdef(kk); if (P[kk] - pd[2] > 1e-9){
@@ -1992,7 +2039,7 @@ function filmCap(){
   else if (typeof histMsgT !== 'undefined'){ histMsg = CAP_MSG; histMsgUntil = performance.now() + 4000; clearTimeout(histMsgT); histMsgT = setTimeout(function(){ if (typeof tlStatus === 'function') tlStatus(); }, 4010); }
 }
 function pApply(){
-  riseCurveSet(); rebuild(); filmCap(); PAPPLY_OK = histSnap(); capEnsure();
+  riseCurveSet(); rebuild(); filmCap(); if (typeof cutEndCheck === 'function') cutEndCheck(); PAPPLY_OK = histSnap(); capEnsure();
   try { localStorage.setItem(PKEY, JSON.stringify(Object.assign({ _v: 35 }, P))); } catch (e) {}
   render(cur); ui(); pShow();
   if (typeof histAuto === 'function') histAuto();
@@ -2218,10 +2265,10 @@ speedBtn.addEventListener('click', function(){
 });
 Object.defineProperty(window.__cloud, 'speed', { get: function(){ return speed; } });
 again.addEventListener('click', function(){ play(0); });
-stage.addEventListener('click', function(){ play(0); });
+if (!EMB) stage.addEventListener('click', function(){ play(0); });
 // marks 1..9 on the timeline: Shift + digit sets (or removes, within 0.02 s), digit jumps. Stored per viewer.
 var MKEY = 'cloud.marks.v1', marks = {}, marksEl = document.getElementById('marks');
-try { var mSaved = JSON.parse(localStorage.getItem(MKEY) || 'null'); if (mSaved && typeof mSaved === 'object') for (var mk0 in mSaved) if (/^[0-9]$/.test(mk0) && isFinite(+mSaved[mk0])) marks[mk0] = Math.max(0, Math.min(TEF(), +mSaved[mk0])); } catch (er) {}
+try { var mSaved = JSON.parse(localStorage.getItem(MKEY) || 'null'); if (mSaved && typeof mSaved === 'object') for (var mk0 in mSaved) if (/^[0-9]$/.test(mk0) && isFinite(+mSaved[mk0])) marks[mk0] = Math.max(0, +mSaved[mk0]); } catch (er) {}   // round 51: no clamp, a mark behind the end stays hidden after a reload
 function marksSave(){ try { localStorage.setItem(MKEY, JSON.stringify(marks)); } catch (er) {} }
 function marksDraw(){
   marksEl.textContent = '';
@@ -2249,6 +2296,38 @@ function loopSave(){ try { localStorage.setItem(LKEY, JSON.stringify(LOOP)); } c
 // round 50b: a loop (partly) behind a shorter film switches off and keeps its times; it stays off until L
 function loopEndCheck(){ if (!LOOP || !LOOP.on) return; var e = TEF() + 1e-9;
   if ((LOOP.a !== null && LOOP.a > e) || (LOOP.b !== null && LOOP.b > e)){ LOOP.on = false; loopSave(); if (typeof ui === 'function') ui(); } }
+// round 51: the cut ("Ausschnitt") for the app's start screen: two flags (film times like marks), stored per viewer,
+// every change is a step in the undo history ('~c' in the snapshot). Off by default; the first switch-on takes the whole film.
+var CKEY = 'cloud.cut.v1', CUT = { on: false, a: null, b: null, rep: false }, CUT_MIN = 0.2, cutLoadMsg = '';
+try { var cSaved = JSON.parse(localStorage.getItem(CKEY) || 'null');
+  if (cSaved && typeof cSaved === 'object'){ var ca_ = +cSaved.a, cb_ = +cSaved.b;
+    if (cSaved.a !== null && cSaved.b !== null && isFinite(ca_) && isFinite(cb_) && cb_ - ca_ >= CUT_MIN - 1e-9 && ca_ >= 0){ CUT.a = ca_; CUT.b = cb_; CUT.on = !!cSaved.on; }
+    CUT.rep = !!cSaved.rep; } } catch (er) {}
+function cutSave(){ try { localStorage.setItem(CKEY, JSON.stringify(CUT)); } catch (er) {} }
+function cutNum(v){ return (+v).toFixed(2).replace('.', ','); }
+function cutDesc(str){ var c = null; try { c = JSON.parse(str); } catch (e) {} if (!c) return 'Ausschnitt';
+  return c.on && c.a !== null ? 'Ausschnitt ' + cutNum(c.a) + '\u2013' + cutNum(c.b) + ' s' + (c.rep ? ', wiederholen' : '') : 'Ausschnitt aus'; }
+function cutPut(str){ var c = null, s0 = JSON.stringify(CUT); try { c = JSON.parse(str); } catch (e) {} if (!c || typeof c !== 'object') return;
+  CUT.on = !!c.on; CUT.a = c.a === null || !isFinite(+c.a) ? null : +c.a; CUT.b = c.b === null || !isFinite(+c.b) ? null : +c.b; CUT.rep = !!c.rep;
+  if (JSON.stringify(CUT) !== s0) cutSave(); if (typeof cutDraw === 'function') cutDraw(); }
+// keep both flags inside the film and CUT_MIN apart; side = the flag just set (it stays where it is if possible)
+function cutFix(side){
+  var e = TEF(), a = Math.max(0, Math.min(e, CUT.a)), b = Math.max(0, Math.min(e, CUT.b));
+  if (b - a < CUT_MIN){ if (side === 'a'){ b = Math.min(e, a + CUT_MIN); a = Math.min(a, b - CUT_MIN); } else { a = Math.max(0, b - CUT_MIN); b = Math.max(b, a + CUT_MIN); } }
+  CUT.a = a; CUT.b = b;
+}
+// a shorter film: the end flag goes to the film end, the start at most CUT_MIN before it; the status says so
+function cutEndCheck(){
+  if (!CUT || !CUT.on || CUT.a === null || CUT.b === null) return '';
+  var e = TEF(); if (CUT.b <= e + 1e-9 && CUT.a <= e - CUT_MIN + 1e-9) return '';
+  var ob = CUT.b; CUT.b = Math.min(CUT.b, e); CUT.a = Math.max(0, Math.min(CUT.a, CUT.b - CUT_MIN)); cutSave();
+  var msg = 'Ausschnitt lag hinter dem Filmende (' + cutNum(ob) + ' s): Ende jetzt ' + cutNum(CUT.b) + ' s, Start ' + cutNum(CUT.a) + ' s';
+  if (typeof histMsgT !== 'undefined' && typeof tlStatus === 'function'){ histMsg = msg; histMsgUntil = performance.now() + 4000; clearTimeout(histMsgT); histMsgT = setTimeout(tlStatus, 4010); tlStatus(); }
+  if (typeof markNote === 'function' && typeof markMsg !== 'undefined') { markMsg = msg; markMsgUntil = performance.now() + 4000; }
+  return msg;
+}
+function cutLine(){ return CUT && CUT.on && CUT.a !== null ? '; von=' + CUT.a.toFixed(2) + '; bis=' + CUT.b.toFixed(2) + (CUT.rep ? '; schleife=1' : '') : ''; }
+cutLoadMsg = cutEndCheck();
 function loopFix(fixed){   // swap, then keep LOOP_MIN (the side just set stays where it is if possible)
   var a = LOOP.a, b = LOOP.b;
   if (a !== null && b !== null && b < a){ LOOP.a = b; LOOP.b = a; a = LOOP.a; b = LOOP.b; fixed = fixed === 'a' ? 'b' : 'a'; }
@@ -2316,6 +2395,8 @@ scrub.addEventListener('pointercancel', scrubEnd);
 // the page does not scroll); arrows step the film 0.1 s (Shift: 1.0 s) and pause, except on a parameter slider
 function isParamSlider(el){ return el && el.tagName === 'INPUT' && el.type === 'range' && el.id.indexOf('p_') === 0; }
 document.addEventListener('keydown', function(e){
+  if (EMB) return;
+  if (VIEW){ e.preventDefault(); e.stopPropagation(); viewStop(); return; }   // round 51: any key ends "Ausschnitt ansehen"
   // round 48: letters follow the printed key (e.key: German Z is code KeyY); the code only when the key is no Latin letter
   var kl = /^[a-z]$/i.test(e.key || '') ? e.key.toLowerCase() : ((/^Key([A-Z])$/.exec(e.code || '') || [])[1] || '').toLowerCase();
   var isUndo = (e.metaKey || e.ctrlKey) && !e.altKey && (kl === 'z' || (kl === 'y' && e.ctrlKey));
@@ -2353,6 +2434,12 @@ document.addEventListener('keydown', function(e){
     else if (mk === '0') seek(0);   // round 46: 0 without a mark = film start
     return;
   }
+  if ((kl === 'i' || kl === 'o') && e.shiftKey){   // round 51: Shift+I / Shift+O = cut start / end at the playhead (switches the cut on)
+    var tg2 = e.target; if (tg2 && (tg2.tagName === 'TEXTAREA' || tg2.isContentEditable || (tg2.tagName === 'INPUT' && tg2.type !== 'range'))) return;
+    e.preventDefault(); e.stopPropagation(); if (e.repeat) return;
+    cutSetAt(kl === 'i' ? 'a' : 'b', cur);
+    return;
+  }
   if (kl === 'i' || kl === 'o' || kl === 'l'){
     var tg = e.target; if (tg && (tg.tagName === 'TEXTAREA' || tg.isContentEditable || (tg.tagName === 'INPUT' && tg.type !== 'range'))) return;
     e.preventDefault(); e.stopPropagation(); if (e.repeat) return;
@@ -2372,9 +2459,11 @@ document.addEventListener('keydown', function(e){
 }, true);
 document.addEventListener('keyup', function(e){ if (e.code === 'Space' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); } }, true);
 // inside the artifact frame keys only arrive once the document has focus: a press on the stage or the player gives it
-stage.addEventListener('pointerdown', function(){ try { stage.focus({ preventScroll: true }); } catch (er) { stage.focus(); } });
-if (document.body && document.body.tabIndex < 0 && !document.body.hasAttribute('tabindex')) document.body.setAttribute('tabindex', '-1');   // round 47: the page root can take the focus
+if (EMB) stage.removeAttribute('tabindex');
+else stage.addEventListener('pointerdown', function(){ try { stage.focus({ preventScroll: true }); } catch (er) { stage.focus(); } });
+if (!EMB && document.body && document.body.tabIndex < 0 && !document.body.hasAttribute('tabindex')) document.body.setAttribute('tabindex', '-1');   // round 47: the page root can take the focus
 document.addEventListener('pointerdown', function(e){
+  if (VIEW) viewStop();   // round 51: a click ends "Ausschnitt ansehen"
   try { window.focus(); } catch (er) {}
   if (typeof histMsgUntil !== 'undefined' && histMsgUntil){ histMsgUntil = 0; if (typeof tlStatus === 'function') tlStatus(); }   // round 49c: the undo message gives way at once
   // keys (Cmd+Z, space, I / O / L) must reach this document: a press on anything that does not take focus itself
@@ -2550,13 +2639,14 @@ function tlBegin(g){
   g.hit._drag = true; g.row.classList.add('drag'); g.hit.style.cursor = g.mode === 'body' || g.mode === 'alt' ? 'grabbing' : 'ew-resize';
 }
 function tlStep(g, x){
-  var all = g.all; for (var k in all) if (k !== '~r') P[k] = all[k];   // always from the start state
+  var all = g.all; for (var k in all) if (k.charAt(0) !== '~') P[k] = all[k];   // always from the start state
+  if (all['~c'] !== undefined) cutPut(all['~c']);   // round 51: the flags too (a shorter film may have moved them)
   tlApply(g.ks, g.st, (x - g.x0) / Math.max(1, g.w) * g.te);
   var f = tlFilm(), bad = null;
   for (var k2 in g.f0) if (!g.mv[k2] && Math.abs(f[k2] - g.f0[k2]) > 1e-6){ bad = k2; break; }
   if (bad){   // safety net: an end that must stand moved: drop this step
     console.warn('Zeitleiste: Schritt verworfen, ' + bad + ' h\u00e4tte sich bewegt');
-    for (var k4 in all) if (k4 !== '~r') P[k4] = all[k4]; tlApply(g.ks, g.st, g.goodN * 0.05);
+    for (var k4 in all) if (k4.charAt(0) !== '~') P[k4] = all[k4]; tlApply(g.ks, g.st, g.goodN * 0.05);
   } else g.goodN = Math.round(((x - g.x0) / Math.max(1, g.w) * g.te) / 0.05);
   tlLater();
 }
@@ -2565,7 +2655,8 @@ function tlAbort(){
   try { g.hit.releasePointerCapture(g.pid); } catch (er) {}
   if (g.started){ g.hit._drag = false; g.row.classList.remove('drag'); if (tlRaf){ cancelAnimationFrame(tlRaf); tlRaf = 0; } }
   tlDrag = null; tlStop = ''; tlScale = 0;
-  for (var k in g.before) if (k !== '~r') P[k] = g.before[k];
+  for (var k in g.before) if (k.charAt(0) !== '~') P[k] = g.before[k];
+  if (g.before['~c'] !== undefined) cutPut(g.before['~c']);
   try { pApply(); } finally { HIST_HOLD--; }
   HCUR = histSnap(); tlStatus();
 }
@@ -2613,8 +2704,8 @@ function tlSelText(){
 }
 // undo / redo: whole parameter states, one entry per finished action (max 100), not stored
 var HIST = [], HPOS = 0, histBase = null, histMsg = '', histMsgUntil = 0, histMsgT = 0;
-function histSnap(){ var o = {}; PDEF.forEach(function(d){ o[d[0]] = P[d[0]]; }); o['~r'] = JSON.stringify(rngGet()); return o; }
-function snapSet(st){ for (var k in st){ if (k === '~r'){ if (st[k] !== JSON.stringify(rngGet())){ rngPut(JSON.parse(st[k])); if (typeof rngSync === 'function') rngSync(); } } else P[k] = st[k]; } }
+function histSnap(){ var o = {}; PDEF.forEach(function(d){ o[d[0]] = P[d[0]]; }); o['~r'] = JSON.stringify(rngGet()); if (CUT) o['~c'] = JSON.stringify(CUT); return o; }
+function snapSet(st){ for (var k in st){ if (k === '~r'){ if (st[k] !== JSON.stringify(rngGet())){ rngPut(JSON.parse(st[k])); if (typeof rngSync === 'function') rngSync(); } } else if (k === '~c'){ if (CUT && st[k] !== JSON.stringify(CUT)) cutPut(st[k]); } else P[k] = st[k]; } }
 function histSame(a, b){ for (var k in a) if (a[k] !== b[k]) return false; return true; }
 // every change of a value lands on the stack: actions in progress (a timeline drag, a slider held by the pointer) hold
 // it and write one entry at their end; every other pApply writes its own entry (label from the action, if known)
@@ -2643,6 +2734,7 @@ function histDiff(a, b, st0, st1){   // "Kamerafahrt 3,5 -> 2,15" for the keys t
   PDEF.forEach(function(d){ var k = d[0]; if (st0[k] === st1[k] || Math.abs(a[k] - b[k]) < 1e-9) return;
     parts.push(histName(k) + ' ' + histNum(a[k]) + ' \u2192 ' + histNum(b[k])); });
   if (st0['~r'] !== st1['~r']) parts.push('Reglerbereich');
+  if (st1['~c'] !== undefined && st0['~c'] !== st1['~c']) parts.push(cutDesc(st1['~c']));
   return parts.length > 2 ? parts.slice(0, 2).join(', ') + ' und ' + (parts.length - 2) + ' weitere' : parts.join(', ');
 }
 function histEnd(label){
@@ -2658,7 +2750,8 @@ var HCUR = histSnap();
   try { var o = JSON.parse(localStorage.getItem(HKEY) || 'null'); if (!o || !Array.isArray(o.h) || !o.h.length) return;
     var okE = function(e){ if (!e || typeof e !== 'object' || !e.before || !e.after || typeof e.before !== 'object' || typeof e.after !== 'object') return false;
       for (var q = 0; q < 2; q++){ var st = q ? e.after : e.before; if ('~r' in st){ if (typeof st['~r'] !== 'string') return false; var rr = JSON.parse(st['~r']); if (!rr || typeof rr !== 'object') return false; }
-        for (var kk in st) if (kk !== '~r' && (typeof st[kk] !== 'number' || !isFinite(st[kk]))) return false; }
+        if ('~c' in st){ if (typeof st['~c'] !== 'string') return false; var cc = JSON.parse(st['~c']); if (!cc || typeof cc !== 'object') return false; }
+        for (var kk in st) if (kk.charAt(0) !== '~' && (typeof st[kk] !== 'number' || !isFinite(st[kk]))) return false; }
       return true; };
     var hp = +o.p; if (!o.h.every(okE) || !(hp >= 0 && hp <= o.h.length) || hp !== Math.floor(hp)){ localStorage.removeItem(HKEY); return; }   // round 47b: a broken history is dropped
     HIST = o.h.slice(-100); HPOS = Math.max(0, Math.min(HIST.length, hp - (o.h.length - HIST.length)));
@@ -2831,13 +2924,132 @@ function tlDraw(){
     if (o.val.dataset.k !== vt + off){ o.val.dataset.k = vt + off; o.val.textContent = ''; if (off){ var w_ = document.createElement('b'); w_.textContent = '!'; o.val.appendChild(w_); } o.val.appendChild(document.createTextNode(vt)); }
   });
   if (tlTxt && planParts.text && tlTxt.textContent !== planParts.text.textContent) tlTxt.textContent = planParts.text.textContent;
-  tlStatus(); tlHeadPos();
+  tlStatus(); tlHeadPos(); cutDraw();
 }
-try { document.body.tabIndex = -1; } catch (er) {}
+if (!EMB) try { document.body.tabIndex = -1; } catch (er) {}
 tlBuild();
 (TL_MQ.addEventListener ? TL_MQ.addEventListener('change', tlPlace) : TL_MQ.addListener(tlPlace));
 window.addEventListener('resize', tlHeadPos);
 tlPlace();
+// ---------------------------------------------------------------- round 51: cut flags, buttons, "Ausschnitt ansehen"
+var cutEl = null, cutBand = null, cutLA = null, cutLB = null, cutFA = null, cutFB = null, cutKey = '',
+    cutBtn = document.getElementById('cutBtn'), cutRep = document.getElementById('cutRep'), cutView = document.getElementById('cutView'),
+    cutTxt = document.getElementById('cutTxt'), cutFade = document.getElementById('cutFade');
+function cutBuild(){
+  cutEl = document.createElement('div'); cutEl.className = 'tlcut'; cutEl.id = 'tlCut'; cutEl.hidden = true;
+  cutBand = document.createElement('div'); cutBand.className = 'tlcband';
+  cutLA = document.createElement('div'); cutLA.className = 'tlcline'; cutLB = document.createElement('div'); cutLB.className = 'tlcline';
+  cutFA = document.createElement('div'); cutFA.className = 'tlcflag a'; cutFA.id = 'tlCutA'; cutFA.textContent = 'Start'; cutFA.title = 'Ausschnitt Start (Shift+I) \u00b7 ziehen';
+  cutFB = document.createElement('div'); cutFB.className = 'tlcflag b'; cutFB.id = 'tlCutB'; cutFB.textContent = 'Ende'; cutFB.title = 'Ausschnitt Ende (Shift+O) \u00b7 ziehen';
+  [cutBand, cutLA, cutLB, cutFA, cutFB].forEach(function(x){ cutEl.appendChild(x); });
+  tlGrid.appendChild(cutEl);
+  cutDrag(cutFA, 'a'); cutDrag(cutFB, 'b');
+}
+function cutDraw(){
+  if (!CUT || !cutBtn) return;
+  var on = !!CUT.on && CUT.a !== null, wide = tlOn(), key = on + ':' + CUT.a + ':' + CUT.b + ':' + CUT.rep + ':' + (wide ? tlTE().toFixed(4) : '-') + ':' + !!VIEW;
+  if (key === cutKey) return; cutKey = key;
+  cutBtn.classList.toggle('on', on); cutBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  cutRep.hidden = !on; cutView.hidden = !on;
+  cutRep.classList.toggle('on', on && CUT.rep); cutRep.setAttribute('aria-pressed', on && CUT.rep ? 'true' : 'false');
+  cutView.textContent = VIEW ? 'Ausschnitt l\u00e4uft' : 'Ausschnitt ansehen';
+  var tt = on ? 'Ausschnitt ' + cutNum(CUT.a) + '\u2013' + cutNum(CUT.b) + ' s: nur dieser Teil l\u00e4uft im Startscreen der App' : '';
+  if (cutTxt.textContent !== tt){ cutTxt.textContent = tt; cutTxt.title = tt; }
+  if (!cutEl) return;
+  cutEl.hidden = !(on && wide);
+  if (on && wide){ var xa = tlX(CUT.a), xb = tlX(CUT.b);
+    cutBand.style.left = xa + '%'; cutBand.style.width = Math.max(0, xb - xa) + '%';
+    cutLA.style.left = xa + '%'; cutLB.style.left = xb + '%'; cutFA.style.left = xa + '%'; cutFB.style.left = xb + '%'; }
+}
+function cutStep(label, fn){ var before = histSnap(); fn(); cutSave(); cutKey = ''; cutDraw(); histBase = before; histEnd(label); }
+function cutToggle(){
+  cutStep(CUT.on ? 'Ausschnitt aus' : 'Ausschnitt an', function(){
+    if (CUT.on){ CUT.on = false; return; }
+    if (CUT.a === null || CUT.b === null){ CUT.a = 0; CUT.b = TEF(); }   // first switch-on: the whole film
+    CUT.on = true; cutFix('b');
+  });
+  markNote(CUT.on ? 'Ausschnitt an \u00b7 ' + cutNum(CUT.a) + '\u2013' + cutNum(CUT.b) + ' s' : 'Ausschnitt aus');
+}
+function cutSetAt(side, t){
+  cutStep(side === 'a' ? 'Ausschnitt Start gesetzt' : 'Ausschnitt Ende gesetzt', function(){
+    if (CUT.a === null || CUT.b === null || !CUT.on){ if (CUT.a === null || CUT.b === null){ CUT.a = 0; CUT.b = TEF(); } CUT.on = true; }
+    CUT[side] = t; cutFix(side);
+  });
+  markNote(side === 'a' ? 'Ausschnitt Start ' + cutNum(CUT.a) + ' s' : 'Ausschnitt Ende ' + cutNum(CUT.b) + ' s');
+}
+// a flag: dragged with the mouse (horizontal only, no snapping); the film shows the frame at the flag, then the playhead goes back
+function cutDrag(el, side){
+  el.addEventListener('pointerdown', function(e){
+    if (e.button !== 0) return;
+    e.preventDefault(); e.stopPropagation(); try { el.setPointerCapture(e.pointerId); } catch (er) {}
+    var r = tlRul.getBoundingClientRect(), te = tlTE(), c0 = cur, p0 = playing, before = histSnap(), moved = false;
+    if (playing) pause();
+    function mv(ev){
+      var t = Math.max(0, Math.min(1, (ev.clientX - r.left) / Math.max(1, r.width))) * te;
+      if (side === 'a') CUT.a = Math.max(0, Math.min(t, CUT.b - CUT_MIN)); else CUT.b = Math.min(TEF(), Math.max(t, CUT.a + CUT_MIN));
+      moved = true; cutDraw(); seek(CUT[side]);
+    }
+    function up(){
+      el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.removeEventListener('lostpointercapture', up);
+      seek(c0); if (p0) play(undefined, true);
+      if (moved){ cutSave(); histBase = before; histEnd('Ausschnitt verschoben'); }
+    }
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+  });
+}
+// "Ausschnitt ansehen" and the embed mode: from a to b at tempo 1; a > 0 fades in from #0B1120 (0.3 s); rep = again and again
+var VIEW = null, VIEW_LOG = { first: null, last: null, wraps: 0, wrapTo: [], ends: 0 };
+function viewFadeSet(){ if (!cutFade) return; var o = VIEW && VIEW.fade ? Math.max(0, Math.min(1, 1 - (cur - VIEW.a) / 0.3)) : 0; cutFade.style.opacity = o.toFixed(3); }
+function viewStart(a, b, rep){
+  cancelAnimationFrame(raf);
+  VIEW = { a: a, b: b, rep: !!rep, fade: a > 1e-9 };
+  VIEW_LOG = { first: a, last: a, wraps: 0, wrapTo: [], ends: 0 };
+  cur = a; viewFadeSet(); render(cur); playing = true; anchor(); raf = requestAnimationFrame(frame); ui();
+}
+function viewFrame(now){
+  var V = VIEW, raw = curAnchor + Math.max(0, now - t0wall) / 1000;   // tempo 1, whatever the speed button says
+  if (raw >= V.b){
+    if (V.rep && V.b - V.a > 1e-6){ cur = V.a + ((raw - V.b) % (V.b - V.a)); t0wall = now; curAnchor = cur; VIEW_LOG.wraps++; if (VIEW_LOG.wrapTo.length < 20) VIEW_LOG.wrapTo.push(cur); }
+    else { cur = V.b; viewFadeSet(); render(cur); VIEW_LOG.last = cur; VIEW_LOG.ends++; VIEW = null; playing = false; viewFadeSet(); ui();
+      if (EMB) try { parent.postMessage({ cloudIntro: 'end' }, '*'); } catch (e) {}
+      return; }
+  } else cur = raw;
+  viewFadeSet(); render(cur); VIEW_LOG.last = cur; ui();
+  if (playing) raf = requestAnimationFrame(frame);
+}
+function viewStop(){ if (!VIEW) return; VIEW = null; viewFadeSet(); pause(); }
+if (!EMB){
+  cutBuild();
+  cutBtn.addEventListener('click', cutToggle);
+  cutRep.addEventListener('click', function(){ cutStep(CUT.rep ? 'wiederholen aus' : 'wiederholen an', function(){ CUT.rep = !CUT.rep; }); });
+  cutView.addEventListener('click', function(){ if (CUT.on && CUT.a !== null) viewStart(CUT.a, CUT.b, CUT.rep); });
+  if (cutLoadMsg){ histMsg = cutLoadMsg; histMsgUntil = performance.now() + 4000; clearTimeout(histMsgT); histMsgT = setTimeout(tlStatus, 4010); }
+  cutDraw();
+}
+Object.defineProperty(window.__cloud, 'cut', { get: function(){ return { on: !!CUT.on, a: CUT.a, b: CUT.b, rep: !!CUT.rep, line: cutLine() }; } });
+Object.defineProperty(window.__cloud, 'view', { get: function(){ return { active: !!VIEW, first: VIEW_LOG.first, last: VIEW_LOG.last, wraps: VIEW_LOG.wraps, wrapTo: VIEW_LOG.wrapTo.slice(), ends: VIEW_LOG.ends, cur: cur }; } });
+window.__cloud.copyLine = function(){ return pLine(); };
+// embed mode: the values line (string as "Werte kopieren", or an object), then the cut; Ende= and unknown keys are ignored
+function embVals(v){
+  var o = {};
+  if (typeof v === 'string') v.split(/[;\n]/).forEach(function(p){ var m = /^\s*([A-Za-z]\w*)\s*=\s*(-?[\d.,]+)\s*$/.exec(p); if (m){ var x = +m[2].replace(',', '.'); if (isFinite(x)) o[m[1]] = x; } });
+  else if (v && typeof v === 'object') for (var k in v) if (Object.prototype.hasOwnProperty.call(v, k) && v[k] !== null && v[k] !== '' && isFinite(+v[k])) o[k] = +v[k];
+  var c = { von: o.von, bis: o.bis, rep: o.schleife === 1 };
+  delete o.von; delete o.bis; delete o.schleife; delete o.Ende;
+  return { p: o, c: c };
+}
+function embStart(){
+  try {
+    if (!window.WebGLRenderingContext || !renderer || !renderer.getContext()) throw new Error('kein WebGL');
+    var ev = embVals(window.INTRO_VALS);
+    if (Object.keys(ev.p).length) setParams(ev.p);
+    var e = TEF(), a = isFinite(ev.c.von) ? Math.max(0, Math.min(e, ev.c.von)) : 0, b = isFinite(ev.c.bis) ? Math.max(0, Math.min(e, ev.c.bis)) : e;
+    if (b - a < CUT_MIN){ b = Math.min(e, a + CUT_MIN); a = Math.max(0, Math.min(a, b - CUT_MIN)); }
+    if (reduce){ seek(b); try { parent.postMessage({ cloudIntro: 'start', end: 0 }, '*'); } catch (e2) {} return; }
+    try { parent.postMessage({ cloudIntro: 'start', end: ev.c.rep ? null : Math.round((b - a) * 1e6) / 1e6 }, '*'); } catch (e3) {}
+    viewStart(a, b, ev.c.rep);
+  } catch (er) { if (window.__introFail) window.__introFail(); else try { parent.postMessage({ cloudIntro: 'fail' }, '*'); } catch (e4) {} }
+}
 // a slider held by the pointer: one entry when it is let go; keyboard steps and buttons: one entry each (labelled)
 var histSlider = null;
 function histSliderEnd(){ if (!histSlider) return; var k = histSlider; histSlider = null; HIST_HOLD--; var pd = tlPdef(k); histEnd((pd ? pd[1] : k) + ' ge\u00e4ndert'); }
@@ -2859,7 +3071,8 @@ window.__cloud.tl = { rows: TL_DEF.map(function(d){ return d.lab; }), status: fu
 var qt = new URLSearchParams(location.search).get('t');
 var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 resize();
-if (qt !== null && !isNaN(parseFloat(qt))) seek(parseFloat(qt));
+if (EMB) embStart();
+else if (qt !== null && !isNaN(parseFloat(qt))) seek(parseFloat(qt));
 else if (reduce) seek(TEF());
 else play(0);
 })();
