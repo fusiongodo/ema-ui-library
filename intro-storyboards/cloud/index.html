@@ -225,7 +225,7 @@ body:focus{outline:none}
 .tlmk.word{background:rgba(255,241,201,0.55)}
 .tlmk.gloss{background:rgba(255,255,255,0.25)}
 .tlhead{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,0.8);pointer-events:none;z-index:3}
-.tlhead::before{content:"";position:absolute;top:1px;left:-4px;width:9px;height:9px;border-radius:50%;background:#FFF}
+.tlhead::before{content:"";position:absolute;top:16px;left:-4px;width:9px;height:9px;border-radius:50%;background:#FFF}
 .tlstatus{margin-top:4px;color:#C9D0DC;display:flex;align-items:center;gap:6px;min-height:20px}
 .tlstxt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tlsbtn{font:inherit;font-size:11px;background:none;border:0;color:#FFD27A;cursor:pointer;padding:1px 4px;flex:none;text-decoration:underline}
@@ -245,7 +245,13 @@ body:focus{outline:none}
 .tltext{color:#8C95A8;min-height:14px;line-height:1.3}
 /* round 51: the cut for the app's start screen (green flags on the ruler); its row and the flag band are always reserved */
 .row3{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--muted);height:28px}
-.cuttxt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row3{justify-content:flex-end}
+.cutnote{margin-top:4px;font-size:12px;line-height:1.35;color:#1D9E75;font-weight:600}
+.cutnote[hidden]{display:none}
+@media (min-width: 1100px){ .cutnote{display:none!important} }
+html.emb .cutnote{display:none!important}
+.tlcuts{color:#34C08F;font-weight:600}
+.tlcuts[hidden]{display:none}
 .row3 .btn[hidden]{display:none}
 .row3 .btn{padding:0 8px}
 .btn.cutb.on{color:#1D9E75;border-color:#1D9E75}
@@ -255,8 +261,8 @@ body:focus{outline:none}
 .tlcline{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#1D9E75}
 .tlcflag{position:absolute;top:0;height:14px;line-height:14px;padding:0 6px;font-size:10px;font-weight:600;color:#FFF;background:#1D9E75;white-space:nowrap;
   cursor:ew-resize;touch-action:none;pointer-events:auto;box-sizing:border-box}
-.tlcflag.a{border-radius:0 3px 3px 0}
-.tlcflag.b{border-radius:3px 0 0 3px;transform:translateX(-100%)}
+.tlcflag.r{border-radius:0 3px 3px 0}
+.tlcflag.l{border-radius:3px 0 0 3px}
 .cutfade{position:absolute;left:0;top:0;right:0;bottom:0;background:#0B1120;opacity:0;pointer-events:none;z-index:5}
 /* round 51: embed mode: the film only, filling the frame (cover, centred) */
 html.emb, html.emb body{background:#0B1120!important;overflow:hidden!important;height:100%;margin:0!important;padding:0!important}
@@ -287,9 +293,9 @@ html.emb .stage{position:fixed;left:50%;top:50%;width:max(100vw, calc(100vh * 39
       <span class="r2btns"><button class="btn loopb" id="loopBtn" aria-pressed="false">Schleife</button><button class="btn again" id="again" hidden>Noch mal</button></span>
     </div>
     <div class="row2 row3">
-      <span class="cuttxt" id="cutTxt"></span>
       <span class="r2btns"><button class="btn cutb" id="cutBtn" aria-pressed="false" title="Ausschnitt: nur dieser Teil l&auml;uft im Startscreen der App">Ausschnitt</button><button class="btn cutb" id="cutRep" aria-pressed="false" hidden>wiederholen</button><button class="btn" id="cutView" hidden>Ausschnitt ansehen</button></span>
     </div>
+    <div class="cutnote" id="cutNote" hidden></div>
     </div>
     <div class="side">
     <details class="panel" id="panel" open>
@@ -2299,10 +2305,24 @@ function loopEndCheck(){ if (!LOOP || !LOOP.on) return; var e = TEF() + 1e-9;
 // round 51: the cut ("Ausschnitt") for the app's start screen: two flags (film times like marks), stored per viewer,
 // every change is a step in the undo history ('~c' in the snapshot). Off by default; the first switch-on takes the whole film.
 var CKEY = 'cloud.cut.v1', CUT = { on: false, a: null, b: null, rep: false }, CUT_MIN = 0.2, cutLoadMsg = '';
+// round 51b: nonsense values (embed line and loading): a > b swaps, both into 0..film end; shorter than CUT_MIN or no numbers = whole film (null)
+function cutSane(a, b, e){
+  var ha = a !== undefined && a !== null, hb = b !== undefined && b !== null;
+  if ((ha && (typeof a !== 'number' || !isFinite(a))) || (hb && (typeof b !== 'number' || !isFinite(b)))) return null;
+  var A = ha ? a : 0, B = hb ? b : e; if (A > B){ var x = A; A = B; B = x; }
+  A = Math.max(0, Math.min(e, A)); B = Math.max(0, Math.min(e, B));
+  return B - A < CUT_MIN - 1e-9 ? null : [A, B];
+}
 try { var cSaved = JSON.parse(localStorage.getItem(CKEY) || 'null');
-  if (cSaved && typeof cSaved === 'object'){ var ca_ = +cSaved.a, cb_ = +cSaved.b;
-    if (cSaved.a !== null && cSaved.b !== null && isFinite(ca_) && isFinite(cb_) && cb_ - ca_ >= CUT_MIN - 1e-9 && ca_ >= 0){ CUT.a = ca_; CUT.b = cb_; CUT.on = !!cSaved.on; }
+  if (cSaved && typeof cSaved === 'object'){
+    if (cSaved.a !== null && cSaved.b !== null && cSaved.a !== undefined && cSaved.b !== undefined){
+      var cz_ = cutSane(cSaved.a, cSaved.b, TEF());
+      if (!cz_){ cz_ = [0, TEF()]; if (cSaved.on) cutLoadMsg = 'Gespeicherter Ausschnitt war ung\u00fcltig: ganzer Film'; }
+      CUT.a = cz_[0]; CUT.b = cz_[1]; CUT.on = !!cSaved.on;
+      if (Math.abs(CUT.a - cSaved.a) > 1e-9 || Math.abs(CUT.b - cSaved.b) > 1e-9) cutSave0();
+    }
     CUT.rep = !!cSaved.rep; } } catch (er) {}
+function cutSave0(){ try { localStorage.setItem(CKEY, JSON.stringify(CUT)); } catch (er) {} }
 function cutSave(){ try { localStorage.setItem(CKEY, JSON.stringify(CUT)); } catch (er) {} }
 function cutNum(v){ return (+v).toFixed(2).replace('.', ','); }
 function cutDesc(str){ var c = null; try { c = JSON.parse(str); } catch (e) {} if (!c) return 'Ausschnitt';
@@ -2327,7 +2347,7 @@ function cutEndCheck(){
   return msg;
 }
 function cutLine(){ return CUT && CUT.on && CUT.a !== null ? '; von=' + CUT.a.toFixed(2) + '; bis=' + CUT.b.toFixed(2) + (CUT.rep ? '; schleife=1' : '') : ''; }
-cutLoadMsg = cutEndCheck();
+cutLoadMsg = cutEndCheck() || cutLoadMsg;
 function loopFix(fixed){   // swap, then keep LOOP_MIN (the side just set stays where it is if possible)
   var a = LOOP.a, b = LOOP.b;
   if (a !== null && b !== null && b < a){ LOOP.a = b; LOOP.b = a; a = LOOP.a; b = LOOP.b; fixed = fixed === 'a' ? 'b' : 'a'; }
@@ -2463,7 +2483,7 @@ if (EMB) stage.removeAttribute('tabindex');
 else stage.addEventListener('pointerdown', function(){ try { stage.focus({ preventScroll: true }); } catch (er) { stage.focus(); } });
 if (!EMB && document.body && document.body.tabIndex < 0 && !document.body.hasAttribute('tabindex')) document.body.setAttribute('tabindex', '-1');   // round 47: the page root can take the focus
 document.addEventListener('pointerdown', function(e){
-  if (VIEW) viewStop();   // round 51: a click ends "Ausschnitt ansehen"
+  if (VIEW){ viewStop(); if (e.target && e.target.closest && e.target.closest('#cutView')) cutViewSkip = performance.now(); }   // round 51: a click ends "Ausschnitt ansehen" (51b: also on its own button)
   try { window.focus(); } catch (er) {}
   if (typeof histMsgUntil !== 'undefined' && histMsgUntil){ histMsgUntil = 0; if (typeof tlStatus === 'function') tlStatus(); }   // round 49c: the undo message gives way at once
   // keys (Cmd+Z, space, I / O / L) must reach this document: a press on anything that does not take focus itself
@@ -2923,7 +2943,8 @@ function tlDraw(){
     var vt = tlNum(s[0]) + ' \u2013 ' + tlNum(s[1]) + ' s';
     if (o.val.dataset.k !== vt + off){ o.val.dataset.k = vt + off; o.val.textContent = ''; if (off){ var w_ = document.createElement('b'); w_.textContent = '!'; o.val.appendChild(w_); } o.val.appendChild(document.createTextNode(vt)); }
   });
-  if (tlTxt && planParts.text && tlTxt.textContent !== planParts.text.textContent) tlTxt.textContent = planParts.text.textContent;
+  if (tlTxt && !planS){ tlTxt.textContent = ''; cutS = document.createElement('span'); cutS.className = 'tlcuts'; cutS.id = 'tlCutText'; cutS.hidden = true; planS = document.createElement('span'); tlTxt.appendChild(cutS); tlTxt.appendChild(planS); cutKey = ''; }
+  if (planS && planParts.text && planS.textContent !== planParts.text.textContent) planS.textContent = planParts.text.textContent;
   tlStatus(); tlHeadPos(); cutDraw();
 }
 if (!EMB) try { document.body.tabIndex = -1; } catch (er) {}
@@ -2934,7 +2955,7 @@ tlPlace();
 // ---------------------------------------------------------------- round 51: cut flags, buttons, "Ausschnitt ansehen"
 var cutEl = null, cutBand = null, cutLA = null, cutLB = null, cutFA = null, cutFB = null, cutKey = '',
     cutBtn = document.getElementById('cutBtn'), cutRep = document.getElementById('cutRep'), cutView = document.getElementById('cutView'),
-    cutTxt = document.getElementById('cutTxt'), cutFade = document.getElementById('cutFade');
+    cutNote = document.getElementById('cutNote'), cutFade = document.getElementById('cutFade'), cutViewSkip = 0, cutS, planS;
 function cutBuild(){
   cutEl = document.createElement('div'); cutEl.className = 'tlcut'; cutEl.id = 'tlCut'; cutEl.hidden = true;
   cutBand = document.createElement('div'); cutBand.className = 'tlcband';
@@ -2947,19 +2968,29 @@ function cutBuild(){
 }
 function cutDraw(){
   if (!CUT || !cutBtn) return;
-  var on = !!CUT.on && CUT.a !== null, wide = tlOn(), key = on + ':' + CUT.a + ':' + CUT.b + ':' + CUT.rep + ':' + (wide ? tlTE().toFixed(4) : '-') + ':' + !!VIEW;
+  var on = !!CUT.on && CUT.a !== null, wide = tlOn(), key = on + ':' + CUT.a + ':' + CUT.b + ':' + CUT.rep + ':' + (wide ? tlTE().toFixed(4) + ':' + (cutEl ? cutEl.clientWidth : 0) : '-') + ':' + !!VIEW;
   if (key === cutKey) return; cutKey = key;
   cutBtn.classList.toggle('on', on); cutBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
   cutRep.hidden = !on; cutView.hidden = !on;
   cutRep.classList.toggle('on', on && CUT.rep); cutRep.setAttribute('aria-pressed', on && CUT.rep ? 'true' : 'false');
   cutView.textContent = VIEW ? 'Ausschnitt l\u00e4uft' : 'Ausschnitt ansehen';
-  var tt = on ? 'Ausschnitt ' + cutNum(CUT.a) + '\u2013' + cutNum(CUT.b) + ' s: nur dieser Teil l\u00e4uft im Startscreen der App' : '';
-  if (cutTxt.textContent !== tt){ cutTxt.textContent = tt; cutTxt.title = tt; }
+  var tt = on ? 'Ausschnitt ' + cutNum(CUT.a) + '\u2013' + cutNum(CUT.b) + ' s (' + cutNum(CUT.b - CUT.a) + ' s): nur dieser Teil l\u00e4uft im Startscreen der App. Werte kopieren nimmt ihn mit.' : '';
+  if (cutNote.textContent !== tt) cutNote.textContent = tt; cutNote.hidden = !on;
+  if (cutS){ if (cutS.textContent !== (tt ? tt + ' ' : '')) cutS.textContent = tt ? tt + ' ' : ''; cutS.hidden = !on; }
   if (!cutEl) return;
   cutEl.hidden = !(on && wide);
   if (on && wide){ var xa = tlX(CUT.a), xb = tlX(CUT.b);
     cutBand.style.left = xa + '%'; cutBand.style.width = Math.max(0, xb - xa) + '%';
-    cutLA.style.left = xa + '%'; cutLB.style.left = xb + '%'; cutFA.style.left = xa + '%'; cutFB.style.left = xb + '%'; }
+    cutLA.style.left = xa + '%'; cutLB.style.left = xb + '%';
+    // pennants: Start to the right, Ende to the left; too little room between them: outwards; at the ruler edge: inwards
+    var W = cutEl.clientWidth, wa = cutFA.getBoundingClientRect().width + 2, wb = cutFB.getBoundingClientRect().width, pa = xa / 100 * W, pb = xb / 100 * W, la, lb, da = 'r', db = 'l';
+    if (pb - pa >= wa + wb){ la = pa; lb = pb - wb; }
+    else { da = 'l'; db = 'r'; la = pa - wa; lb = pb;
+      if (la < 0){ da = 'r'; la = pa; lb = Math.max(lb, la + wa); }
+      if (lb + wb > W){ db = 'l'; lb = Math.min(pb - wb, W - wb); la = Math.min(la, lb - wa); } }
+    la = Math.max(0, Math.min(W - wa - wb, la)); lb = Math.max(la + wa, Math.min(W - wb, lb));
+    cutFA.style.left = la.toFixed(1) + 'px'; cutFB.style.left = lb.toFixed(1) + 'px';
+    cutFA.className = 'tlcflag ' + da; cutFB.className = 'tlcflag ' + db; }
 }
 function cutStep(label, fn){ var before = histSnap(); fn(); cutSave(); cutKey = ''; cutDraw(); histBase = before; histEnd(label); }
 function cutToggle(){
@@ -2982,10 +3013,10 @@ function cutDrag(el, side){
   el.addEventListener('pointerdown', function(e){
     if (e.button !== 0) return;
     e.preventDefault(); e.stopPropagation(); try { el.setPointerCapture(e.pointerId); } catch (er) {}
-    var r = tlRul.getBoundingClientRect(), te = tlTE(), c0 = cur, p0 = playing, before = histSnap(), moved = false;
+    var r = tlRul.getBoundingClientRect(), te = tlTE(), c0 = cur, p0 = playing, before = histSnap(), moved = false, x0 = e.clientX, v0 = CUT[side];
     if (playing) pause();
     function mv(ev){
-      var t = Math.max(0, Math.min(1, (ev.clientX - r.left) / Math.max(1, r.width))) * te;
+      var t = Math.max(0, Math.min(te, v0 + (ev.clientX - x0) / Math.max(1, r.width) * te));
       if (side === 'a') CUT.a = Math.max(0, Math.min(t, CUT.b - CUT_MIN)); else CUT.b = Math.min(TEF(), Math.max(t, CUT.a + CUT_MIN));
       moved = true; cutDraw(); seek(CUT[side]);
     }
@@ -3022,7 +3053,8 @@ if (!EMB){
   cutBuild();
   cutBtn.addEventListener('click', cutToggle);
   cutRep.addEventListener('click', function(){ cutStep(CUT.rep ? 'wiederholen aus' : 'wiederholen an', function(){ CUT.rep = !CUT.rep; }); });
-  cutView.addEventListener('click', function(){ if (CUT.on && CUT.a !== null) viewStart(CUT.a, CUT.b, CUT.rep); });
+  cutView.addEventListener('click', function(){ if (performance.now() - cutViewSkip < 1500){ cutViewSkip = 0; return; } if (VIEW){ viewStop(); return; } if (CUT.on && CUT.a !== null) viewStart(CUT.a, CUT.b, CUT.rep); });
+  window.addEventListener('resize', function(){ cutKey = ''; cutDraw(); });
   if (cutLoadMsg){ histMsg = cutLoadMsg; histMsgUntil = performance.now() + 4000; clearTimeout(histMsgT); histMsgT = setTimeout(tlStatus, 4010); }
   cutDraw();
 }
@@ -3031,10 +3063,12 @@ Object.defineProperty(window.__cloud, 'view', { get: function(){ return { active
 window.__cloud.copyLine = function(){ return pLine(); };
 // embed mode: the values line (string as "Werte kopieren", or an object), then the cut; Ende= and unknown keys are ignored
 function embVals(v){
-  var o = {};
-  if (typeof v === 'string') v.split(/[;\n]/).forEach(function(p){ var m = /^\s*([A-Za-z]\w*)\s*=\s*(-?[\d.,]+)\s*$/.exec(p); if (m){ var x = +m[2].replace(',', '.'); if (isFinite(x)) o[m[1]] = x; } });
-  else if (v && typeof v === 'object') for (var k in v) if (Object.prototype.hasOwnProperty.call(v, k) && v[k] !== null && v[k] !== '' && isFinite(+v[k])) o[k] = +v[k];
-  var c = { von: o.von, bis: o.bis, rep: o.schleife === 1 };
+  var o = {}, bad = false;   // round 51b: von / bis given but no number = whole film
+  if (typeof v === 'string') v.split(/[;\n]/).forEach(function(p){ var m = /^\s*([A-Za-z]\w*)\s*=\s*(.*?)\s*$/.exec(p); if (!m) return;
+    var x = /^-?[\d.,]+$/.test(m[2]) ? +m[2].replace(',', '.') : NaN; if (isFinite(x)) o[m[1]] = x; else if (m[1] === 'von' || m[1] === 'bis') bad = true; });
+  else if (v && typeof v === 'object') for (var k in v) if (Object.prototype.hasOwnProperty.call(v, k)){
+    var y = v[k] === null || v[k] === '' || typeof v[k] === 'boolean' ? NaN : +v[k]; if (isFinite(y)) o[k] = y; else if (k === 'von' || k === 'bis') bad = true; }
+  var c = { von: o.von, bis: o.bis, rep: o.schleife === 1, bad: bad };
   delete o.von; delete o.bis; delete o.schleife; delete o.Ende;
   return { p: o, c: c };
 }
@@ -3043,8 +3077,7 @@ function embStart(){
     if (!window.WebGLRenderingContext || !renderer || !renderer.getContext()) throw new Error('kein WebGL');
     var ev = embVals(window.INTRO_VALS);
     if (Object.keys(ev.p).length) setParams(ev.p);
-    var e = TEF(), a = isFinite(ev.c.von) ? Math.max(0, Math.min(e, ev.c.von)) : 0, b = isFinite(ev.c.bis) ? Math.max(0, Math.min(e, ev.c.bis)) : e;
-    if (b - a < CUT_MIN){ b = Math.min(e, a + CUT_MIN); a = Math.max(0, Math.min(a, b - CUT_MIN)); }
+    var e = TEF(), cz = ev.c.bad ? null : cutSane(ev.c.von, ev.c.bis, e), a = cz ? cz[0] : 0, b = cz ? cz[1] : e;
     if (reduce){ seek(b); try { parent.postMessage({ cloudIntro: 'start', end: 0 }, '*'); } catch (e2) {} return; }
     try { parent.postMessage({ cloudIntro: 'start', end: ev.c.rep ? null : Math.round((b - a) * 1e6) / 1e6 }, '*'); } catch (e3) {}
     viewStart(a, b, ev.c.rep);

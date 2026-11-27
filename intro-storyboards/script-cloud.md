@@ -598,3 +598,7 @@ Alex wants only a part of the film on the start screen of the app prototype (e.g
 - Editor: button "Ausschnitt", two green flags "Start" / "Ende" on the ruler (draggable; Shift+I / Shift+O set them at the playhead), switch "wiederholen", button "Ausschnitt ansehen". "Werte kopieren" appends `von=…; bis=…` and `schleife=1`. The loop (I/O/L) stays separate.
 - Embed mode (`window.INTRO_EMBED = true` before load, `window.INTRO_VALS` = values line): no controls, no localStorage, stage fills the frame, 0.3 s fade-in from #0B1120 when the clip does not start at 0, messages to the parent `{cloudIntro:'start', end}`, `'end'`, `'fail'`; reduced motion shows the last frame. The prototype's build can drop its four string patches and read this file directly.
 - For the other session: splash.js treats `end: null` as finite (isFinite(null) is true) and would fade out after 3 s with `schleife=1`.
+
+### Round 51b (27 Nov): reviewer rejected round 51
+
+Found by the reviewer: the sentence explaining "Ausschnitt" was cut off; a flag covered the knob of the playhead. Fixed: the sentence is the first, green sentence under the timeline; flags have their own strip at the top of the ruler and only the pennant can be grabbed; pennants flip outwards when start and end are close; the button stops a running preview; nonsense values (swapped, outside the film, not numbers) are swapped, clamped, or fall back to the whole film.
