@@ -9,3 +9,14 @@
      and today. */
 const HEALTH_TABTO = {"Check-ins":"checkins/overview-health", Today:"today/home-health", Insights:"insights/home-health-on"};
 const HEALTH_STEPS = [430,470,730,270,300,420,460,470,440,440,470,690,290,240,390,430,490,760,320,270,null,420,460,670,300,340,440,950];
+/* HEALTH_USUAL: the four measures as `usual` tiles, the same numbers wherever they are drawn (checkins/overview-health and the
+   "Apple Health" section of insights/home-health-on). Sleep in minutes; resting heart rate and HRV slightly up / down on the
+   two days after 9, 18, 24, 30 Oct (see checkins/overview-health). */
+const HEALTH_USUAL = [
+  {t:"usual", l:"Steps", v:"950", sub:"today so far", word:"higher than your usual", mark:true, band:[300,500], go:"health/steps", series:HEALTH_STEPS},
+  {t:"usual", l:"Sleep", v:"7 h 10", sub:"last night", word:"as usual", band:[410,460],
+    series:[436,421,398,404,447,452,428,415,433,441,458,432,397,388,426,449,437,402,419,455,434,412,446,393,410,438,429,430]},
+  {t:"usual", l:"Resting heart rate", v:"61", sub:"bpm", word:"as usual", band:[58,63],
+    series:[60,61,60,64,65,61,60,59,61,60,62,61,65,64,60,59,61,62,66,64,60,61,59,60,65,63,61,61]},
+  {t:"usual", l:"Heart rate variability", v:"41", sub:"ms", word:"as usual", band:[38,46],
+    series:[43,42,44,36,34,41,44,45,42,42,43,42,35,37,44,46,42,41,33,36,42,43,45,42,36,38,44,41]}];

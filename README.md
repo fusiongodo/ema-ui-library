@@ -30,6 +30,15 @@ Navigation is in-memory (a stack of screen ids), not the URL: no hash changes, n
 
 `./bundle.sh` writes everything into one page fragment, `.dist/ema-wireframes.html`, for sharing / phone review.
 
+## Style variants
+Design experiments are switchable in Play: from 1000 px window width a small **Styles** panel left of the phone lists the options for what is on screen; a click redraws the screen in place (no reload, no intro), and the choice is kept in `localStorage` (`variant:<key>`).
+1. Register once, in the file that draws it: `(window.VARIANTS = window.VARIANTS || []).push({ key:"emb", theme:"studio", area:"Protocols", label:"Morning / Noon / Evening emblem", options:[["clay","Clay"],["wire","Wire"]], def:"clay" })`. `theme` and `area` (a string or a list) are optional; without them the option shows everywhere. It appears in the panel only where its theme and the area of a screen on the stage match.
+2. Read it at render time, never at load: `window.variant("emb")` returns `?emb=…` from the URL if given (handy for links), else the stored choice, else `def`.
+3. To switch from code: `window.setVariant("emb", "wire")` (stores, drops a `?emb=` from the URL, redraws). Registry and functions: `lib/variants.js`; panel: `stylesPanel()` in `lib/play.js`, `lib/variants.css`.
+4. **Concept switch** (key `concept`, global, first in the panel): "Stand 26.11." = the prototype as it was; "Vorschlag" = the proposal in `screens/v2/*.js`. A `V2({...})` with the id of an existing screen replaces it while the switch says Vorschlag (`byId` in `lib/render.js`); ids `v2/…` exist only there. New widget `{t:"illus"}`: grey placeholder frame "Illustration (later)".
+
+**Copy as image** (end of the Styles panel): `Copy screen` puts one PNG (2× pixels) of the screen on stage into the clipboard at its full scroll height, frame, status bar and tab bar included, in the current theme and variants; with a sheet open: the dimmed page as seen plus the sheet in full. `Copy all tabs` = the five tab roots side by side (Today, Protocols, Chat = the mic sheet over Today, Insights, Sharing; the tab bar's targets of the page on stage, so trial states and the concept switch count), each at full height and named above. Drawn from an offscreen copy of the phone (the live one is not touched) by html-to-image 1.11.11, loaded from cdnjs on first use (needs a connection). Where the clipboard is refused (an iframe without permission) the PNG is downloaded instead; the toast says so. Code: `copy()` in `lib/play.js`, styles in `lib/variants.css`.
+
 ## Add a screen
 1. Copy an existing file in `screens/<area>/`, change `id`, `title`, `status`, `w`.
 2. Add one `<script src="screens/<area>/<name>.js">` line at the bottom of `wireframes.html`.
@@ -92,6 +101,15 @@ The manual way and the voice agent end in the same overview: one **review card**
 - `chips` with `quiet:true`: small actions spread across one line (the listening layer's "Ask me instead" and ×); a chip without `go` is plain text ("1 of 2").
 
 **Voice model.** Speak first, a conversation only when needed. One agent, two doors: the mic in the tab bar (global) opens the half-height listening layer over the current page (`voice/listen`), works out what was meant and shows compact draft cards (`voice/drafts`); a mic inside a form (local) fills that form: in Add protocol it opens a listening sheet where the card builds up while you speak (`protocols/add-listen` → `add-review-heard`), in the check-in it fills the sliders directly (`checkins/entry-heard-all`). Saving one draft returns to the drafts with that card ticked (`voice/drafts-1`, `-2`); "Confirm all" stays. Either way the result is the overview of the manual way. `voice/voice` is the earlier full-page idea, kept in the Library, no longer linked.
+
+## Chat and Share (25 Nov 2026)
+Tab bar (idea set): Today · Protocols · 🎙 · Insights · Share; keys 1–4 = Today, Protocols, Insights, Share. Share replaced the Check-ins tab; the Check-ins screens stay, reached from Today, and their `tab:"Check-ins"` lights Today. The Share tab icon is a placeholder (CSS box + ↑, `lib/chat.css`). Area `Share` has its own world (calm blue `#dcebf2` / `#2f6f8f`).
+- The global mic opens `chat/record` (flow `chat`); "Ask by voice" on Insights still opens the listening layer `voice/listen`.
+- `voicerec`: a recording voice message, `{t:"voicerec", time:"0:03", go:"chat/thread"}` (red dot, timer counting up in Play, waveform, round Send).
+- `bubble`: a chat message, `{t:"bubble", who:"me"|"ai", l:"…", voice:"0:04", chip:true}` (`voice` = a voice message with `l` as its transcript; `chip` = a tapped quick reply).
+- `dist`: you versus others, `{t:"dist", l, n, bins:[[edge %, count], …], avg:-11, you:-18}`.
+- `composer`: the chat's input line (visual only). Screen `end:true` = opens scrolled to its end (Play).
+- The chat background is `assets/chat-bg-hiroshige.jpg`, inlined as a data URI in `lib/chat-bg.css` (`--chat-bg`), so it works from `file://` and in the bundle.
 
 ## Protocol history widgets
 - `plist`: list of protocols. `rows:[[name, sub, days, go, kids]]`. `sub` = only what isn't default (dose, slot, "day 4 of 14"). `days` = the last 14 days, today last: `x` taken, `h` smaller dose, `o` planned but skipped (ring), `.` not planned (small dot); `""` = no strip. `kids:[[name, sub, go]]` makes the row a group that unfolds (Play starts folded, Library shows it open). An "Ended" section is one group row.

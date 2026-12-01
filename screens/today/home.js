@@ -4,20 +4,20 @@ const TODAY_HOME_W = [
   {t:"tile", tone:"lilac", cta:true, h:84, l:"Check-in now", n:"Fatigue · Wellbeing · Pain · Thirst · Brain\u00a0fog", go:"checkins/entry"},
   {t:"row", items:[
     {t:"tile", tone:"white", h:84, l:"Check-ins", n:"2 of 5\nnext 14:20", go:"checkins/overview-next"},
-    {t:"tile", tone:"white", h:84, l:"Protocols", n:"As planned\nEvening next", go:"protocols/today-folds"}]},
+    {t:"tile", tone:"white", h:84, l:"Questionnaires", n:"RAND-36 today\n10 questions", go:"checkins/q-cockpit"}]},   // was Protocols (own tab); Alex, 26 Nov 2026
+  {t:"sec", l:"Play", act:"All ›", go:"play/home"},
+  {t:"row", items:[
+    {t:"tile", tone:"white", h:84, l:"Dual n-back", n:"3 min\nGame of the day", go:"play/home"},
+    {t:"tile", tone:"white", h:84, l:"Reaction", n:"1 min", go:"play/home"}]},
   {t:"fold", l:"Scores · 7 days", m:"4 scores", go:"today/home-scores-closed", spark:[
     ["Fatigue",   "6", [6,7,5,6,4,5,6]],
     ["Brain fog", "4", [4,5,5,3,4,4,4]],
     ["Pain",      "3", [3,3,2,4,3,3,3]],
     ["Wellbeing", "6", [5,4,6,5,7,6,6]]]},
-  {t:"sec", l:"Play", act:"All ›", go:"play/home"},
-  {t:"row", items:[
-    {t:"tile", tone:"white", h:84, l:"Dual n-back", n:"3 min\nGame of the day", go:"play/home"},
-    {t:"tile", tone:"white", h:84, l:"Reaction", n:"1 min", go:"play/home"}]},
 ];
 SCREENS.push({ id:"today/home", area:"Today", status:"idea", title:"Today · widget home",
   tabs:"idea", tab:"Today",
-  why:"A calm start: greeting, then the one thing that wants you now ('Check-in now', the only tinted tile), two quiet status tiles that link into their tabs, how the scores moved this week (fixed 0–10 scale, so the curves compare; a fold, open by default, a tap on its heading closes it), and a slot for the cognitive games. MOTS-C lives in the Protocols tile.",
+  why:"A calm start: greeting, then the one thing that wants you now ('Check-in now', the only tinted tile), two quiet status tiles that link into their tabs, the cognitive games right under them (Alex, 26 Nov 2026), then how the scores moved this week (fixed 0–10 scale, so the curves compare; a fold, open by default, a tap on its heading closes it).",
   w:[TODAY_HOME_HEAD, ...TODAY_HOME_W]});
 SCREENS.push({ id:"today/home-scores-closed", area:"Today", status:"idea", title:"Today · scores closed",
   tabs:"idea", tab:"Today", of:"today/home",
@@ -33,3 +33,4 @@ SCREENS.push({ id:"today/home-house-tab", area:"Today", status:"idea", title:"To
   tabs:"idea", tab:"Today", of:"today/home", house:true,
   why:"Option, not chosen (Alex, 25 Nov 2026): the Today tab with a solid house (door cut out) after a Notion-like reference, instead of the current house with roof line and chimney. Visible in Play in Studio and Wire.",
   w:[TODAY_HOME_HEAD, ...TODAY_HOME_W]});
+

@@ -1,0 +1,516 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Struktur-Dummy</title>
+<!--
+  Struktur-Dummy (neu geschrieben 26 Nov 2026, nach dem Gerüst in GOALS.md): nur Struktur, kein Design.
+  Vier Tabs (Today · Protocols · Insights · Sharing) und das Mikro. Ausgearbeitet ist bisher nur Sharing.
+  Texte im Telefon auf Englisch wie in der App, Erklärungen rechts auf Deutsch.
+  Ein Screen = ein S(...)-Aufruf unten. Blocktypen:
+    ["hero", titel, untertitel, ziel]      der eine farbige Block oben
+    ["head", text, linktext?, ziel?]       Abschnittsüberschrift, optional rechts ein Link
+    ["row", titel, untertitel, ziel, wert] Zeile (antippbar, wenn ziel); wert steht rechts
+    ["text", text]                         Hinweis in grau
+    ["box", text]                          Platzhalter (z. B. für eine Grafik)
+    ["chips", [text, …]]                   Filter, der erste ist gewählt
+    ["stats", [[zahl, wort], …]]           Zahlen nebeneinander
+    ["btn", text, ziel]                    Knopf
+    ["opts", [text, …], ziel]              Antwortmöglichkeiten
+  ziel = id eines Screens; "back" = zurück. checkLinks() in der Konsole listet kaputte Ziele.
+-->
+<style>
+:root{--bg:#f2f3f4;--box:#fff;--line:#cfd4d8;--fg:#1d2226;--mut:#6b747c;--acc:#2f6f8f;--accs:#dcebf2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,sans-serif;display:flex;gap:32px;padding:24px;justify-content:center;flex-wrap:wrap}
+#map{width:260px;font-size:14px}
+#map h1{font-size:16px;margin:0 0 4px}
+#map p{color:var(--mut);margin:0 0 14px;font-size:13px}
+#map .g{font-weight:700;margin:14px 0 4px;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+#map a{display:block;padding:3px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+#map a.on{background:var(--accs);font-weight:600}
+#map a .o{color:var(--mut);font-size:12px}
+.phone{width:375px;height:760px;background:var(--bg);border:2px solid var(--fg);border-radius:36px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.top{display:flex;align-items:center;gap:8px;padding:18px 18px 8px;min-height:56px}
+.top h2{font-size:22px;margin:0;flex:1}
+.top .ic{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--box);display:grid;place-items:center;cursor:pointer;font-size:13px;color:var(--mut)}
+.body{flex:1;overflow:auto;padding:4px 16px 90px;display:flex;flex-direction:column;gap:10px}
+.box{background:var(--box);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.go{cursor:pointer}.go:hover{border-color:var(--fg)}
+.hero{background:var(--accs);border-color:var(--acc);padding:18px 16px}
+.hero b{font-size:18px;display:block}
+.ph{color:var(--mut);text-align:center;padding:28px 14px;border-style:dashed}
+.sub{color:var(--mut);font-size:13.5px;white-space:pre-line}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row .v{font-weight:600;white-space:nowrap;margin-left:auto}
+.row .chev{color:var(--mut)}
+.head{font-weight:700;margin:8px 2px 0;font-size:14px;display:flex;justify-content:space-between}
+.head a{color:var(--acc);cursor:pointer;font-weight:600}
+.text{color:var(--mut);font-size:13.5px;padding:0 2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips span{border:1px solid var(--line);background:var(--box);border-radius:99px;padding:4px 11px;font-size:13px}
+.chips span:first-child{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.stats{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.stats .box{text-align:center;padding:10px 6px}
+.stats b{font-size:19px;display:block}
+.btn{background:var(--fg);color:var(--bg);text-align:center;border-radius:12px;padding:12px;cursor:pointer;font-weight:600}
+.bub{border-radius:16px;padding:10px 12px;max-width:85%}
+.bub.me{align-self:flex-end;background:var(--fg);color:var(--bg)}
+.bub.ai{align-self:flex-start;background:var(--box);border:1px solid var(--line)}
+.opts{display:flex;flex-direction:column;gap:6px}
+.tabs{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:center;background:var(--box);border-top:1px solid var(--line);padding:10px 8px 18px;font-size:12.5px}
+.tabs span{cursor:pointer;color:var(--mut);padding:4px 6px}
+.tabs span.on{color:var(--fg);font-weight:700}
+.tabs .mic{width:44px;height:44px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;font-size:11px;font-weight:700;padding:0}
+.sheet .top{padding-top:24px}
+#note{width:300px;font-size:13.5px;color:var(--mut)}
+#note b{color:var(--fg)}
+#note ul{padding-left:18px;margin:8px 0}
+#note li{margin-bottom:4px}
+.card{padding:0;overflow:hidden}
+.card .pic,.illus{background:repeating-linear-gradient(135deg,#e6e9ec 0 10px,#eef0f2 10px 20px);color:var(--mut);display:grid;place-items:center;font-size:12.5px;text-align:center;padding:8px}
+.card .pic{height:120px}
+.card .in{padding:12px 14px 14px}
+.card b{font-size:17px;display:block}
+.card .res{margin-top:6px;font-weight:600}
+.illus{height:150px;border-radius:14px;margin:0 -2px}
+.kick{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:8px 2px -4px}
+.we{background:#11161c;color:#fff;border-color:#11161c;padding:0 0 16px;overflow:hidden}
+.we .sky{height:110px;display:grid;place-items:center;color:#8b96a1;font-size:12.5px;background:radial-gradient(circle at 50% 50%,#2a3440 0 2px,transparent 3px) 0 0/14px 14px}
+.we b{display:block;font-size:24px;padding:0 16px}
+.we span{color:#c9d1d8;font-size:13.5px;padding:0 16px}
+.tag{align-self:flex-start;border:1.5px solid var(--acc);color:var(--acc);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.ttl b{font-size:22px;display:block}
+.para{font-size:14px;padding:0 2px}
+/* ?tall: das Telefon zeigt die ganze Seite ohne Scrollen (für Screenshots) */
+body.tall .phone{height:auto}
+body.tall .body{overflow:visible;padding-bottom:16px}
+body.tall .tabs{position:static}
+@media (max-width:760px){body{padding:12px;gap:16px}#map,#note{width:100%}.phone{width:100%;max-width:400px}}
+</style>
+
+<nav id="map"></nav>
+<div class="phone" id="ph"></div>
+<div id="note"></div>
+
+<script>
+const SCREENS = {}, ORDER = [];
+function S(id, o){ SCREENS[id] = o; ORDER.push(id); }
+
+/* ---------- Today (Give) · nur Gerüst ---------- */
+S("today", {tab:"Today", title:"Today",
+  why:"Give: was jetzt dran ist. Ein paar Sekunden am Tag. (Noch nicht ausgearbeitet, nur damit das Gerüst sichtbar ist.)",
+  b:[
+  ["hero","Check in now","5 questions · about 30 sec"],
+  ["row","Questionnaire due","FSS-9 · about 3 min"],
+  ["row","Game of the day","3 min"],
+]});
+
+/* ---------- Protocols (Manage) · nur Gerüst ---------- */
+S("protocols", {tab:"Protocols", title:"Protocols",
+  why:"Manage: was die Person nimmt und macht. Einmal einrichten, danach nur Abweichungen. (Noch nicht ausgearbeitet.) Jedes Protokoll steckt in Sharing automatisch in einer Studie, sobald mindestens 50 Leute es führen.",
+  b:[
+  ["row","Naltrexon","1 mg · 3 times a day"],
+  ["row","Magnesium","evening"],
+  ["row","Rapamycin","as needed"],
+  ["row","Selank","as needed"],
+]});
+
+/* ---------- Insights (Receive: me) · nur Gerüst ---------- */
+S("insights", {tab:"Insights", title:"Insights",
+  why:"Receive: me. Was die eigenen Daten nach Wochen zeigen, und die persönlichen Trials. Funktioniert ohne Teilen. (Noch nicht ausgearbeitet.)",
+  b:[
+  ["head","Patterns"],
+  ["row","Higher Naltrexon dose","your fatigue −18 % since 12 Oct"],
+  ["head","Trials"],
+  ["text","No trial running."],
+]});
+
+/* ---------- Sharing (Receive: all) · ausgearbeitet ---------- */
+/* Fassung 2 (26 Nov 2026): nach dem Vorbild Apple Research (refs/apple-research-appstore.png). Studien als große Karten mit Bild,
+   die Studienseite mit Bild oben, Ergebnissen nach Gruppen und „About this study“. Fassung 1 bleibt als „sharing-v1“. */
+S("sharing", {tab:"Sharing", title:"Sharing",
+  why:"Receive: all. Nach dem Skelett in GOALS.md (26 Nov 2026): eine Geschichte von oben nach unten, wir, du, was wir herausfinden. Sechs Blöcke:",
+  pts:[
+    "We: das Gemeinschaftsbild und das Zählerbrett (Menschen, Datenpunkte, Fragebögen, Protokolle).",
+    "You: dein Beitrag, als schlichte Summe. Keine Punkte, keine Serien.",
+    "New: freie Einträge des Analyse-Teams. Hier darf Data Science glänzen.",
+    "Look up: die drei Standardformate, nach Wichtigkeit. „Does it work?“ ist die Studienseite eines Mittels.",
+    "For you: Analysen zu dem, was du schon nimmst (deine Protokolle) und misst (Apple Health). Nie ein Vorschlag, etwas Neues zu nehmen.",
+    "Settings: die Teilen-Optionen wie bisher.",
+  ],
+  b:[
+  ["we","8,420 of us","share what they track. You are one of them."],
+  ["stats",[["8,420","people"],["2.1 M","data points"],["96,300","questionnaires"],["14,800","protocols"]]],
+  ["kick","You"],
+  ["head","Your contribution"],
+  ["stats",[["412","check-ins"],["18","questionnaires"],["36","games"]]],
+  ["text","Since 3 Sep. Goes into every result below, without your name."],
+  ["kick","New"],
+  ["head","From the analysis team"],
+  ["row","Rapamycin: first results","186 people · 2 days ago","new-rapamycin"],
+  ["row","Brain fog over the day","when it peaks · last week","new-brainfog"],
+  ["kick","Look up"],
+  ["head","Results for everyone"],
+  ["row","Does it work?","a medication or therapy and what changes · 214 studies","lookup-work"],
+  ["row","How are we?","one score, by age, illness duration, severity","lookup-how"],
+  ["row","What goes together?","health tracker and symptoms, without protocols","lookup-together"],
+  ["kick","For you"],
+  ["head","What you take"],
+  ["row","Naltrexon","1,240 people · clearest change: Fatigue","study-naltrexon"],
+  ["row","Magnesium","2,310 people · no clear change so far","study-magnesium"],
+  ["row","Rapamycin","186 people · clearest change: Pain","study-rapamycin"],
+  ["text","Selank: fewer than 50 people log it, no results yet."],
+  ["head","What you measure"],
+  ["row","Steps and PEM","from your Apple Health · 3,900 people","together-steps-pem"],
+  ["row","Fatigue","how it is spread among us, and where you stand","how-fatigue"],
+  ["kick","Settings"],
+  ["row","Sharing options","on · anonymous","share-settings"],
+  ["row","Apple Health","steps, heart rate, sleep","apple-health"],
+  ["row","Report for your doctor","PDF of the last 3 months","doctor"],
+  ["row","Results on our website","anonymised ↗","website"],
+]});
+
+/* Block New: freie Einträge des Analyse-Teams */
+S("new-rapamycin", {back:true, title:"Rapamycin: first results", of:"sharing",
+  why:"Ein freier Eintrag des Analyse-Teams: Text, Grafiken, was die Frage braucht. Keine feste Vorlage.",
+  b:[["kick","New · 2 days ago"],["para","Since August, 186 people log Rapamycin as needed. We looked at the 2 days after each dose."],
+  ["box","(Grafik nach Wahl des Analyse-Teams)"],["para","Pain was a bit lower, sleep a bit shorter. Too few people yet for a dose comparison."],
+  ["row","The Rapamycin study","Does it work?","study-rapamycin"]]});
+S("new-brainfog", {back:true, title:"Brain fog over the day", of:"sharing",
+  why:"Ein freier Eintrag des Analyse-Teams, ohne Protokoll: wann Brain fog am Tag am stärksten ist.",
+  b:[["kick","New · last week"],["box","(Grafik: Brain fog nach Uhrzeit, 5,100 Leute)"],["para","For most of us brain fog peaks in the early afternoon, around 2 pm."]]});
+
+/* Block Look up: die drei Standardformate */
+S("lookup-how", {back:true, title:"How are we?", of:"sharing",
+  why:"Standardformat 2: Menschen × Messwerte. Ein Messwert für sich, nach Gruppe. Liste aller Messwerte, gegliedert nach den Symptombereichen der Fragebögen und den Health-Daten.",
+  b:[["kick","Look up · How are we?"],["head","Symptoms"],
+  ["row","Fatigue","6,900 people","how-fatigue"],["row","PEM","5,200 people"],["row","Sleep","4,800 people"],["row","Cognition","4,100 people"],["row","Pain","5,600 people"],["row","Physical function","6,300 people"],
+  ["head","Health data"],["row","Steps","3,900 people"],["row","Resting heart rate","3,700 people"],["row","HRV","3,100 people"],
+  ["text","Only the Fatigue page is sketched."]]});
+S("how-fatigue", {back:true, title:"Fatigue", of:"sharing",
+  why:"„How are we?“ für einen Messwert, hier Fatigue. Wie er bei uns allen verteilt ist, wo du stehst, und nach Gruppen (Alter, Krankheitsdauer, Schweregrad). Dieselbe Vorlage für jeden Messwert.",
+  b:[["kick","How are we?"],["ttl","Fatigue","6,900 people · from 3 questionnaires and check-ins"],
+  ["head","How it is spread"],["box","(Grafik: Verteilung bei allen, letzte 4 Wochen, dein Wert markiert)"],
+  ["head","Compare by"],["chips",["Age","Illness duration","Severity"]],["box","(Grafik: je Altersgruppe die Verteilung, nur Gruppen ab 50)"],
+  ["head","Over time"],["row","Over the day",""],["row","Over the year",""]]});
+S("lookup-together", {back:true, title:"What goes together?", of:"sharing",
+  why:"Standardformat 3: Messwerte × Messwerte. Health-Tracker und Symptome, ganz ohne Protokolle.",
+  b:[["kick","Look up · What goes together?"],
+  ["row","Steps and PEM","2 days later · 3,900 people","together-steps-pem"],["row","HRV and fatigue","next morning · 3,100 people"],["row","Sleep and brain fog","same day · 4,200 people"],
+  ["text","Only „Steps and PEM“ is sketched."]]});
+S("together-steps-pem", {back:true, title:"Steps and PEM", of:"sharing",
+  why:"„What goes together?“ für ein Paar: viele Schritte und PEM zwei Tage später. Beschreibend, ohne Ursache zu behaupten.",
+  b:[["kick","What goes together?"],["ttl","Steps and PEM","3,900 people · 2 days later"],
+  ["box","(Grafik: PEM zwei Tage nach Tagen mit wenigen, mittleren, vielen Schritten)"],
+  ["row","Together","3,900 people\ncorrelation r = 0.31 (95 % CI 0.28 to 0.34)","","moderate"],
+  ["para","On days after more steps than usual, PEM was higher 2 days later. This shows that they go together, not that one causes the other."]]});
+
+S("sharing-apple", {tab:"Sharing", old:true, title:"Sharing · Fassung Apple",
+  why:"Receive: all. Nach dem Vorbild des Tabs „Studies“ in Apple Research. Von oben nach unten:",
+  pts:[
+    "Blauer Block: ob du teilst. Antippen öffnet die Einstellungen.",
+    "Your studies: wie bei Apple je Studie eine große Karte mit Bild, Name, Teilnehmerzahl und dem Ergebnis bisher. Das sind die Mittel aus deinen Protokollen.",
+    "More studies: alle anderen, hier schmal als Zeilen. „See all“ öffnet die ganze Liste.",
+    "Your contribution und More: wie bisher.",
+    "Anders als Apple: kein „Learn More“-Knopf und kein „Join“. Du bist in einer Studie, weil du das Mittel führst und teilst.",
+  ],
+  b:[
+  ["hero","You're sharing your data","anonymous · GDPR-compliant · change anytime","share-settings"],
+  ["head","Your studies"],
+  ["card","Naltrexon","1,240 people · you take part","Fatigue −11 % after 8 weeks","study-naltrexon"],
+  ["card","Magnesium","2,310 people · you take part","Fatigue ±0 % after 8 weeks","study-magnesium"],
+  ["card","Rapamycin","186 people · you take part","Pain −9 % in the 2 days after a dose","study-rapamycin"],
+  ["text","Selank: not a study yet. Studies start at 50 people."],
+  ["head","More studies","See all","studies"],
+  ["row","Pacing with a heart-rate limit","860 people","study-pacing"],
+  ["row","Coenzyme Q10","740 people","study-coq10"],
+  ["head","Your contribution"],
+  ["stats",[["412","check-ins"],["18","questionnaires"],["36","games"]]],
+  ["text","Since 3 Sep. Goes into every study you are part of, without your name."],
+  ["head","More"],
+  ["row","Apple Health","steps, heart rate, sleep","apple-health"],
+  ["row","Report for your doctor","PDF of the last 3 months","doctor"],
+  ["row","Results on our website","anonymised ↗","website"],
+]});
+S("sharing-v1", {tab:"Sharing", old:true, title:"Sharing · erste Skizze",
+  why:"Die erste Skizze von vorhin, zum Vergleich: Studien als schmale Zeilen. Von oben nach unten:",
+  pts:[
+    "Blauer Block: ob du teilst. Antippen öffnet die Einstellungen.",
+    "Your studies: jedes Mittel aus deinen Protokollen, das mindestens 50 Leute führen, ist eine Studie. Du machst automatisch mit, weil du es führst und teilst.",
+    "Je Studie: wie viele mitmachen und ein Ergebnis bisher. Antippen öffnet die Studie.",
+    "All studies: alle anderen zum Stöbern.",
+    "Your contribution und More: dein Beitrag und die übrigen Teilen-Optionen, wie bisher.",
+  ],
+  b:[
+  ["hero","You're sharing your data","anonymous · GDPR-compliant · change anytime","share-settings"],
+  ["head","Your studies"],
+  ["row","Naltrexon","1,240 people\nFatigue −11 % after 8 weeks","study-naltrexon"],
+  ["row","Magnesium","2,310 people\nFatigue ±0 % after 8 weeks","study-magnesium"],
+  ["row","Rapamycin","186 people\nPain −9 % in the 2 days after a dose","study-rapamycin"],
+  ["text","Selank: not a study yet. Studies start at 50 people."],
+  ["head","All studies","See all","studies"],
+  ["row","Pacing with a heart-rate limit","860 people","study-pacing"],
+  ["row","Coenzyme Q10","740 people","study-coq10"],
+  ["head","Your contribution"],
+  ["stats",[["412","check-ins"],["18","questionnaires"],["36","games"]]],
+  ["text","Since 3 Sep. Goes into every study you are part of, without your name."],
+  ["head","More"],
+  ["row","Apple Health","steps, heart rate, sleep","apple-health"],
+  ["row","Report for your doctor","PDF of the last 3 months","doctor"],
+  ["row","Results on our website","anonymised ↗","website"],
+]});
+
+/* Studien-Detail: eine Vorlage, mehrere Studien */
+function study(id, o){
+  S(id, {back:true, old:o.old, title:o.title || o.name, of:"sharing",
+    why:o.why || "Eine Studie: was alle zeigen, die "+o.name+" als Protokoll führen und teilen. Nur beschreibend, kein Rat, etwas zu nehmen. Kein Weg von hier zu einem Trial.",
+    pts:o.pts,
+    b:[
+    ["illus"],
+    ["ttl",o.name,o.n+" people · since "+o.since],
+    ...(o.mine ? [["tag","You contributed"]] : []),
+    ["head","Results so far"],
+    ["box",o.chart],
+    ...o.res.map(r=>["row",r[0],r[1],"",r[2]]),
+    ...(o.groups ? [["head","By dose"],
+      ["box","(Grafik wie bei Apple „See how your data compares“: je Dosisgruppe eine Säule mit der Spannweite der Fatigue-Veränderung)"],
+      ...o.groups.map(g=>["row",g[0],g[1],"",g[2]]),
+      ["text","Groups under 50 people are not shown."]] : []),
+    ["head","About this study"],
+    ["para","Started by itself in "+o.since+", when 50 people logged "+o.name+". Everyone who logs it and shares takes part. Nobody is asked to start or stop anything."],
+    ["para","What people logged in daily life, not a controlled trial. It doesn't show that "+o.name+" caused it."],
+    ...(o.mine ? [["row","What goes in from you",o.name+" protocol, check-ins, questionnaires · since "+o.mine,"share-settings"]] : []),
+  ]});
+}
+study("study-naltrexon-apple", {name:"Naltrexon", title:"Naltrexon · Fassung Apple", old:true, n:"1,240", since:"Mar 2026", mine:"3 Sep",
+  why:"Eine Studie, hier Naltrexon, aufgebaut wie eine Studienseite in Apple Research. Nur beschreibend, kein Rat, etwas zu nehmen. Kein Weg von hier zu einem Trial. Von oben nach unten:",
+  pts:[
+    "Bild, Name, wie viele mitmachen, seit wann.",
+    "„You contributed“: das Etikett aus Apple Research. Sagt nur, dass deine Daten drin sind. Keine Punkte.",
+    "Results so far: eine Grafik (wie sich die Fatigue bei allen verändert hat), darunter die einzelnen Messwerte.",
+    "By dose: wie Apples Grafik nach Altersgruppen, nur hier nach Dosis. Nur Gruppen ab 50 Leuten. Dein eigener Wert ist nicht markiert, der Vergleich mit dir kommt nur im Chat.",
+    "About this study: wie die Studie entstanden ist und dass sie nichts beweist. Bei Apple steht hier, wer die Studie leitet.",
+    "What goes in from you: welche deiner Daten einfließen, öffnet die Teilen-Einstellungen (bei Apple: „Control what data you share“).",
+  ],
+  chart:"(Grafik: wie stark sich die Fatigue nach 8 Wochen verändert hat, alle 1,240 Leute als Balken)",
+  res:[["Fatigue","after 8 weeks · 1,240 people","−11 %"],["Brain fog","after 8 weeks · 1,180 people","−8 %"],["Pain","after 8 weeks · 1,050 people","−6 %"],["Crashes (PEM)","per month · 920 people","−14 %"]],
+  groups:[["0.5 to 1 mg","480 people","Fatigue −9 %"],["1.5 to 3 mg","520 people","Fatigue −12 %"],["4.5 mg","190 people","Fatigue −13 %"]]});
+/* Fassung 3 (26 Nov 2026, Alex): die Studienseite ist wie Insights, nur über alle. Gegliedert nach den Symptombereichen der
+   Fragebögen (Fatigue, PEM, Schlaf, Kognition, Schmerz, Alltag/Funktion, Stimmung, Lebensqualität). Je Bereich eine
+   zusammengefasste Veränderung mit 95-%-Konfidenzintervall, über alle Fragebögen dieses Bereichs. DEMO-ZAHLEN. */
+const lab = (d,lo,hi) => (lo<=0 && hi>=0) ? "no clear change" : Math.abs(d)<0.2 ? "very small" : Math.abs(d)<0.5 ? "small" : Math.abs(d)<0.8 ? "medium" : "large";
+const f2 = v => (v<0?"−":"")+Math.abs(v).toFixed(2);
+const DOM = {fat:"Fatigue", pem:"PEM", sle:"Sleep", cog:"Cognition", pai:"Pain", fun:"Physical function", moo:"Mood", qol:"Quality of life"};
+function study3(id, o){
+  const rows = o.dom.map(([k,n,q,d,lo,hi])=>["row",DOM[k],n.toLocaleString("en-US")+" people · "+q+(q===1?" questionnaire":" questionnaires")+"\nSMD "+f2(d)+" (95 % CI "+f2(lo)+" to "+f2(hi)+")", o.domGo && o.domGo[k] || "", lab(d,lo,hi)]);
+  S(id, {back:true, title:o.name, of:"sharing",
+    why:o.why || "Eine Studie, hier "+o.name+". Wie die Insights-Seite, nur über alle, die es als Protokoll führen und teilen. Nur beschreibend, kein Rat, etwas zu nehmen. Kein Weg zu einem Trial.",
+    pts:o.pts,
+    b:[
+    ["kick","Does it work?"],
+    ["text",o.n+" people · since "+o.since],
+    ...(o.mine ? [["tag","You contributed"]] : []),
+    ["stats",o.data],
+    ["head","By symptom"],
+    ["para",o.sum],
+    ["box","(Grafik: je Symptombereich eine Zeile. Ein Punkt für die mittlere Veränderung, ein Balken für das 95-%-Konfidenzintervall. Mitte = keine Veränderung, rechts = besser. Fachbegriff: Forest Plot.)"],
+    ...rows,
+    ["text",o.few+": fewer than 50 people with data, not shown yet."],
+    ["head","How it is calculated"],
+    ["para","Each person's scores before vs. after they started"+(o.prn?" (here: the 2 days after a dose vs. other days)":"")+". Different questionnaires for the same symptom are put on one scale (standardised mean difference, SMD; higher = better) and combined. The bar is the 95 % confidence interval."],
+    ["head","About this study"],
+    ["para","Started by itself in "+o.since+", when 50 people logged "+o.name+". Everyone who logs it and shares takes part."],
+    ["para","What people logged in daily life, not a controlled trial. It doesn't show that "+o.name+" caused it."],
+    ...(o.mine ? [["row","What goes in from you",o.name+" protocol, check-ins, questionnaires · since "+o.mine,"share-settings"]] : []),
+  ]});
+}
+study3("study-naltrexon", {name:"Naltrexon", n:"1,240", since:"Mar 2026", mine:"3 Sep",
+  why:"Eine Studie, hier Naltrexon. Wie die Insights-Seite, nur über alle 1,240 Leute, die Naltrexon als Protokoll führen und teilen. Gegliedert nach den Symptombereichen, in die auch die Fragebögen eingeteilt sind. Von oben nach unten:",
+  pts:[
+    "Name, wie viele mitmachen, „You contributed“ (das Etikett aus Apple Research).",
+    "Drei Zahlen: wie viele Datenpunkte, Fragebögen und Check-ins gesammelt sind.",
+    "By symptom: ein Satz, was am deutlichsten ist. Dann je Bereich eine Zeile: wie viele Leute, aus wie vielen verschiedenen Fragebögen, die zusammengefasste Veränderung (SMD) mit Konfidenzintervall, rechts in Worten (small, medium …).",
+    "Antippen von Fatigue öffnet den Bereich: welche Fragebögen eingeflossen sind, die Check-ins und die Dosisgruppen.",
+    "Bereiche mit weniger als 50 Leuten erscheinen nicht.",
+    "How it is calculated: in zwei Sätzen, sichtbar, nicht hinter einem Info-Knopf.",
+  ],
+  data:[["69,410","data points"],["4,310","questionnaires"],["61,200","check-ins"]],
+  sum:"Clearest change: Fatigue (medium). Sleep and mood: no clear change.",
+  dom:[["fat",1180,3,0.52,0.41,0.63],["pem",920,1,0.35,0.18,0.52],["cog",760,1,0.28,0.12,0.44],["fun",1010,2,0.22,0.08,0.36],["qol",640,2,0.25,0.11,0.39],["pai",1050,2,0.18,0.02,0.34],["sle",540,1,0.05,-0.10,0.20],["moo",820,2,0.10,-0.06,0.26]],
+  domGo:{fat:"study-naltrexon-fatigue"}, few:"Breathing, anxiety"});
+study3("study-magnesium", {name:"Magnesium", n:"2,310", since:"Jan 2026", mine:"3 Sep",
+  data:[["118,900","data points"],["7,940","questionnaires"],["104,300","check-ins"]],
+  sum:"No clear change in any symptom so far.",
+  dom:[["fat",2190,3,0.04,-0.04,0.12],["sle",1640,1,0.09,-0.01,0.19],["pai",1900,2,0.06,-0.03,0.15],["moo",1500,2,0.02,-0.08,0.12]],
+  few:"Breathing"});
+study3("study-rapamycin", {name:"Rapamycin", n:"186", since:"Aug 2026", mine:"19 Sep", prn:true,
+  data:[["6,120","data points"],["410","questionnaires"],["5,380","check-ins"]],
+  sum:"Clearest change: Pain (small), in the 2 days after a dose. Sleep slightly worse.",
+  dom:[["pai",186,1,0.31,0.10,0.52],["cog",170,1,0.20,-0.02,0.42],["sle",152,1,-0.24,-0.46,-0.02]],
+  few:"PEM, mood, physical function"});
+study3("study-pacing", {name:"Pacing with a heart-rate limit", n:"860", since:"Feb 2026",
+  data:[["41,700","data points"],["2,880","questionnaires"],["36,100","check-ins"]],
+  sum:"Clearest change: PEM (medium).",
+  dom:[["pem",860,1,0.61,0.48,0.74],["fat",790,3,0.24,0.11,0.37],["fun",700,2,0.12,-0.02,0.26]],
+  few:"Cognition"});
+study3("study-coq10", {name:"Coenzyme Q10", n:"740", since:"Feb 2026",
+  data:[["30,200","data points"],["2,100","questionnaires"],["26,800","check-ins"]],
+  sum:"No clear change so far.",
+  dom:[["fat",720,3,0.08,-0.03,0.19],["cog",410,1,0.07,-0.10,0.24]], few:"PEM"});
+study3("study-ldarip", {name:"Low-Dose Aripiprazole", n:"410", since:"Apr 2026",
+  data:[["15,900","data points"],["1,060","questionnaires"],["13,900","check-ins"]],
+  sum:"Clearest change: Cognition (small).",
+  dom:[["cog",400,1,0.38,0.22,0.54],["fat",395,3,0.21,0.06,0.36]], few:"Sleep, PEM"});
+study3("study-nicotine", {name:"Nicotine patches", n:"280", since:"May 2026",
+  data:[["9,800","data points"],["640","questionnaires"],["8,600","check-ins"]],
+  sum:"No clear change so far.",
+  dom:[["fat",270,3,0.12,-0.05,0.29],["cog",265,1,0.17,-0.01,0.35]], few:"Pain, sleep"});
+
+/* Ein Symptombereich innerhalb einer Studie: woraus die Zahl besteht */
+S("study-naltrexon-fatigue", {back:true, title:"Fatigue", of:"sharing",
+  why:"Ein Symptombereich in einer Studie, hier Fatigue bei Naltrexon. Zeigt, woraus die zusammengefasste Zahl besteht. Von oben nach unten:",
+  pts:[
+    "Combined: die eine Zahl für Fatigue, mit Konfidenzintervall. Dieselbe wie auf der Studienseite.",
+    "By questionnaire: jeder Fragebogen einzeln, in seinen eigenen Punkten. Verschiedene Leute füllen verschiedene aus; zusammengefasst wird trotzdem.",
+    "Check-ins: der tägliche Fatigue-Wert steht daneben. Er wird nie in einen Fragebogenwert umgerechnet (Entscheidung in mecfs-outcome-measures).",
+    "By dose: dieselbe zusammengefasste Zahl je Dosisgruppe, nur Gruppen ab 50 Leuten.",
+  ],
+  b:[
+  ["kick","Does it work? · Naltrexon"],["text","in the Naltrexon study · 1,180 people"],
+  ["box","(Grafik: Forest Plot. Je Fragebogen eine Zeile mit Punkt und Konfidenzintervall, unten fett die Zusammenfassung.)"],
+  ["head","Combined"],
+  ["row","All questionnaires together","1,180 people\nSMD 0.52 (95 % CI 0.41 to 0.63)","","medium"],
+  ["head","By questionnaire"],
+  ["row","FSS-9","620 people · scale 1 to 7\n−0.9 points (95 % CI −1.1 to −0.7)","","lower"],
+  ["row","CFQ-11","410 people · scale 0 to 33\n−3.1 points (95 % CI −3.9 to −2.3)","","lower"],
+  ["row","RAND-36 Vitality","380 people · scale 0 to 100\n+9 points (95 % CI +6 to +12)","","higher"],
+  ["text","For FSS-9 and CFQ-11 lower is better, for RAND-36 higher is better. Some people fill in more than one."],
+  ["head","Check-ins"],
+  ["row","Fatigue score, 0 to 10","1,050 people · 58,700 check-ins\n−0.8 (95 % CI −1.0 to −0.6)","","lower"],
+  ["text","Shown on its own. Daily scores are never converted into questionnaire scores."],
+  ["head","By dose"],
+  ["row","0.5 to 1 mg","460 people\nSMD 0.44 (95 % CI 0.27 to 0.61)","","small"],
+  ["row","1.5 to 3 mg","500 people\nSMD 0.57 (95 % CI 0.40 to 0.74)","","medium"],
+  ["row","4.5 mg","180 people\nSMD 0.60 (95 % CI 0.31 to 0.89)","","medium"],
+  ["text","Groups under 50 people are not shown."],
+]});
+
+S("studies", {back:true, old:true, title:"All studies", of:"sharing",
+  why:"Alle Studien zum Stöbern, die mit den meisten Leuten oben. Jede ist von selbst entstanden, weil mindestens 50 Leute dasselbe als Protokoll führen.",
+  pts:["Filter oben: Medikamente, Nahrungsergänzung, Therapien.","Deine eigenen Studien sind hier auch drin, mit „you take part“."],
+  b:[
+  ["chips",["All","Medication","Supplements","Therapies"]],
+  ["row","Magnesium","2,310 people · you take part","study-magnesium"],
+  ["row","Naltrexon","1,240 people · you take part","study-naltrexon"],
+  ["row","Pacing with a heart-rate limit","860 people","study-pacing"],
+  ["row","Coenzyme Q10","740 people","study-coq10"],
+  ["row","Low-Dose Aripiprazole","410 people","study-ldarip"],
+  ["row","Nicotine patches","280 people","study-nicotine"],
+  ["row","Rapamycin","186 people · you take part","study-rapamycin"],
+  ["text","Every protocol that 50 or more people log is a study."],
+]});
+
+S("lookup-work", {back:true, title:"Does it work?", of:"sharing",
+  why:"Standardformat 1, das wichtigste: Mittel × Messwerte. Jedes Mittel, das mindestens 50 Leute als Protokoll führen, hat automatisch so eine Seite. Alphabetisch, keine Rangliste (sonst läse es sich wie eine Empfehlung).",
+  b:[["kick","Look up · Does it work?"],["row","Search","a medication or therapy"],["chips",["All","Medication","Supplements","Therapies"]],
+  ["row","Coenzyme Q10","740 people","study-coq10"],["row","Low-Dose Aripiprazole","410 people","study-ldarip"],["row","Magnesium","2,310 people · you take it","study-magnesium"],
+  ["row","Naltrexon","1,240 people · you take it","study-naltrexon"],["row","Nicotine patches","280 people","study-nicotine"],["row","Pacing with a heart-rate limit","860 people","study-pacing"],["row","Rapamycin","186 people · you take it","study-rapamycin"],
+  ["text","214 studies. Every protocol that 50 or more people log is one."]]});
+
+/* Teilen-Optionen wie bisher */
+S("share-settings", {sheet:true, title:"Sharing", of:"sharing",
+  why:"Wie bisher: wer die Daten nutzen darf, und welche Arten.",
+  b:[
+  ["head","Who can use your data"],
+  ["opts",["Not sharing · everything stays on this phone","Research only · anonymous","Also in the results for everyone · only in groups of 50+"]],
+  ["head","What you share"],
+  ["row","Check-ins","","","on"],["row","Questionnaires","","","on"],["row","Protocols","","","on"],
+  ["text","GDPR: you can download or delete your shared data at any time."],
+]});
+S("apple-health", {sheet:true, title:"Apple Health", of:"sharing",
+  why:"Wie bisher: zwei Schalter.",
+  b:[["row","Use & share my Apple Health data","","","on"],["row","Show it in the app","","","on"]]});
+S("doctor", {sheet:true, title:"Report for your doctor", of:"sharing",
+  why:"Wie im bisherigen Vorschlag: ein PDF für einen Arzttermin.",
+  b:[["row","Period","","","3 months"],["row","Includes","scores, questionnaires, protocols"],["btn","Create PDF","back"]]});
+S("website", {sheet:true, title:"Our website", of:"sharing",
+  why:"Platzhalter für die Website. Dieselben Ergebnisse, öffentlich.",
+  b:[["box","(Website)"]]});
+
+/* ---------- Mikro ---------- */
+S("voice", {sheet:true, title:"Mic",
+  why:"Das Mikro läuft quer durch alle vier Teile: alles per Stimme eintragen, Auswertungen über den Chat holen. Der Vergleich „du gegen alle“ kommt nur hier.",
+  b:[["me","How do I compare to others on Naltrexon?"],["ai","(Antwort mit Grafik: du gegen alle, die Naltrexon nehmen)"]]});
+
+/* ---------- Renderer ---------- */
+const TABS = [["Today","today"],["Protocols","protocols"],["Mic","voice"],["Insights","insights"],["Sharing","sharing"]];
+const stack = [];
+const ph = document.getElementById("ph"), map = document.getElementById("map"), note = document.getElementById("note");
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const goA = g => g ? ` data-go="${g}"` : "";
+function block(b){
+  const [t,...a] = b;
+  if(t==="hero") return `<div class="box hero${a[2]?" go":""}"${goA(a[2])}><b>${esc(a[0])}</b><span class="sub">${esc(a[1]||"")}</span></div>`;
+  if(t==="head") return `<div class="head"><span>${esc(a[0])}</span>${a[1]?`<a${goA(a[2])}>${esc(a[1])} ›</a>`:""}</div>`;
+  if(t==="row") return `<div class="box row${a[2]?" go":""}"${goA(a[2])}><div><div>${esc(a[0])}</div>${a[1]?`<div class="sub">${esc(a[1])}</div>`:""}</div>${a[3]?`<span class="v">${esc(a[3])}</span>`:""}${a[2]?`<span class="chev">›</span>`:""}</div>`;
+  if(t==="text") return `<div class="text">${esc(a[0])}</div>`;
+  if(t==="para") return `<div class="para">${esc(a[0])}</div>`;
+  if(t==="card") return `<div class="box card${a[3]?" go":""}"${goA(a[3])}><div class="pic">(Illustration)</div><div class="in"><b>${esc(a[0])}</b><span class="sub">${esc(a[1])}</span><div class="res">${esc(a[2])}</div></div></div>`;
+  if(t==="illus") return `<div class="illus">(Illustration)</div>`;
+  if(t==="ttl") return `<div class="ttl"><b>${esc(a[0])}</b><span class="sub">${esc(a[1])}</span></div>`;
+  if(t==="kick") return `<div class="kick">${esc(a[0])}</div>`;
+  if(t==="we") return `<div class="box we"><div class="sky">(Gemeinschaftsbild: ein Punkt je Person)</div><b>${esc(a[0])}</b><span>${esc(a[1])}</span></div>`;
+  if(t==="tag") return `<span class="tag">${esc(a[0])}</span>`;
+  if(t==="box") return `<div class="box ph">${esc(a[0])}</div>`;
+  if(t==="chips") return `<div class="chips">${a[0].map(c=>`<span>${esc(c)}</span>`).join("")}</div>`;
+  if(t==="stats") return `<div class="stats">${a[0].map(([n,w])=>`<div class="box"><b>${esc(n)}</b><span class="sub">${esc(w)}</span></div>`).join("")}</div>`;
+  if(t==="btn") return `<div class="btn"${goA(a[1])}>${esc(a[0])}</div>`;
+  if(t==="me") return `<div class="bub me">${esc(a[0])}</div>`;
+  if(t==="ai") return `<div class="bub ai">${esc(a[0])}</div>`;
+  if(t==="opts") return `<div class="opts">${a[0].map(o=>`<div class="box${a[1]?" go":""}"${goA(a[1])}>${esc(o)}</div>`).join("")}</div>`;
+  return "";
+}
+function tabOf(id){ let s = SCREENS[id]; let guard = 0; while(s && !s.tab && s.of && guard++<5) s = SCREENS[s.of]; return s && s.tab || "Mic"; }
+function show(id, push=true){
+  if(!SCREENS[id]) id = "sharing";
+  if(push && location.hash.slice(1) !== id){ stack.push(location.hash.slice(1)||"sharing"); }
+  const s = SCREENS[id];
+  const tab = tabOf(id);
+  ph.className = "phone" + (s.sheet ? " sheet" : "");
+  ph.innerHTML = `<div class="top">${(s.back||s.sheet)?`<span class="ic" data-go="back">${s.sheet?"✕":"‹"}</span>`:""}<h2>${esc(s.title)}</h2></div>
+    <div class="body">${s.b.map(block).join("")}</div>
+    ${s.sheet?"":`<div class="tabs">${TABS.map(([n,g])=>`<span class="${n===tab?"on":""}${n==="Mic"?" mic":""}" data-go="${g}">${n}</span>`).join("")}</div>`}`;
+  history.replaceState(null,"","#"+id);
+  note.innerHTML = (s.why ? `<b>${esc(s.title)}</b><br>${esc(s.why)}` : "") +
+    (s.pts ? `<ul>${s.pts.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>` : "");
+  map.querySelectorAll("a").forEach(a=>a.classList.toggle("on", a.dataset.go===id));
+}
+function buildMap(){
+  const groups = {};
+  ORDER.forEach(id=>{ const t = SCREENS[id].old ? "Ältere Fassungen" : tabOf(id); (groups[t] = groups[t]||[]).push(id); });
+  if(groups["Ältere Fassungen"]){ const o = groups["Ältere Fassungen"]; delete groups["Ältere Fassungen"]; groups["Ältere Fassungen"] = o; }
+  map.innerHTML = `<h1>Struktur-Dummy</h1><p>Nur Struktur, kein Design. Antippen führt weiter. Ausgearbeitet ist bisher nur Sharing.</p>` +
+    Object.entries(groups).map(([g,ids])=>`<div class="g">${g}</div>`+ids.map(id=>`<a href="#${id}" data-go="${id}">${esc(SCREENS[id].title)}${SCREENS[id].sheet?' <span class="o">(Sheet)</span>':""}</a>`).join("")).join("");
+}
+document.addEventListener("click", e=>{
+  const el = e.target.closest("[data-go]"); if(!el) return;
+  e.preventDefault();
+  const g = el.dataset.go; if(!g) return;
+  if(g==="back"){ show(stack.pop()||"sharing", false); return; }
+  if(el.closest("#map")) stack.length = 0;
+  show(g);
+});
+window.addEventListener("hashchange", ()=>show(location.hash.slice(1), false));
+/* Linkprüfung: jedes Ziel muss ein Screen sein (in der Konsole: checkLinks()) */
+window.checkLinks = () => {
+  const bad = [];
+  document.querySelectorAll("[data-go]").forEach(()=>{});
+  ORDER.forEach(id=>SCREENS[id].b.forEach(b=>{
+    const g = {hero:b[3], head:b[3], row:b[3], card:b[4], opts:b[2], btn:b[2]}[b[0]];
+    if(g && g!=="back" && !SCREENS[g]) bad.push(id+" → "+g); }));
+  TABS.forEach(([n,g])=>{ if(!SCREENS[g]) bad.push("tab "+n+" → "+g); });
+  return bad;
+};
+if(/[?&]tall\b/.test(location.search)) document.body.classList.add("tall");
+buildMap(); show(location.hash.slice(1)||"sharing", false);
+</script>

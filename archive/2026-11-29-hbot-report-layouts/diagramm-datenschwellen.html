@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Datenschwellen schalten Analysen frei</title>
+<style>
+:root{--radius:8px;--bg-neutral:#f1f1ee;--bg-success:#e3f1e4;--text-success:#1f6b32;--text-muted:#8a8a85;--text-secondary:#55554f;--text-primary:#1d1d1b;--border:#d9d9d4}
+body{font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;color:var(--text-primary);background:#fff;max-width:720px;margin:32px auto;padding:0 16px;line-height:1.45}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+h1{font-size:20px;margin:0 0 4px} p.sub{color:var(--text-secondary);font-size:14px;margin:0 0 20px}
+</style></head><body>
+<h1>Datenschwellen schalten Analysen frei</h1>
+<p class="sub">Diagramm aus dem Chat vom 29.11.2026 (zu „Punkt 1“: Bausteine eines Reports erscheinen mit den Daten). Regler und Haken bewegen.</p>
+<style>
+.dz-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:center;padding:7px 12px;border-radius:var(--radius);font-size:14px;margin-bottom:4px;background:var(--bg-neutral);color:var(--text-muted)}
+.dz-row.on{background:var(--bg-success);color:var(--text-success)}
+.dz-row b{font-weight:500}
+.dz-st{text-align:right;font-size:13px}
+.dz-v1{font-size:11px;border:0.5px solid currentColor;border-radius:4px;padding:0 4px;margin-left:6px}
+.dz-chk{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text-secondary)}
+</style>
+<h2 class="sr-only">Regler für die Datenstufe: Jede Analyse läuft automatisch, sobald ihre Datenschwelle erreicht ist, und schaltet ihren Report-Baustein frei.</h2>
+<div style="padding:0.5rem 0 1rem">
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+<label for="dz-lvl" style="font-size:14px;color:var(--text-secondary)">Daten</label>
+<input type="range" id="dz-lvl" min="1" max="4" step="1" value="2" style="flex:1">
+<span id="dz-lvl-out" style="font-size:14px;font-weight:500;min-width:170px;text-align:right">Doku + Messung</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:14px">
+<label class="dz-chk"><input type="checkbox" id="dz-q">Validierter Fragebogen</label>
+<label class="dz-chk"><input type="checkbox" id="dz-s">Mehrere Messquellen</label>
+<label class="dz-chk"><input type="checkbox" id="dz-n">Viele Personen</label>
+</div>
+<div style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,1fr);gap:12px;padding:0 12px 6px;font-size:13px;color:var(--text-secondary)">
+<span>Baustein im Report</span><span>Analyse</span><span style="text-align:right">Status</span>
+</div>
+<div id="dz-list"></div>
+<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:14px;color:var(--text-secondary)">
+<span id="dz-count"></span><span>v1 = in Version 1</span>
+</div>
+</div>
+<script>
+(function(){
+var L=['','Nur Doku','Doku + Messung','+ mehrere Wechsel','+ verblindete Trials'];
+var W={2:'Messung',3:'Wechsel',4:'verblindete Trials',q:'Fragebogen',s:'Messquellen',n:'viele Personen'};
+var R=[
+['Staying on it','Kaplan–Meier-Schätzer',1,'',1],
+['Side effects','Inzidenz mit Intervall',1,'',1],
+['Evidence','Gewissheit nach GRADE',1,'',1],
+['Effects','Random-Effects-Meta-Analyse',2,'',1],
+['Onset & duration','Unterbrochene Zeitreihe',2,'',1],
+['MID-Linie','Klinische Schwelle (MID)',2,'q',0],
+['Other studies','Vergleich mit publizierten Studien',2,'q',0],
+['Messarten','Sensitivitätsanalyse',2,'s',0],
+['Gruppen','Subgruppen-Analyse',2,'n',0],
+['Dosis','Dosis-Wirkungs-Meta-Regression',2,'n',0],
+['Responders','Responder-Analyse',3,'q',0],
+['You','Gemischtes Modell',3,'',0],
+['Beobachtet gegen verblindet','Vergleich der Studiendesigns',4,'',0]
+];
+var lvl=document.getElementById('dz-lvl'),out=document.getElementById('dz-lvl-out'),list=document.getElementById('dz-list'),cnt=document.getElementById('dz-count');
+var box={q:document.getElementById('dz-q'),s:document.getElementById('dz-s'),n:document.getElementById('dz-n')};
+function draw(){
+var v=parseInt(lvl.value,10),on=0,h='';
+out.textContent=L[v];
+R.forEach(function(r){
+var miss=[];
+if(v<r[2])miss.push(W[r[2]]);
+if(r[3]&&!box[r[3]].checked)miss.push(W[r[3]]);
+var ok=miss.length===0;if(ok)on++;
+h+='<div class="dz-row'+(ok?' on':'')+'"><span><b>'+r[0]+'</b>'+(r[4]?'<span class="dz-v1">v1</span>':'')+'</span><span>'+r[1]+'</span><span class="dz-st">'+(ok?'läuft automatisch':'wartet auf: '+miss.join(', '))+'</span></div>';
+});
+list.innerHTML=h;
+cnt.textContent=on+' von '+R.length+' Analysen laufen';
+}
+lvl.addEventListener('input',draw);
+Object.keys(box).forEach(function(k){box[k].addEventListener('change',draw);});
+draw();
+})();
+</script>
+</body></html>

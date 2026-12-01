@@ -1,0 +1,259 @@
+/* ====== SHARE tab + CHAT by voice (25 Nov 2026) ======
+   Share: its own area colour, a calm blue (fill #dcebf2, ink #2f6f8f; Alex liked it). Chat: the recording sheet
+   (chat/record, a messenger-like voice message), the chat page (chat/thread, chat/compare) over a Hiroshige print
+   (var(--chat-bg) from lib/chat-bg.css), bubbles, the you-vs-others card (dist), the composer. Wire keeps its grey;
+   Studio's per-area variables get a "share" world. Surfaces over the picture are near-opaque in every theme. */
+
+:root{--share:#dcebf2; --share-ink:#2f6f8f}
+
+/* ---------- Studio: the share world (same variable set as lib/studio.css) ---------- */
+.frame[data-theme="studio"][data-world="share"],.frame[data-theme="studio"] [data-world="share"]{        /* calm blue */
+  --st-tile:#C3DDEA; --st-tile-hi:#E2EFF5; --st-tile-lo:#9FC6DA; --st-ink:#2F6F8F; --st-ink-rgb:47 111 143;
+  --st-fill:#4A8DB0; --st-fill-rgb:74 141 176; --st-tint:#DCEBF2; --st-data:#8DBBD3;
+}
+
+/* ---------- the Share tile: the one tinted tile of share/home (tone:"share" → background var(--share)) ---------- */
+.tile[style*="--share"]{box-shadow:inset 0 0 0 1.5px var(--share-ink)}
+.tile[style*="--share"] .l{color:var(--share-ink)}
+.frame[data-theme="studio"] .stage .tile.tint[style*="--share"]{background:var(--share)!important;box-shadow:none}
+.frame[data-theme="studio"] .stage .tile.tint[style*="--share"] .l{color:var(--share-ink)}
+/* the contribution as a prominent sum */
+.layer[data-id="share/home"] .stats b,.col[data-id="share/home"] .stats b{font-size:26px;line-height:1.1;font-weight:700}
+.stage .layer[data-id="share/home"] .stats{padding:16px 0}
+.stage .layer[data-id="share/home"] .stats b{font-size:34px}
+.stage .layer[data-id="share/home"] .stats span{font-size:14px}
+
+/* ---------- Share tab placeholder glyph: a box with an arrow (CSS + text, no drawing) ---------- */
+.tabs .tg-share{position:relative;display:block!important;font-style:normal}
+.tabs .tg-share:before,.tabs .tg-share:after{content:"";position:absolute;top:50%;width:13px;height:13px;margin-top:-6.5px;border:2px solid currentColor;border-radius:50%;box-sizing:border-box}
+.tabs .tg-share:before{left:50%;margin-left:-11px}
+.tabs .tg-share:after{left:50%;margin-left:-2px}
+.tabs .tg-cloud{display:block!important;font-style:normal} .tabs .tg-cloud svg{display:block;width:100%;height:100%}   /* the dot-cloud Sharing glyph (lib/play.js SHARE_TI) */
+.frame[data-theme="studio"] .stage .tabs > span[data-world="share"].on .cz-ti{background:none}
+
+/* ---------- chat/record: a voice message while it records ---------- */
+.vrec{display:flex;flex-direction:column;gap:12px;background:var(--white);border-radius:24px;padding:14px 14px 12px}
+.vr-bar{display:flex;align-items:center;gap:10px}
+.vr-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#D93A3A;animation:vr-blink 1.2s ease-in-out infinite}
+.vr-t{flex:none;font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink);min-width:34px}
+.vr-w{flex:1;display:flex;align-items:center;gap:2px;height:32px;overflow:hidden}
+.vr-w i{flex:1 1 0;min-width:2px;max-width:4px;height:calc(var(--h) * 2px);border-radius:2px;background:var(--ink);opacity:.75;
+  transform-origin:center;animation:vr-wave 1.1s ease-in-out calc(var(--i) * -90ms) infinite alternate}
+.vr-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vr-x{font-size:12px;color:var(--muted)}
+.vr-send{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#1F5A59;color:#fff;font-size:18px;cursor:pointer}
+@keyframes vr-wave{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+@keyframes vr-blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){ .vr-w i,.vr-dot{animation:none} }
+.stage .vrec{padding:18px 18px 16px} .stage .vr-t{font-size:17px} .stage .vr-x{font-size:15px} .stage .vr-send{width:56px;height:56px;font-size:20px}
+.frame[data-theme="studio"] .stage .vrec{background:#fff;box-shadow:var(--st-shadow-float)}
+.frame[data-theme="studio"] .stage .vr-send{background:var(--st-black)}
+
+/* ---------- chat page: the picture, full screen, fixed while the messages scroll ---------- */
+.stage .layer:is([data-id="chat/thread"],[data-id="chat/compare"],[data-id^="v2/chat-"]){background:transparent!important}   /* the picture sits on the frame (below), one piece behind the status bar too */
+.frame.frame:has(.stage > .layer:is([data-id="chat/thread"],[data-id="chat/compare"],[data-id^="v2/chat-"]):not(.leaving)){background:var(--chat-bg) center / cover no-repeat #6b7f86!important}
+.col:is([data-id="chat/thread"],[data-id="chat/compare"],[data-id^="v2/chat-"]) .phone{background:var(--chat-bg) center / cover no-repeat #6b7f86}
+.stage .layer:is([data-id="chat/thread"],[data-id="chat/compare"],[data-id^="v2/chat-"]) .shead{position:sticky;top:0;z-index:3;background:rgba(255,255,255,.9)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:0 0 20px 20px;margin-left:calc(-1 * var(--gut,16px));margin-right:calc(-1 * var(--gut,16px));padding-left:var(--gut,16px);padding-right:var(--gut,16px)}
+
+/* bubbles: near-opaque surfaces so text stays readable on the print */
+.bb{display:flex}
+.bb.me{justify-content:flex-end}
+.bb-in{max-width:84%;display:flex;flex-direction:column;gap:6px;padding:9px 12px;border-radius:18px;font-size:12.5px;line-height:1.35;color:#141416;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.bb.ai .bb-in{background:rgba(255,255,255,.94);border-bottom-left-radius:6px}
+.bb.me .bb-in{background:rgba(220,240,232,.96);border-bottom-right-radius:6px}
+.bb.quick .bb-in{padding:7px 12px;font-weight:600}
+.bb-v{display:flex;align-items:center;gap:8px}
+.bb-play{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1F5A59;color:#fff;font-size:10px}
+.bb-w{flex:1;display:flex;align-items:center;gap:2px;height:22px;min-width:110px}
+.bb-w i{flex:1 1 0;min-width:2px;max-width:3px;height:calc(var(--h) * 1.3px);border-radius:2px;background:#1F5A59;opacity:.7}
+.bb-len{flex:none;font-size:11px;color:#55606a;font-variant-numeric:tabular-nums}
+.bb-v + .bb-l{font-style:italic;color:#3c4650}
+.stage .bb-in{font-size:16px} .stage .bb-len{font-size:13px}
+/* cards and chips in the chat: white, near-opaque */
+:is(.layer,.col):is([data-id="chat/thread"],[data-id="chat/compare"],[data-id^="v2/chat-"]) :is(.lm-card,.dist,.composer){background:rgba(255,255,255,.95)!important;box-shadow:0 2px 12px rgba(0,0,0,.14)}
+:is(.layer,.col):is([data-id="chat/thread"],[data-id="chat/compare"],[data-id^="v2/chat-"]) .lm-c span:not(.on){background:rgba(255,255,255,.9)}
+:is(.layer,.col):is([data-id="chat/thread"],[data-id="chat/compare"],[data-id^="v2/chat-"]) .chips{justify-content:flex-end}
+:is(.layer,.col):is([data-id="chat/thread"],[data-id="chat/compare"],[data-id^="v2/chat-"]) .chips .chip{background:rgba(255,255,255,.96)!important;color:#1F5A59!important;font-weight:600;box-shadow:0 0 0 1.5px #1F5A59,0 2px 10px rgba(0,0,0,.12)}
+
+/* ---------- dist: you versus others ---------- */
+.dist{background:var(--white);border-radius:16px;padding:10px 12px 10px}
+.ds-h{display:flex;flex-direction:column;gap:1px;font-size:12.5px} .ds-h .n{font-size:11px;color:var(--muted)}
+.ds-c{position:relative;height:92px;margin-top:26px}
+.ds-c svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ds-b{fill:var(--ink);opacity:.16}
+.ds-b.you{fill:#1F5A59;opacity:.9}
+.ds-avg{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.ds-lab{position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:10.5px;line-height:1;padding:2px 5px;border-radius:6px}
+.ds-lab.you{top:-24px;background:#1F5A59;color:#fff;font-weight:600}
+.ds-lab.avg{top:-10px;transform:translateX(4px);color:var(--ink);background:rgba(255,255,255,.9)}
+.ds-ax{position:relative;height:14px;margin-top:4px;font-size:9.5px;color:var(--muted)}
+.ds-ax span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.ds-say{margin:8px 0 0;font-size:12px}
+.stage .ds-h{font-size:16px} .stage .ds-h .n{font-size:13px} .stage .ds-lab{font-size:12px} .stage .ds-ax{font-size:11px}
+.frame[data-theme="studio"] .stage .dist{border-radius:24px;padding:16px 18px} .frame[data-theme="studio"] .stage .ds-h b{font-size:17px}
+
+/* ---------- composer at the foot of the chat (visual only) ---------- */
+.composer{display:flex;align-items:center;gap:8px;background:var(--white);border-radius:999px;padding:6px 6px 6px 14px}
+.cp-f{flex:1;color:var(--muted);font-size:12.5px}
+.cp-m{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#1F5A59;color:#fff}
+.cp-m .ico,.cp-m svg{width:18px;height:18px}
+.stage .composer{position:sticky;bottom:12px;z-index:2} .stage .cp-f{font-size:16px} .stage .cp-m{width:40px;height:40px}
+.cp-m .cz-g,.cp-m svg,.frame[data-theme="studio"] .stage .cp-m .cz-g{color:#fff!important}
+/* soft themes (Studio) paint an ambient layer over the frame: give it the picture too, so the status bar sits on the print */
+.frame.frame:has(.stage > .layer:is([data-id="chat/thread"],[data-id="chat/compare"],[data-id^="v2/chat-"]):not(.leaving)) .amb{background:var(--chat-bg) center / cover no-repeat #6b7f86!important}
+
+/* ---------- the tab-bar mic (26 Nov 2026, Alex): idle a line glyph in the grey of the other tabs; pressed or recording a light
+   blue tile with the filled mic in blue. micon = that tile at the bottom right of the recording sheet, over the tab-bar mic ---------- */
+.tabs .fab .tb-mic,.tabs .fab .tb-mic-on,.micon .tb-mic-on{display:block;width:22px;height:22px;font-style:normal}
+.tabs .fab :is(.tb-mic,.tb-mic-on) svg,.micon svg{display:block;width:100%;height:100%}
+.tabs .fab .tb-mic{color:#2E2C34;opacity:.45}
+.tabs .fab .tb-mic-on{display:none}
+.micon{display:flex;justify-content:flex-end}
+.micon .fab,.stage .tabs .fab:active{background:#E3EAFB!important;border-radius:18px!important;box-shadow:none!important;color:#2F5BD3}
+.stage .tabs .fab:active .tb-mic{display:none} .stage .tabs .fab:active .tb-mic-on{display:block;color:#2F5BD3}
+.micon .fab{display:grid;place-items:center;width:42px;height:42px;border-radius:14px!important}
+.micon .tb-mic-on{width:24px;height:24px;color:#2F5BD3}
+.stage .micon{margin-bottom:calc(var(--tabgap) - max(var(--gut), var(--home)))}
+.stage .micon .fab{width:56px;height:56px;margin:0}
+.frame[data-theme="cozy"] .micon{display:none}
+.frame[data-theme="cozy"] .stage .tabs .fab .tb-mic{color:#fff;opacity:1;width:27px;height:27px}
+.stage .micon .tb-mic-on,.stage .tabs .fab:active .tb-mic-on{width:28px;height:28px}
+
+/* ---------- Sharing tab (concept v2, 26 Nov 2026): the community card (we) and the forest plot (forest), lib/render.js ---------- */
+.we{position:relative;border-radius:18px;background:#0f1722;color:#fff;overflow:hidden;min-height:200px;display:flex;flex-direction:column;justify-content:flex-end}
+.we-sky{position:absolute;inset:0;width:100%;height:100%;fill:#efe3b4}
+.we-sky .we-glow{fill:#fff;opacity:.16}
+.we-sky .we-you{fill:#fff}
+.we-t{position:relative;padding:12px 14px 13px;background:linear-gradient(transparent,rgba(15,23,34,.6) 45%)}
+.we-t b{display:block;font-size:24px;line-height:1.15}
+.we-t span{font-size:12.5px;color:#d5dbe0}
+.fp{background:var(--white);border-radius:16px;padding:10px 12px 8px}
+.fp-h b{font-size:13.5px;display:block}.fp-h .n{font-size:11.5px;color:var(--muted)}
+.fp-r{display:grid;grid-template-columns:minmax(0,1fr) auto 10px;column-gap:8px;row-gap:2px;align-items:center}
+.fp-t{grid-column:1;grid-row:1}.fp-v{grid-column:2;grid-row:1}.fp-go{grid-column:3;grid-row:1}.fp-p{grid-column:1 / -1;grid-row:2}
+.fp-ax{position:relative;height:14px;margin-top:8px;font-size:10.5px;color:var(--muted)}
+.fp-ax span{position:absolute;top:0;white-space:nowrap}
+.fp-ax span.mid{transform:translateX(-50%)}
+.fp-r{padding:8px 0 6px;border-top:1px solid var(--line)}
+.fp-r[data-go]{cursor:pointer}
+.fp-t b{display:block;font-size:13.5px;font-weight:600}.fp-t .n{display:block;font-size:11.5px;color:var(--muted);line-height:1.25}
+.fp-p{position:relative;height:20px}
+.fp-c{width:100%;height:20px;display:block;overflow:visible}
+.fp-z{stroke:#b9c2c9;stroke-width:1;stroke-dasharray:2 2;vector-effect:non-scaling-stroke}
+.fp-ci{stroke:var(--share-ink,#2f6f8f);stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.fp-d{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--share-ink,#2f6f8f);border:2px solid var(--white)}
+.fp-d.b{width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:3px;transform:rotate(45deg)}
+.fp-r.none .fp-ci{stroke:#b9c2c9}.fp-r.none .fp-d{background:#9aa5ae}
+.fp-r.wo .fp-ci{stroke:#b8742f}.fp-r.wo .fp-d{background:#b8742f}
+.fp-r.b{border-top:1.5px solid var(--ink)}
+.fp-v{text-align:right}.fp-v b{display:block;font-size:12px;font-weight:600}.fp-v .n{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap}
+.fp-go{color:var(--muted);font-size:14px}
+.fp-f{margin:6px 0 2px;font-size:11.5px;color:var(--muted)}
+.frame[data-theme="studio"] .stage .fp{border-radius:24px;padding:14px 16px 10px}
+
+/* ---------- Sharing tab, zone 1 (wehead, lib/render.js): we and you in one small zone; Styles "Sharing: top" a / b / c ---------- */
+.wh{--wh-bg:#0f1722;--wh-star:#efe3b4;--wh-soft:#c9d1d8;cursor:pointer}
+.wh .we-sky{position:absolute;inset:0;width:100%;height:100%;fill:var(--wh-star)} .wh .we-sky .we-you{fill:#fff} .wh .we-sky .we-glow{fill:#fff;opacity:.16}
+.wh b{font-variant-numeric:tabular-nums}
+.wh-dot{flex:none;display:block;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.16)}
+.wh-go{flex:none;font-style:normal;font-size:18px;line-height:1;opacity:.6}
+/* a: one dark card */
+.wh-a{border-radius:22px;background:var(--wh-bg);color:#fff;overflow:hidden}
+.wh-a .wh-sky{position:relative;height:140px}
+.wh-tag{position:absolute;left:calc(50% + 12px);top:calc(50% - 26px);padding:1px 8px;border-radius:999px;background:#fff;color:var(--wh-bg);font-size:11px;font-weight:700}
+.wh-a .wh-t{padding:0 16px} .wh-a .wh-t b{display:block;font-size:27px;line-height:1.1;letter-spacing:-.01em} .wh-a .wh-t span{font-size:12.5px;color:var(--wh-soft)}
+.wh-yours{display:flex;gap:12px;align-items:center;margin:12px 8px 8px;padding:11px 12px;border-radius:16px;background:rgba(255,255,255,.08);font-size:12.5px;line-height:1.35;color:var(--wh-soft)}
+.wh-yours > span{flex:1;min-width:0} .wh-yours b{color:#fff}
+/* b: a small round cloud beside the number, the line below, no box */
+.wh-b{display:flex;flex-direction:column;gap:12px;padding:4px 4px 2px}
+.wh-b1{display:flex;align-items:center;gap:14px}
+.wh-orb{position:relative;flex:none;width:96px;height:96px;border-radius:50%;background:var(--wh-bg);overflow:hidden}
+.wh-b2{display:flex;flex-direction:column;min-width:0} .wh-b2 b{font-size:38px;line-height:1;letter-spacing:-.02em} .wh-b2 span{font-size:13px;color:var(--muted);margin-top:4px}
+.wh-line{display:flex;gap:10px;align-items:center;padding-top:11px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.4}
+.wh-line > span{flex:1;min-width:0}
+.wh-b .wh-dot{background:var(--wh-bg);box-shadow:0 0 0 4px rgba(15,23,34,.12)} .wh-b .wh-go{color:var(--muted)}
+/* c: we and you side by side */
+.wh.wh-c{border-radius:22px;background:var(--wh-bg);color:#fff;overflow:hidden}
+.wh-c1{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.wh-col{display:flex;flex-direction:column;padding:0 14px} .wh-me{border-left:1px solid rgba(255,255,255,.14)}
+.wh-col .we-sky{position:relative;inset:auto;display:block;width:calc(100% + 28px);height:96px;margin:0 -14px 4px}
+.wh-ct{display:flex;align-items:baseline;gap:6px;margin-bottom:10px} .wh-ct b{font-size:26px;line-height:1.1;letter-spacing:-.01em} .wh-ct span{font-size:12.5px;color:var(--wh-soft)}
+.wh-f{display:flex;align-items:center;gap:10px;padding:10px 14px 12px;border-top:1px solid rgba(255,255,255,.12);font-size:12px;color:var(--wh-soft)}
+.wh-f > span{flex:1;min-width:0}
+
+/* ---------- Sharing tab, zone 2 (finding, fdl in lib/render.js): results on the tab itself ---------- */
+.fd{background:var(--white);border-radius:20px;padding:13px 14px 12px;display:flex;flex-direction:column;cursor:pointer}
+.fd-k{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--share-ink,#2f6f8f)}
+.fd-l{font-size:18px;line-height:1.2;margin-top:3px} .fd-n{font-size:12px;color:var(--muted);margin-top:2px}
+.fd-ch{margin-top:6px} .fd-ch .fp{padding:0;background:none;border-radius:0} .fd-ch .fp-go{display:none}
+.fd-s{margin:8px 0 0;font-size:13px;line-height:1.4} .fd-m{margin-top:8px;font-size:12.5px;font-weight:600;color:var(--share-ink,#2f6f8f)}
+.fdl{background:var(--white);border-radius:20px;padding:0 14px}
+.fl-row{display:grid;grid-template-columns:minmax(0,1fr) 92px 10px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.fl-row:first-child{border-top:0}
+.fl-t{display:flex;flex-direction:column;min-width:0} .fl-t b{font-size:13.5px;font-weight:600} .fl-t .n{font-size:11px;color:var(--muted)}
+.fl-s{font-size:12px;line-height:1.3;margin-top:2px}
+.fl-p{position:relative;height:24px} .fl-ch{display:block;width:100%;height:24px;overflow:visible}
+.fl-ch .z{stroke:#b9c2c9;stroke-width:1;stroke-dasharray:2 2;vector-effect:non-scaling-stroke}
+.fl-ch .i{stroke:var(--share-ink,#2f6f8f);stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.fl-ch.none .i{stroke:#b9c2c9} .fl-ch.wo .i{stroke:#b8742f}
+.fl-ch.bars rect{fill:#c9d3da} .fl-ch.bars rect.hi{fill:var(--share-ink,#2f6f8f)}
+.fl-ch.pos .r{stroke:#d5dce1;stroke-width:6;stroke-linecap:round;vector-effect:non-scaling-stroke} .fl-ch.pos .a{stroke:var(--muted);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.fl-dot{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--share-ink,#2f6f8f);border:2px solid var(--white)}
+.fl-dot.none{background:#9aa5ae} .fl-dot.wo{background:#b8742f} .fl-dot.you{background:var(--ink)}
+.fl-go{color:var(--muted);font-size:14px}
+
+/* ---- Sharing, standard-format pages (render.js answer, sure, curve2, hbars; MID lines in forest and dist) ---- */
+.ans{padding:4px 2px 2px}
+.ans-l{margin:0;font-size:24px;line-height:1.22;font-weight:700;letter-spacing:-.015em}
+.ans-n{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.35}
+.fp-mid{stroke:#7d8a94;stroke-width:1;vector-effect:non-scaling-stroke}
+.fp-ax .fp-ml{color:#5f6b74;font-weight:600}
+.ds-mid{stroke:#7d8a94;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.ds-lab.mid{top:-10px;color:#5f6b74;font-weight:600;background:rgba(255,255,255,.9)}
+.ds-b.ok{fill:var(--share-ink,#2f6f8f);opacity:.55}
+.sure{background:var(--white);border-radius:16px;padding:12px 14px}
+.sr-h b{display:block;font-size:16px}.sr-h .n{font-size:12px;color:var(--muted)}
+.sr-r{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:10px;row-gap:4px;padding:10px 0 8px;border-top:1px solid var(--line);margin-top:8px}
+.sr-k{grid-column:1;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
+.sr-v{grid-column:2;display:flex;flex-direction:column}
+.sr-v b{font-size:14px;line-height:1.3}.sr-v .n{font-size:12px;color:var(--muted);line-height:1.35;margin-top:2px}
+.sr-lad,.sr-cert{grid-column:2;display:flex;gap:4px}
+.sr-lad i{flex:1;height:18px;border-radius:5px;background:#eef1f3;color:#9aa5ae;font:600 10.5px/18px -apple-system,system-ui,sans-serif;font-style:normal;text-align:center}
+.sr-lad i.lo{background:#dbe5ec;color:#5f6b74}.sr-lad i.on{background:var(--share-ink,#2f6f8f);color:#fff}
+.sr-cert i{flex:1;height:7px;border-radius:4px;background:#eef1f3}.sr-cert i.on{background:var(--share-ink,#2f6f8f)}
+.sr-sig{margin:2px 0 6px;font-size:13px;font-weight:700;color:#b8742f}
+.sr-d{border-top:1px solid var(--line);padding-top:6px}
+.sr-dr{display:grid;grid-template-columns:92px minmax(0,1fr);column-gap:10px;padding:5px 0;font-size:13px}
+.sr-dr b{font-weight:600}.sr-dr .n{grid-column:2;font-size:11.5px;color:var(--muted)}.sr-dr.off{color:var(--muted)}
+.sr-m{margin:6px 0 0;font-size:12.5px;line-height:1.35}.sr-m b{font-weight:600}
+.sr-f{margin:8px 0 0;font-size:11px;color:var(--muted);line-height:1.35}
+.cvx,.hb{background:var(--white);border-radius:16px;padding:10px 12px 10px}
+.cvx-c{position:relative;height:110px;margin-top:10px}
+.cvx-c svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cvx-l{fill:none;stroke:var(--share-ink,#2f6f8f);stroke-width:2.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.cvx-b{fill:var(--share-ink,#2f6f8f);opacity:.14}
+.cvx-r{stroke:#b9c2c9;stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.cvx-e{stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.5}
+.cvx-rl{position:absolute;right:0;transform:translateY(-120%);font-size:10.5px;color:var(--muted)}
+.cvx-xl{margin:2px 0 0;font-size:11px;color:var(--muted);text-align:center}
+.hb-k{display:flex;gap:14px;margin:8px 0 2px;font-size:11.5px;color:var(--muted)}
+.hb-k i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.hb-k i.a,.hb-b.a i{background:var(--share-ink,#2f6f8f)} .hb-k i.b,.hb-b.b i{background:#c9d3da}
+.hb-r{padding:8px 0 6px;border-top:1px solid var(--line);margin-top:6px}
+.hb-l{display:block;font-size:13.5px;font-weight:600;margin-bottom:4px}.hb-l .n{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+.hb-b{position:relative;display:block;height:14px;margin:3px 46px 3px 0;background:#f2f4f5;border-radius:4px}
+.hb-b i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.hb-b em{position:absolute;top:6px;height:2px;background:var(--ink);opacity:.55}
+.hb-v{position:absolute;left:100%;margin-left:6px;top:-1px;font-size:11.5px;white-space:nowrap}
+.fl-none{display:block;font-size:11px;color:var(--muted);text-align:right;line-height:24px}
+.fl-ch.line polyline{fill:none;stroke:var(--share-ink,#2f6f8f);stroke-width:2;vector-effect:non-scaling-stroke}
+.stage .ans-l{font-size:26px}
+.frame[data-theme="studio"] .stage :is(.sure,.cvx,.hb){border-radius:24px;padding:16px 18px}
+.frame[data-theme="studio"] .stage .ans-l{font-size:27px;letter-spacing:-.02em}
+.sure.sr-one{padding:9px 12px}.sr-mini{margin:0;font-size:12.5px;line-height:1.4;color:var(--muted)}.sr-mini b{color:var(--ink);font-weight:600}
+.frame[data-theme="studio"] .stage .sure.sr-one{border-radius:18px;padding:11px 16px}
+.sr-k small{display:block;margin-top:2px;font-size:10px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted);line-height:1.25}
+/* Styles "Sharing: Findings-Schrift" = Etwas größer: about +1.5 px on every small text of the finding card and the result rows */
+.ft-l .fd-n{font-size:13.5px} .ft-l .fd-s{font-size:14.5px} .ft-l .fd-m{font-size:14px} .ft-l .fd-l{font-size:19px}
+.ft-l .fp-t b{font-size:15px} .ft-l .fp-t .n{font-size:12.5px} .ft-l .fp-ax{font-size:12px} .ft-l .fp-v b{font-size:13.5px} .ft-l .fp-v .n{font-size:12px}
+.fdl.ft-l .fl-t b{font-size:15px} .fdl.ft-l .fl-t .n{font-size:12.5px} .fdl.ft-l .fl-s{font-size:13.5px} .fdl.ft-l .fl-none{font-size:12px}

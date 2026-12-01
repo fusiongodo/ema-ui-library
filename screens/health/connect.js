@@ -13,6 +13,6 @@ SCREENS.push({ id:"health/connect", area:"Insights", status:"idea", title:"Apple
     {t:"big", l:"What may MEjority read?"},
     {t:"list", rows:[["Steps","✓"],["Sleep","✓"],["Resting heart rate","✓"],["Heart rate variability","✓"]]},
     {t:"note", l:"Used to show your usual and to find patterns. No goals, no rings."},
-    {t:"note", l:"Only what is ticked is read. It stays on this phone."},
+    {t:"note", l:"Only what is ticked is read. It stays on this phone unless you share (Sharing › Apple Health)."},
     {t:"btn", l:"Continue", go:"insights/home-health-on"},
   ]});

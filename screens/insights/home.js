@@ -22,10 +22,10 @@
    0.5 mg 4 5 6 7 8, 1 mg 4 5 5 5 7; Rapamycin pain 3.4 vs. 4.2 = −19 %, sleep 6 h 50 vs. 7 h 25 = −35 min (−8 %), brain fog
    3.6 vs. 4.2 = −14 % (insights/eval-rapamycin). */
 const INSIGHTS_PATTERNS = [
-  {t:"pattern", src:"protocols", em:"stat-earlier-later", l:"After a skipped noon dose of Naltrexon, your fatigue, pain and brain fog were worse the same evening.", n:"Seen 6 times", conf:"likely", go:"insights/pattern-skip",
+  {t:"pattern", src:"protocols", em:"stat-earlier-later", l:"Skipping Naltrexon at noon", sub:"Your fatigue, pain and brain fog were worse the same evening.", n:"Seen 6 times", conf:"likely", go:"insights/pattern-skip",
     stat:{num:"+1.6", lab:"Fatigue · vs. usual", n:"n = 6 skips · same evening",
       chart:{t:"above", dom:[4, 9], usual:[5, 6, 7], v:[8, 7, 7, 8, 8, 7]}}},
-  {t:"pattern", src:"protocols", em:"stat-before-after", l:"Since you increased Naltrexon from 0.5 to 1 mg, your fatigue has decreased by 18 %.", n:"Over 3 weeks", conf:"likely",
+  {t:"pattern", src:"protocols", em:"stat-before-after", l:"Higher Naltrexon dose", sub:"Since you increased it from 0.5 to 1&nbsp;mg, your fatigue has decreased by 18&nbsp;%.", n:"Over 3 weeks", conf:"likely",
     stat:{num:"−18%", lab:"Fatigue · 3 weeks", n:"n = 28 vs 23 days",
       chart:{t:"box", dom:[3, 9], rows:[["0.5 mg", [4, 5, 6, 7, 8]], ["1 mg", [4, 5, 5, 5, 7]]]}}},
   {t:"pattern", src:"protocols", ic:"overview", em:"stat-evaluation", l:"Your Rapamycin evaluation", n:"6 things were different in the two days after", go:"insights/eval-rapamycin",

@@ -1,20 +1,21 @@
 /* The bell on Today (25 Nov 2026): a tap opens Updates; on top what is due today (the baseline after the onboarding:
-   all questionnaires of day 1), a tap opens the first of them; below what comes tomorrow (day 2), and a row to the
-   calendar. One variant per onboarding result (today/updates-{illness}-{level}-{one|days}, from window.QLEVEL), each with
+   all questionnaires of day 1), each a card with Start as on the Questionnaires page; then what comes tomorrow (day 2,
+   "Opens tomorrow"), and a row to the calendar. One variant per onboarding result (today/updates-{illness}-{level}-{one|days}, from window.QLEVEL), each with
    its Today-with-dot (today/home-bell-…, reached by "Later"). today/updates = the cockpit's sample person (ME/CFS, Short,
    one a day), opened by the bell of every plain Today state; same questionnaire and date as the calendar and the cockpit. */
 (()=>{
   const L = window.QLEVEL, S = L.SAMPLE;
   const LEVELS = { me:["full","portions","short","min"], lc:["full","short","min"], both:["full","portions","short","min"] };
-  const nm = q => q.scales ? `${q.name} (${q.scales})` : q.name;
+  /* the questionnaires as the same cards as the Questionnaires page (checkins/q-cockpit, window.QCARD in
+     screens/questionnaires/cockpit-drafts.js): due today with Start, tomorrow's with "Opens tomorrow" (26 Nov 2026) */
+  const C = window.QCARD;
   const page = (ill, lv, split, cal) => {
-    const sc = L.schedule(ill, lv, split), d1 = sc[0], d2 = sc[1] && sc[1].c === 0 ? sc[1] : null, q1 = d1.items[0];
-    const sum = d => d.items.reduce((a,q)=>a+q.n, 0);
+    const sc = L.schedule(ill, lv, split), d1 = sc[0], d2 = sc[1] && sc[1].c === 0 ? sc[1] : null;
     return [{t:"shead", left:"‹", l:"Updates", right:"", goLeft:"back"},
-      {t:"tile", tone:"lilac", cta:true, l:d1.items.length > 1 ? "Your first questionnaires are ready" : "Your first questionnaire is ready",
-       n:`${d1.items.map(q=>`${nm(q)} · ${q.n} ${q.n === 1 ? "question" : "questions"}`).join("\n")}\nDue today · your starting point` + (d1.items.length > 1 ? ` · ${sum(d1)} questions` : ""), go:q1.go},
+      {t:"sec", l:"Current"},
+      ...d1.items.map(C.due),
+      ...(d2 ? d2.items.map(C.soon) : []),
       {t:"nset", line:true, rows:[
-        ...(d2 ? [{l:`Tomorrow: ${d2.items.map(q=>q.name).join(" + ")}`, sub:`${sum(d2)} questions`}] : []),
         {l:"Your questionnaires are set up", sub:`Every 4 weeks · DSQ-PEM again on ${L.lab(L.DSQ_DATE, true)}`, go:cal, v:""}]}];
   };
   const bellToday = (id, to, title, of) => SCREENS.push({ id, area:"Today", status:"idea", title, tabs:"idea", tab:"Today", of:"today/home",

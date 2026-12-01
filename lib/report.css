@@ -1,0 +1,291 @@
+/* ====== HBOT treatment report: layouts A–D and Methods & data (screens/v2/report.js, Styles "Report: Layout") ======
+   White tiles, colour = the Share area colour (--share-ink, lib/chat.css), grey = no clear change (PRINCIPLES 8, 9). */
+.stage .phone{--rp-c:var(--share-ink,#2f6f8f);--rp-l:var(--share,#dcebf2);--rp-card:var(--st-card,var(--white));
+  --rp-tr:color-mix(in srgb,var(--ink) 12%,transparent);            /* tracks: visible on the card in every theme (not --grey) */
+  --rp-g:color-mix(in srgb,var(--ink) 58%,var(--rp-card));          /* "no clear change": ≥ 3:1 on the card */
+  --rp-m:color-mix(in srgb,var(--ink) 74%,var(--rp-card))}          /* grey text in the report: ≥ 4.5:1 on the card */
+.rp-head{display:flex;flex-direction:column;gap:2px;padding:4px 4px 0}
+.rp-k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rp-c)}
+.rp-t{font-size:32px;font-weight:700;line-height:1.1;letter-spacing:-.02em}
+.rp-s{font-size:13px;color:var(--rp-m)}
+.rp-q{margin:-2px 4px 4px;font-size:12.5px;color:var(--rp-m)}
+.rp-kick{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--rp-c)}
+.rp-card{background:var(--rp-card);border-radius:24px}
+.rp-calc{text-align:right;margin-top:8px}
+.rp-calc span{font-size:12.5px;color:var(--rp-m);cursor:pointer}
+.rp-help,.rp-cap{margin:10px 0 0;font-size:12.5px;line-height:1.4;color:var(--rp-m)}
+.rp-x{margin:6px 0 0;font-size:12.5px;color:var(--rp-m)}
+.rp-last{margin:8px 0 0;font-size:14px;font-weight:600;color:var(--rp-c)}
+.rp-ch{margin-top:14px}
+.rp-say{margin:6px 0 0;font-size:22px;line-height:1.22;font-weight:700;letter-spacing:-.015em}
+.rp-door{display:flex;align-items:center;gap:10px;background:var(--rp-card);border-radius:24px;padding:16px 18px;cursor:pointer;margin-top:6px}
+.rp-door div{flex:1;min-width:0}.rp-door b{display:block;font-size:15px}.rp-door span{display:block;font-size:12.5px;color:var(--rp-m)}
+.rp-door i,.rp-rows i{font-style:normal;color:var(--rp-m);font-size:18px}
+
+/* ---- charts ---- */
+.rp-fp .rp-fr{padding:7px 0 6px;border-top:1px solid var(--line)}
+.rp-fp .rp-fr:first-child{border-top:0}
+.rp-w{font-size:12.5px;font-weight:600;color:var(--rp-c)}
+/* big dot-and-range chart: label column (fit to the longest label, ≤ 42 %) | track (≥ 150 px); each row a subgrid line,
+   label and track centred on the same middle; .rp-zc = the one "no change" line over all rows of the track column */
+.rp-fp.bg{display:grid;grid-template-columns:132px minmax(150px,1fr);column-gap:12px}   /* fixed label column: the zero line at the same x in every chart */
+.rp-fp.bg .rp-fr{display:grid;grid-column:1 / -1;grid-template-columns:subgrid;align-items:center;box-sizing:border-box;min-height:40px;padding:3px 0}
+.rp-fp.bg .rp-fr.nw{min-height:32px;padding:4px 0}
+.rp-fp.bg .rp-zc + .rp-fr{border-top:0}
+.rp-fp.bg .rp-fl{grid-column:1;line-height:1.2}.rp-fp.bg .rp-fl b{font-size:14px}
+.rp-fp.bg .rp-ft{grid-column:2;height:22px}
+.rp-zc{grid-column:2;position:relative;pointer-events:none}
+.rp-fp.bg .rp-ax{grid-column:2}
+.rp-fr.g .rp-w{color:var(--rp-g);font-weight:600}
+.rp-ft{position:relative;display:block;height:22px}
+.rp-z{position:absolute;top:0;bottom:0;border-left:1.5px dashed var(--rp-g)}
+.rp-ci{position:absolute;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--rp-c)}
+.rp-d{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--rp-c);box-shadow:0 0 0 2.5px var(--rp-card)}
+.rp-fr.g .rp-ci,.rp-fr.g .rp-d{background:var(--rp-g)}
+.rp-ax{position:relative;height:16px;margin-top:4px;font-size:11.5px;color:var(--rp-m)}
+.rp-ax span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.rp-ax span.r{right:0;transform:none}
+.rp-fp.sm{display:grid;grid-template-columns:112px minmax(150px,1fr);column-gap:8px;row-gap:5px;align-items:center}
+.rp-fp.sm .rp-fr,.rp-fp.sm .rp-ax{display:contents}
+.rp-fl{display:flex;flex-direction:column;line-height:1.2}
+.rp-fp.sm b{font-size:12px;font-weight:600}.rp-fp.sm .rp-w{font-size:11px;white-space:nowrap}
+.rp-fp.sm .rp-ft{height:16px}.rp-fp.sm .rp-d{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;box-shadow:0 0 0 1.5px var(--rp-card)}.rp-fp.sm .rp-ci{height:3px;margin-top:-1.5px}
+.rp-axt{position:relative;display:block;height:15px;font-size:11px;color:var(--rp-m)}
+.rp-axt span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.rp-axt span.r{right:0;transform:none}
+.rp-lnb{position:relative}
+.rp-yl{position:absolute;left:4px;font-size:11.5px;color:var(--rp-m);white-space:nowrap;line-height:1}
+.rp-yl.t{top:0}.rp-yl.b{transform:translateY(calc(-100% - 4px))}
+.rp-ln.sm .rp-yl{font-size:11px}
+.rp-lnb svg{display:block;width:100%;height:100%;overflow:visible}
+.rp-l{fill:none;stroke:var(--rp-c);stroke-width:2.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.rp-ar{fill:var(--rp-l);opacity:.75}
+.rp-mk{stroke:#7d878e;stroke-width:1.5;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.rp-end{position:absolute;right:0;transform:translateY(-135%);font-size:14px;color:var(--rp-c)}
+.rp-ln.sm .rp-end{font-size:11px}
+.rp-lx{position:relative;height:16px;margin-top:5px;font-size:11.5px;color:var(--rp-m)}
+.rp-lx span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.rp-lx span.l{transform:none}.rp-lx span.r{transform:translateX(-100%)}
+.rp-ln.sm .rp-lx{font-size:11px;height:15px;margin-top:2px}
+.rp-hr{display:grid;grid-template-columns:1fr 44px;row-gap:4px;column-gap:8px;align-items:center;margin-top:10px}
+.rp-hr:first-child{margin-top:0}
+.rp-hl{grid-column:1 / -1;font-size:13.5px}
+.rp-ht{position:relative;display:block;height:14px;border-radius:7px;background:var(--rp-tr)}
+.rp-ht i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--rp-c)}
+.rp-hr b{font-size:14px;text-align:right}
+.rp-hb.sm .rp-hr{grid-template-columns:118px 1fr 32px;margin-top:5px}
+.rp-hb.sm .rp-hl{grid-column:auto;font-size:11px}.rp-hb.sm .rp-ht{height:8px}.rp-hb.sm b{font-size:11px}
+.rp-sc{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.rp-sc i{display:block;height:12px;border-radius:6px;background:var(--rp-tr)}
+.rp-sc .on i{background:var(--rp-c)}
+.rp-sc span{display:block;margin-top:6px;font-size:13px;color:var(--rp-m)}
+.rp-sc .on span{color:var(--rp-c);font-weight:700}
+.rp-sc.sm i{height:8px}.rp-sc.sm span{font-size:11px;margin-top:3px}
+
+/* ---- A · Story ---- */
+.rp-story{padding:24px 20px 16px;margin-top:14px}
+.rp-story .rp-say{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rp-story .rp-ch{margin-top:24px}
+.rp-story .rp-help{margin-top:16px}
+.rp-story .rp-ht{height:18px;border-radius:9px}.rp-story .rp-ht i{border-radius:9px}.rp-story .rp-hr{margin-top:14px}
+.rp-story .rp-sc i{height:18px;border-radius:9px}.rp-story .rp-sc span{font-size:14px;margin-top:8px}
+.rp-big{display:block;margin-top:4px;font-size:40px;line-height:1.1;font-weight:700;color:var(--rp-c)}
+
+/* ---- B · Artikel ---- */
+.rp-toc{display:flex;flex-direction:column;background:var(--rp-card);border-radius:20px;padding:12px 16px 6px}
+.rp-toc b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--rp-m);margin-bottom:2px}
+.rp-toc span{font-size:14.5px;color:var(--rp-c);padding:6px 0;border-top:1px solid var(--line);cursor:pointer}
+.rp-toc b + span{border-top:0}
+.rp-sec{padding:4px 4px 0}
+.rp-sec h2{margin:8px 0 4px;font-size:20px;letter-spacing:-.01em}
+.rp-body{margin:0 0 10px;font-size:15px;line-height:1.45}
+.rp-box{margin:0;background:var(--rp-card);border-radius:20px;padding:14px 16px 10px}
+.rp-bt{font-size:13px;font-weight:700;margin-bottom:10px}
+.rp-sec .rp-x,.rp-tg .rp-x,.rp-sec .rp-last,.rp-tg .rp-last{margin-left:4px}
+.rp-tg{background:var(--rp-card);border-radius:20px}
+.rp-tgh{display:flex;justify-content:space-between;align-items:center;padding:15px 16px;cursor:pointer}
+.rp-tgh b{font-size:15.5px}
+.rp-tgh i{font-style:normal;color:var(--rp-m);font-size:18px;transition:transform .2s;transform:rotate(90deg)}   /* closed: points down */
+.rp-tg.open .rp-tgh i{transform:rotate(-90deg)}   /* open: points up */
+.rp-tgb{display:none;padding:0 12px 14px}
+.rp-tg.open .rp-tgb{display:block}
+.rp-tg .rp-box{background:color-mix(in srgb,var(--ink) 4%,var(--rp-card))}
+.rp-tg .rp-body{padding:0 4px}
+.rp-rows{background:var(--rp-card);border-radius:20px;padding:0 16px}
+.rp-rows div{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid var(--line);cursor:pointer}
+.rp-rows div:first-child{border-top:0}.rp-rows b{font-size:15px}
+
+/* ---- C · Kernaussagen ---- */
+.rp-lab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--rp-m);padding:2px 4px 0}
+.rp-ki{display:flex;gap:12px;padding:14px 16px 12px}
+.rp-n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.rp-kb{flex:1;min-width:0}
+.rp-ks{display:block;font-size:15.5px;line-height:1.3}
+.rp-ki .rp-ch{margin-top:10px}
+.rp-kh{margin:8px 0 0;font-size:12px;line-height:1.35;color:var(--rp-m)}
+.rp-kk{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:12px;margin-right:2px}
+
+/* ---- D · Kacheln ---- */
+.rp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rp-tile{background:var(--rp-card);border-radius:22px;padding:14px 14px 13px;min-width:0;cursor:pointer;display:flex;flex-direction:column}
+.rp-tile.wide,.rp-tile.open,.rp-tile.solo{grid-column:1 / -1}
+.rp-th{display:flex;justify-content:space-between;align-items:center}
+.rp-x0{display:none;font-style:normal;width:28px;height:28px;margin:-6px -6px -6px 0;border-radius:50%;background:var(--rp-tr);color:var(--ink);place-items:center;font-size:17px}
+.rp-tile.open .rp-x0{display:grid}
+.rp-kv{display:block;margin-top:8px;font-size:26px;white-space:nowrap;line-height:1.1;font-weight:700}
+.rp-kn{display:block;margin-top:3px;font-size:12.5px;color:var(--rp-m);line-height:1.3}
+.rp-tb{display:none;cursor:default}
+.rp-tile.open .rp-tb{display:block}
+.rp-tile.open :is(.rp-kv,.rp-kn){display:none}
+.rp-tile.open .rp-th{cursor:pointer}.rp-tile.open{cursor:default}
+.rp-tile.open .rp-tb .rp-say{margin-top:8px;font-size:20px}
+.rp-tile.open .rp-ch{margin-top:16px}
+
+/* ---- Methods & data ---- */
+.rp-tbl{width:100%;border-collapse:collapse;background:var(--rp-card);border-radius:18px;overflow:hidden;font-size:12.5px}
+.rp-tbl th{text-align:left;font-size:11px;font-weight:600;color:var(--rp-m);padding:9px 8px 6px;vertical-align:bottom}
+.rp-tbl td{padding:8px;border-top:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums}
+.rp-tbl :is(th,td):first-child{padding-left:14px}.rp-tbl :is(th,td):last-child{padding-right:14px}
+.rp-mt{margin:0 4px;font-size:13.5px;line-height:1.45}
+.rp-mn{margin:0 4px;font-size:12px;line-height:1.4;color:var(--rp-m)}
+
+/* ---- Rapamycin / Naltrexon: the chart types only they need (screens/v2/report.js) ---- */
+/* the "noticeable" marker (smallest change people notice) in dot-and-range rows, and its axis */
+.rp-mid{position:absolute;top:0;bottom:0;border-left:1.5px dotted var(--rp-c);opacity:.7}
+.rp-ax.m span.nl{transform:translateX(calc(-100% - 4px))}
+.rp-ax.m span.ml{transform:translateX(4px);color:var(--rp-c)}
+/* the Collecting card: one progress row per block below its threshold */
+.rp-pgt{display:flex;align-items:center;gap:8px}
+.rp-pgb{position:relative;flex:1;height:16px;border-radius:8px;border:1.5px dashed var(--rp-g);box-sizing:border-box;overflow:hidden}
+.rp-pgb i{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--ink) 20%,transparent)}   /* neutral: progress, not a result */
+.rp-pge{font-size:13px;color:var(--rp-m)}
+.rp-pgn{display:block;margin-top:6px;font-size:13.5px;font-weight:600}
+/* bars with counts as value labels */
+.rp-hb.cnt .rp-hr{grid-template-columns:1fr 64px}
+/* paired bars: substance weeks (colour) vs. placebo weeks (grey), with a visible key */
+.rp-key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--rp-m);margin-bottom:4px}
+.rp-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--rp-c);vertical-align:-1px}
+.rp-key .b i{background:var(--rp-g)}
+.rp-pr{display:grid;grid-template-columns:1fr 44px;row-gap:4px;column-gap:8px;align-items:center;margin-top:12px}
+.rp-pr .rp-hl{grid-column:1 / -1}
+.rp-pr .rp-ht{height:14px;border-radius:7px}.rp-pr .rp-ht i{border-radius:7px}
+.rp-pr .rp-ht.b i{background:var(--rp-g)}
+.rp-pr b{font-size:13.5px;text-align:right}.rp-pr b.b{font-weight:600;color:var(--rp-m)}
+/* distribution of individual changes: a bracket over the coloured bars (label above it), optional "You" line */
+.rp-dbr{position:relative;height:24px}
+.rp-dbr span{position:absolute;bottom:2px;height:7px;box-sizing:border-box;border:1.5px solid var(--rp-c);border-bottom:0;border-radius:3px 3px 0 0}
+.rp-dbr b{position:absolute;left:0;right:0;bottom:9px;text-align:center;white-space:nowrap;font-size:12px;font-weight:700;color:var(--rp-c)}
+.rp-db{position:relative;display:flex;align-items:flex-end;gap:3px;height:130px;border-bottom:1px solid var(--rp-tr)}
+.rp-db i{flex:1;border-radius:4px 4px 0 0;background:var(--rp-g);opacity:.55}
+.rp-db i.on{background:var(--rp-c);opacity:1}
+.rp-db s{position:absolute;top:0;bottom:0;text-decoration:none}
+.rp-dy{border-left:2px solid var(--ink)}
+.rp-dx{position:relative;height:16px;margin-top:5px;font-size:11.5px;color:var(--rp-m)}
+.rp-dx span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.rp-dx span.l{left:0;transform:none}.rp-dx span.r{right:0;transform:none}
+.rp-dx span.y{font-weight:700;color:var(--ink)}
+/* the check rows inside the Evidence card */
+.rp-cks{margin-top:16px;border-top:1px solid var(--line)}
+.rp-ck{padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.rp-ck b{font-size:14px}
+.rp-ck p{margin:3px 0 8px;font-size:13px;line-height:1.4}
+.rp-mi{display:grid;grid-template-columns:104px 1fr;column-gap:8px;align-items:center}
+.rp-mil{font-size:11.5px;color:var(--rp-m)}
+.rp-mi .rp-ft{height:18px}
+.rp-mi .rp-d{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;box-shadow:0 0 0 1.5px var(--rp-card)}
+.rp-mi .rp-ci{height:3px;margin-top:-1.5px}
+.rp-mi .rp-ft.g .rp-ci,.rp-mi .rp-ft.g .rp-d{background:var(--rp-g)}
+.rp-story .rp-say{-webkit-line-clamp:4}   /* Naltrexon's longer statements (HBOT's stay within 3 lines) */
+.rp-bigs{display:block;margin-top:2px;font-size:13px;color:var(--rp-m)}   /* "for fatigue" under the certainty word */
+.rp-tile .rp-kn{overflow-wrap:anywhere}
+/* two separate time courses (start | stop) with a gap */
+.rp-hv{display:grid;grid-template-columns:1fr 1fr;column-gap:30px}   /* 30px: the "6" and "0" at the seam read as two charts, not "60" */
+.rp-hv > div{min-width:0}
+.rp-hvt{display:block;white-space:nowrap;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--rp-m)}
+.rp-ckn{margin:0;font-size:12.5px;color:var(--rp-m)}
+/* zero baseline in the split time course, its label below it (no curve runs there) */
+.rp-zl{stroke:var(--rp-g);stroke-width:1.2;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.rp-yl.bz{transform:translateY(5px)}
+/* a range cut at the chart edge ends in an arrow head: it continues */
+.rp-ci.cr{border-radius:2px 0 0 2px}
+.rp-ci.cr::after{content:"";position:absolute;right:-8px;top:50%;margin-top:-5px;border-left:8px solid var(--rp-c);border-top:5px solid transparent;border-bottom:5px solid transparent}
+/* the (i) after a kicker (render.js `info`): quiet, the kicker's own colour, 16 px, 44 px hit area */
+/* the (i) after a term (render.js `info`): 14 px, the colour of the text it follows at 70 %, 6 px gap; negative vertical margins
+   keep it out of the line height; the hit area stays 44 × 44 (:before) */
+.stage :is(.rp-kick,.rp-help) .inf{width:14px;height:14px;margin:-4px 0 -4px 6px;vertical-align:-2px;color:inherit!important;opacity:.7}
+.stage :is(.rp-kick,.rp-help) .inf:before{inset:-15px}
+/* term sheets (v2/share-naltrexon-info-*): the explain card with an HTML picture */
+.rp-xp{padding:16px 16px 14px;gap:14px}
+.rp-wk{display:flex;flex-direction:column;gap:5px}
+.rp-wkl{font-size:12px;font-weight:600;color:var(--rp-m)}
+.rp-wkr{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:6px}
+.rp-wkr i{display:grid;place-items:center;height:30px;border-radius:7px;font-style:normal;font-size:13px;font-weight:700;color:#fff}
+.rp-wkr i.n{background:var(--rp-c)}.rp-wkr i.p{background:var(--rp-g)}
+.rp-wkr i.q{background:var(--rp-tr);color:var(--rp-m)}
+/* Responders sheet: the card's chart (dist) in small, its bracket labelled "responders" */
+.rp-rs .rp-db{height:64px}
+.rp-wk .rp-key{margin-bottom:6px}
+.rp-nw{white-space:nowrap}
+/* the three Methods pages: the back chevron stays at the top while the page scrolls */
+.stage .layer[data-id^="v2/share-"][data-id$="-methods"] > .shead:first-of-type{position:sticky;top:-6px;z-index:3;background:#F7F7F5}   /* -6px: the layer's padding-top, so it sticks flush under the status bar */
+.frame[data-theme="studio"] .stage .layer[data-id$="-methods"][data-id^="v2/share-"] > .shead:first-of-type{background:var(--st-page)}
+.frame[data-theme="cozy"] .stage .layer[data-id$="-methods"][data-id^="v2/share-"] > .shead:first-of-type{background:var(--cz-bg)}
+
+/* ---- symptom reports (screens/v2/report.js FAT, SLP): histogram, group rows, figures, scale ends ---- */
+.rp-hg{padding-top:20px}
+.rp-hg .rp-db i.on{opacity:.8}
+.rp-hy{position:absolute;top:-19px;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
+.rp-gs .rp-gt{margin:14px 0 2px;font-size:12px;font-weight:700;color:var(--rp-m)}
+.rp-gs .rp-gt:first-child{margin-top:0}
+.rp-gn{font-size:12px;color:var(--rp-m)}
+.rp-dg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rp-dg b{display:block;font-size:20px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.rp-dg span{display:block;font-size:12.5px;color:var(--rp-m)}
+.rp-yk{position:absolute;left:0;font-size:11.5px;line-height:1;color:var(--rp-m)}
+.rp-yk.t{top:0}.rp-yk.b{bottom:4px}
+
+/* ---- Sharing home "Latest" (share/home, new state): cards without analysis: striped picture, kicker, headline, quiet line ---- */
+.sh-latest{display:flex;flex-direction:column;gap:12px}
+.sh-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sh-lc{background:var(--rp-card,var(--white));border-radius:20px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.sh-pic{height:88px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 7%,transparent) 0 12px,color-mix(in srgb,var(--ink) 3%,transparent) 12px 24px)}
+.sh-lc.sh-lg .sh-pic{height:150px}
+.sh-lb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:3px}
+.sh-k{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--rp-c,#2f6f8f)}
+.sh-h{font-size:15px;line-height:1.25;text-wrap:balance}
+.sh-lc.sh-lg .sh-h{font-size:19px}
+.sh-q{font-size:12.5px;color:var(--rp-m,#666)}
+/* zone headings of the new home: 24px above (12px layer gap + 12px), inner gaps stay 12px */
+.layer[data-id="share/home"]:has(.sh-latest) > .sec{margin-top:12px}
+/* Groups: "All 5.4" at the top of the dotted average line; two progress lines in one Collecting card */
+.rp-al{position:absolute;top:-17px;transform:translateX(-50%);font-size:11.5px;font-weight:600;color:var(--rp-c);white-space:nowrap}
+.rp-pg + .rp-pg{margin-top:16px}
+/* symptom Methods pages: stats values on one line ("Mar 2025"), the size of the Data card (.rp-dg) */
+.stage .layer[data-id^="v2/share-symptom-"][data-id$="-methods"] .stats b,.stage .layer[data-id="v2/share-correlation-steps-methods"] .stats b{white-space:nowrap;font-size:20px}
+
+/* ---- Sharing home, new state (share/home with .sh-latest): as the sketch, a light warm grey page with white cards and a hairline.
+   Only this screen; reports, Methods pages and other tabs keep grey cards on white. The frame is tinted (status bar included),
+   and the tab bar fade ends in the same tone. ---- */
+.frame:has(> .stage > .layer[data-id="share/home"]:not(.leaving) .sh-latest),.frame:has(> .stage > .layer[data-id="share/home"]:not(.leaving) .sh-latest) > .amb{background:#F7F7F5}
+.frame > .amb{transition:background-color .25s}
+.stage .layer[data-id="share/home"]:has(.sh-latest) :is(.sh-lc, .field .box),.stage .layer[data-id="share/home"]:has(.sh-latest) > .list{background:#fff;border:1px solid #DDDDD8;border-radius:24px}
+.stage .layer[data-id="share/home"]:has(.sh-latest) .sh-pic{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 8%,#fff) 0 12px,color-mix(in srgb,var(--ink) 4%,#fff) 12px 24px)}
+.stage .layer[data-id="share/home"]:has(.sh-latest) .tabs:after{background:linear-gradient(rgba(247,247,245,0),#F7F7F5 14px)!important}
+
+/* ---- correlation report (Steps and PEM): Time lag bars, 0-based scale, dashed ordinary-day level ---- */
+.rp-lgp{position:relative;height:150px;margin:18px 0 0}
+.rp-lgb{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;border-bottom:1px solid var(--rp-tr)}
+.rp-lgb div{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.rp-lgb i{display:block;width:70%;max-width:46px;border-radius:6px 6px 0 0;background:color-mix(in srgb,var(--rp-c) 38%,var(--rp-card))}
+.rp-lgb i.on{background:var(--rp-c)}
+.rp-lgb b{font-size:13px;font-weight:700;margin-bottom:3px;font-variant-numeric:tabular-nums}
+.rp-lgr{position:absolute;left:0;right:0;border-top:1.5px dashed var(--rp-g);z-index:1;pointer-events:none}
+.rp-lgk{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:11.5px;color:var(--rp-m)}
+.rp-lgk i{width:18px;border-top:1.5px dashed var(--rp-g)}
+.rp-lgx{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:5px 0 0;font-size:11.5px;color:var(--rp-m);text-align:center;line-height:1.2}
+.stage .layer[data-id="share/home"]:has(.sh-latest) > .head .circle{background:#fff}   /* the gear keeps its circle on the tinted page */
+/* ---- the new list pages (Treatment, Symptom, Correlation reports) and the Methods stub: the look of the new home. Marked by an empty
+   .sh-tint (report.js TINT, new state only); reports and their Methods & data pages keep grey cards on white. ---- */
+.frame:has(> .stage > .layer:not(.leaving) > .sh-tint),.frame:has(> .stage > .layer:not(.leaving) > .sh-tint) > .amb{background:#F7F7F5}
+.stage .layer:has(> .sh-tint) > .list{background:#fff;border:1px solid #DDDDD8;border-radius:24px}
+.stage .layer:has(> .sh-tint) > .shead .side.g{background:#fff}
+.stage .layer:has(> .sh-tint) .tabs:after{background:linear-gradient(rgba(247,247,245,0),#F7F7F5 14px)!important}
+.stage .layer:has(> .sh-tint) > .shead:first-of-type{background:#F7F7F5!important}   /* the Methods stub's sticky head (rule above for "-methods" pages) on the tint */

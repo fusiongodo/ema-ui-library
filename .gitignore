@@ -11,3 +11,6 @@ icon-lab/refs/clay-board/icons8-*
 icon-lab/refs/clay-board/iconscout-*
 icon-lab/refs/clay-board/board-*.png
 icon-lab/glyphs/sheet.png
+# Local browser profile (cookies, logins): never commit
+profile/
+.DS_Store

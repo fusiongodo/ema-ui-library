@@ -2,7 +2,48 @@
 
 **All published pages with their links: `LINKS.md`.** **Done items are collected in `DONE.md`** (what was asked for and built, by area, with dates; for the presentation).
 
-## Where we are (17 Nov 2026)
+Restructured 24 Nov 2026 into three views: **1 Now** (quick to-dos), **2 Order** (phases, one after the other), **3 Architecture** (building blocks A to I, not order-dependent). Every earlier backlog item now sits in exactly one block of section 3. Visual overview: `plan-overview.html`.
+
+Abbreviations: GDPR (DSGVO) = General Data Protection Regulation; DPIA (DSFA) = data protection impact assessment; DPA (AVV) = data processing agreement with a service provider; DSA = EU Digital Services Act; DPMA = German Patent and Trade Mark Office; VM = virtual machine (an own rented server); UG = German limited-liability company (Unternehmergesellschaft).
+
+## 1 Now: quick to-dos (24 Nov 2026)
+Small, independent, possible today; nothing here waits for anything else.
+- [ ] **Request licences by email:** FSS-9 (free, but the licence must be requested), CFQ-11 (Trudie Chalder, King's College London), MFI-20 (Ellen Smets, Amsterdam UMC). A short project description is enough (non-commercial, NGO, use in an app); no finished app needed. Details in block F.
+- [ ] **Buy domains:** ntrials.org, scoreme.now (both checked free on 24 Nov 2026; all other ScoreME domains are taken). Block I.
+- [ ] **Update Notion "Domains"** (app names reserved, new domains). Block I.
+- [ ] **Find out Supabase costs** (to compare: own VM at Hetzner). Lower priority: only needed for Phase 4 (backend with database). Block D.
+- [ ] Optional: **in PayPal, switch the payment source of the Apple subscription to the credit card** (only matters for the 2027 renewal). Block I.
+
+## 2 Order: phases
+Alex's core chain: "Prototyp fertig bringen, (fertige App), präsentieren, Leute gewinnen." Present a finished, working app, then give the presentation, then work together.
+
+1. **Phase 1, finish the prototype** (can start now). Goal: the dummy wireframe is complete; missing parts such as Settings are added. Blocks A, B.
+2. **Phase 2, build the finished app (iOS, SwiftUI).** Goal: a working app on the phone that can be presented.
+   - The app is built from the prototype (block C).
+   - All data is stored locally on the device; no own database backend and no cloud sync in this phase (block D).
+   - Only a tiny stateless server, the "AI proxy", because the API keys for OpenAI Realtime and Claude must not ship inside the app; it stores no data (blocks D, E).
+   - Apple Health: only read and displayed on the device, not yet in analyses (block D).
+   - Games are pulled forward and already built here: HTML5 / web in a WebView, loadable later (block F).
+   - TestFlight test with 10 to 20 selected people (blocks I, G).
+3. **Phase 3, build and give the presentation** to win people for the team, incl. Alex's brother (port his Roblox game as a web version?). Block H.
+4. **Phase 4, after the presentation: POSTPONED.**
+   - Adapt the clay design; replace design parts that are still too close to the app "Juno" (with the team). Block B.
+   - Android. Block C.
+   - Backend with database, cloud sync, Apple Health sync to the server. Block D.
+   - Apple Health in analyses. Block D.
+   - Final questionnaire selection (OPEN). Block F.
+   - App Store release. Block I.
+
+## 3 Architecture: building blocks (not order-dependent)
+Each block: goal, blocked by, unlocks, then its items. Items keep their original text and date; only heading levels changed.
+
+### A Product & concept
+**Goal:** the prototype (dummy wireframe) shows every flow the app needs, incl. Settings, Talk-only mode and data sharing.  
+**Blocked by:** nothing.  
+**Unlocks:** C (the app is built from the prototype), H (the presentation shows it).
+**OPEN in this block:** whether two data-sharing scopes make sense (Settings); details of Talk-only mode.
+
+#### Where we are (17 Nov 2026)
 
 **Clickable in the prototype**
 - Today, Check-ins with the slider sheet, Protocols (today, all, detail with intake calendar)
@@ -25,7 +66,7 @@
 - Look and feel: intro (Hands is animated and in the prototype as a stopgap; a real animation with a story comes later, see below), the real companion illustration, Meadow background, ambient sound
 - The real app: nothing is built in Swift yet; the prototype lives on branch `claude/clickable-prototype`, not merged, not pushed
 
-**Suggested order**
+**Suggested order** (17 Nov 2026; replaced on 24 Nov 2026 by section 2 Order)
 1. ~~Pick an intro from the storyboards and animate it.~~ Done: Hands.
 2. ~~Design the trial flow as a clickable prototype.~~ Done.
 3. ~~Close the small gaps in the prototype.~~ Done, except Skip / Pause.
@@ -34,13 +75,7 @@
 
 Below: ideas that are not being built yet. Newest first.
 
-## Talk-only mode: the whole app is one conversation (Alex, 24 Nov 2026)
-A mode in which the person only talks to the AI. The app is literally one chat (a call); everything else is logged in the background. The agent handles everything through smart questions: check-ins, protocols, intakes, deviations, trial steps. The person never has to operate the UI. The only exceptions: legal approvals on screen (Apple Health access, privacy consent) and starting / ending the call.
-- Benefit: for days with little energy or for people who cannot read or tap much, logging costs no screen work at all, and the data still lands in the same places (Today, Protocols, Insights).
-- Builds on: the global mic and draft cards (Decisions on voice), the guided mode that asks all scores, and the real voice stack (Realtime API, see "Real app").
-- Open: whether the agent still shows draft cards to confirm or confirms by voice ("I've noted Naltrexon at noon as skipped, right?"); how the screen looks during the call; whether this is a setting or a separate start screen.
-
-## Settings: next up, in the dummy first (Alex, 24 Nov 2026)
+#### Settings: next up, in the dummy first (Alex, 24 Nov 2026)
 Settings were forgotten so far, in the prototype and in the real app. **This is the most urgent next step, built in the dummy (prototype) first.** What Alex wants in it:
 - **Look:** pick the theme (today Wire and Studio) and a **dark mode**, which does not exist yet.
 - **Ambient music:** on or off; later pick the kind of music, like Brain.fm (see Ambient sound).
@@ -52,16 +87,34 @@ Settings were forgotten so far, in the prototype and in the real app. **This is 
   - Open (Alex): whether two scopes make sense at all.
 - Benefit: the app gets its basic switches, and the "Together" step (shared data) gets a clear, honest consent from the start.
 
-## Real app: start the implementation (Alex, 24 Nov 2026)
-The dummy prototype is nearly done; next comes the real implementation.
-- **Voice:** OpenAI's live voice API (Realtime API).
-- **Language model:** Claude. First Claude Sonnet, to use up the Anthropic API credit that comes with Alex's Max subscription; afterwards switch to "Neon" because it is cheaper (Alex's word; which model exactly is still open). So the model must be **swappable**.
-- **Data model:** designed and implemented again.
-- **Start fresh:** the current Swift app ("Untitled Project 2") does not look good enough; the new app starts from the prototype rather than from it. Alex: in the age of AI, quality over quantity.
-- Keep from the Swift app: its **Insights tab icon** is perfect; Alex sends it to the designer.
-- Benefit: the prototype's flows become a real app, and the model cost stays low once the credit is used up.
+#### Questionnaires: see your own results (Alex, 25 Nov 2026, later)
+People should see the results of their questionnaires. Idea: a view per questionnaire, with a calendar for this questionnaire only, how often it has been filled in, and a graph of the score over the past fill-ins. Benefit: people see how their values develop and stay motivated to keep filling in. Not now; after the questionnaire cockpit.
 
-## Review of Insights and the trial flow (Alex, 18 Nov 2026)
+#### Talk-only mode: the whole app is one conversation (Alex, 24 Nov 2026)
+A mode in which the person only talks to the AI. The app is literally one chat (a call); everything else is logged in the background. The agent handles everything through smart questions: check-ins, protocols, intakes, deviations, trial steps. The person never has to operate the UI. The only exceptions: legal approvals on screen (Apple Health access, privacy consent) and starting / ending the call.
+- Benefit: for days with little energy or for people who cannot read or tap much, logging costs no screen work at all, and the data still lands in the same places (Today, Protocols, Insights).
+- Builds on: the global mic and draft cards (Decisions on voice), the guided mode that asks all scores, and the real voice stack (Realtime API, see "Real app").
+- Open: whether the agent still shows draft cards to confirm or confirms by voice ("I've noted Naltrexon at noon as skipped, right?"); how the screen looks during the call; whether this is a setting or a separate start screen.
+
+#### How the app hangs together (frame, 17 Nov 2026)
+Three steps, one per area:
+1. **Log** – Check-ins, Protocols, and later activity ("did too much today").
+2. **Understand** – the Insights tab. Three sections:
+   - *Patterns*: found automatically, one sentence each (see below).
+   - *Ask*: the agent. It picks from a fixed set of built analyses and shows the result as a chart card; the language model only chooses and words, the numbers come from the built functions. "Pin to Insights" turns an answer into a widget, so every user's Insights tab becomes their own.
+   - *Trials*: where a personal placebo-controlled trial lives (see below). Started from a pattern ("Want to know for sure?") or from a protocol's detail screen ("Test this").
+3. **Together** – later: users share data on a privacy-compliant server so statistics across people become possible. This is what the name MEjority points at.
+
+Activity matters most for step 2: the crash one or two days after overdoing it is the hallmark of ME/CFS, so "did too much → worse two days later" is the first pattern worth building. Needs an exertion score in the check-in.
+
+#### Today is the reception (Alex, 19 Nov 2026)
+Everything else is the back office; Today is what a good personal assistant who manages it all would tell you: not the details, only what you need or profit from most, with emotional intelligence and knowing the person. So Today carries a short briefing (a heads-up line or a careful banner, dismissible), and stays quiet when nothing is due. Examples: more active than your usual today; about your trial; a milestone.
+
+**Scores as a fold (Alex, 19 Nov 2026):** "Scores · 7 days" threw four rows in the face, and there can be more scores. It becomes a fold like Morning / Noon in Protocols: a heading row that opens and closes, open by default so the page does not look empty. An emptier Today is fine; it fills up over time. Drawn: `today/home`, `today/home-scores-closed`.
+
+Later idea: Today is modular and the agent asks after a while "Does the Today page annoy you? Shall we trim it? Just say it", then changes it.
+
+#### Review of Insights and the trial flow (Alex, 18 Nov 2026)
 **Being changed now**
 - Pattern cards say what happened in words, numbers only after a tap: "After a skipped noon dose of Naltrexon, your fatigue, pain and brain fog were worse the same evening." / "Since you increased Naltrexon from 0.5 to 1 mg, your fatigue has decreased by 18 %." / a third card that is an evaluation of one protocol ("Your Rapamycin evaluation": shorter and worse sleep, slightly worse recovery, but lower pain, lower brain fog, more steps).
 - Evidence screen: the chart card is liked; the plain list "The days" under it falls out of the quality of the app and goes.
@@ -124,17 +177,23 @@ Open after this pass:
 
 *Trial design step (built in the prototype, to react to).* Three values the person sets, nothing recommended: about how long one block lasts (1 day … 2 weeks, custom), days after each switch that are left out of the result (capsules are still taken), total length (2 / 4 / 8 / 12 weeks, custom). The helper step gets the physical story (what you need, what the helper does once, what you do) and a way to look at the helper's side. Further blinding variants (two labelled containers vs. numbered single units, injections, self-blinding) come later.
 
-## Protocols: physical therapies from a shared catalogue (Alex, 18 Nov 2026)
+#### Protocols: physical therapies from a shared catalogue (Alex, 18 Nov 2026)
 Protocols should become uniform across kinds. Besides substances there are physical therapies (HBOT, IHHT, mats and the like), and each needs its own configuration fields (IHHT has other settings than HBOT). Idea: a catalogue of therapies maintained by the app's team, each entry defining its configuration items. If a therapy is missing, the user sends a request to the backend and the maintainers add it. Seed it by hand with the standard therapies, with or without evidence; people may enter whatever they use.
 Not for trials for now: physical therapies can hardly be blinded, so "What do you want to test?" stays with substances.
 
-## Trial: which scores (Alex, 18 Nov 2026, open)
+#### Trial: which scores (Alex, 18 Nov 2026, open)
 Two thoughts that pull apart. (a) Simply everything one tracks anyway: all check-ins, the weekly ones, whatever exists; not yet framed. (b) For the weeks of a trial, a small chosen subset gets special discipline, and the app motivates the person to log at least those consistently. Possible reconciliation (mine): everything tracked is evaluated; the selection in the setup is a focus set the person commits to and gets reminded of, and the composite is built from it.
 
-## Trial, helper side later: document the blinding (Alex, 18 Nov 2026)
+#### Trial setup: choose daily and weekly questionnaires (Alex, 28 Nov 2026, important feature)
+- A monthly questionnaire cannot catch the change in a blinded trial with several blocks of a few weeks (take, stop, change dose). The trial needs questionnaires with a daily or weekly time window.
+- When someone starts a trial, the setup flow offers the fitting daily and weekly questionnaires that are not yet part of their routine: for ME/CFS or Long COVID and for the chosen symptom areas. "Du brauchst das und das – welche davon möchtest du nutzen, wie viele schaffst du?"
+- Note: Physical Functioning (RAND-36) can be asked more often, but it is only one subscale of the RAND-36.
+- Which questionnaires: still to be found; research task in `mecfs-outcome-measures/app-model/ENTSCHEIDUNGEN.md`, Backlog A3 (if none exist: build our own short questionnaire).
+
+#### Trial, helper side later: document the blinding (Alex, 18 Nov 2026)
 Optional: the helper takes a photo or a short video showing that real and placebo look alike and make no sound when shaken, or documents a small visible difference. Later, when data are read across users (meta level), an AI can look at this material to judge the quality of the blind and weight the trial accordingly.
 
-## How scores and check-ins are structured (open, Alex, 18 Nov 2026)
+#### How scores and check-ins are structured (open, Alex, 18 Nov 2026)
 Not known yet; it will probably settle once the general outcome-measure model is chosen (a common standard such as PROMIS). What it has to hold:
 - Check-ins several times a day, daily, every few days; some weekly ones that look at other things.
 - Benchmarks (the games), already in the app.
@@ -145,7 +204,231 @@ Consequence for trials: scores are tracked independently of a trial. A trial onl
 
 Earlier thought on rhythm (mine, one option among several): one check-in that assembles itself. Each score has a rhythm (every check-in / once a day / every n days / weekly); the check-in asks what is due and shows the rarer scores as a short extra block that can be postponed. Alternatives: a separate format for everything that is not several times a day, or several kinds of check-in.
 
-## Intro: a real animation with a story
+#### Custom scores: map them onto general categories (Alex, 1 Dec 2026; before app implementation and backend)
+- Users define their own scores. Each custom score should be mapped, with single questions, onto a small set of general categories that the app offers. That keeps own scores comparable across users.
+- Survey first: which categories do other apps use, and which do studies use?
+  - Apps: Juno, Visible and others each have their own categories. Screenshots and profiles are in `similar_apps/`.
+  - Studies: the self-defined scales from registries are already extracted, about 1,300 rows with a symptom area each, in `mecfs-outcome-measures/db/tables/register_selbstdefiniert.csv`. More in `custom_measures.csv`.
+- From that, decide which general categories we offer and how a custom score is mapped onto them.
+- Order: still part of concept and wireframes, so do it before implementation, before the backend and before anything else. It changes the data model.
+
+#### Measuring exertion: tracker, check-in or log (Alex, 19 Nov 2026, open)
+The tracker measures exertion well, but it is not the only way. Ideas he threw in, none decided:
+- **Asked several times a day:** "How active were you in the last two hours?" Five times over the day is much more precise than one question in the evening about the whole day.
+- **The scale drifts.** A subjective 1 to 5 for activity can shift completely over the years: what was a 5 then is a 2 or 3 once the person is better. (Known as response shift.) Speaks against subjective activity as the only measure, for the tracker or for counted things.
+- **Just talk, the agent extracts.** The person speaks into the log and the agent pulls out measures such as "read for one hour". Open what counts (what was read, how demanding).
+
+#### Trial: how well it is kept, and a gentle heads-up (Alex, 19 Nov 2026)
+While a trial runs, check-ins (and the tracker) can be filled in too rarely. There must be a criterion; it could be set in the trial setup (which adherence one wants to reach). If the person falls below it: a heads-up, careful and never pushy, that can be ignored and swiped away or opened. Framed as "about your trial: what we noticed", with what could be done better or a small piece of information about the trial, nothing boring. **Only when needed:** if the person keeps to everything, the trial stays silent in the background. Milestones may speak ("week 2 done"). Tone matters doubly with this illness: no word that sounds like "try harder".
+
+**Refined (Alex, 19 Nov 2026, later the same day):** the criterion follows what was chosen in the trial setup. The scores (and Health measures, questionnaires) picked there are the ones the app reminds about, very carefully; they are the ones that are best tracked consistently. The setup says so where they are chosen: a small sign with an explanation. The explanation also says that other scores are still evaluated afterwards, but the app does not remind about them. Drawn: a line with a bell on step 2 (`trials/measure`); a separate explanation sheet was drawn and removed again (superfluous). Still open: how often is "missed often", and whether the person sets it.
+
+#### Patterns on the protocol detail screen
+**Idea (Alex, 17 Nov 2026, brainstorm only):** on a protocol's detail screen, show what goes along with intake events, e.g. "skipped noon dose" as a predictor of worse fatigue, pain, brain fog. Too many possible statistics to expose directly.
+
+**Direction**
+- The app looks for a small fixed set of events: skips, dose changes, start/stop of a course, as-needed intakes.
+- Each finding is one plain sentence in a "Patterns" section, at most three, ranked: "After a skipped noon dose your fatigue was 1.4 higher the next day (6 times)."
+- Tap opens the evidence: "days after a skip" next to "other days", the single days listed, a plain confidence label (hint / likely / strong). Numbers like n, effect size and method sit behind "Details".
+- Wording stays "goes along with", never "causes". Skips happen more often on bad days, so the direction is unclear; say that on the screen.
+- A pattern can offer the next step: "Want to know for sure? Run a trial" → N-of-1 trial below.
+- The Insights tab collects the patterns of all protocols.
+
+#### Several doses per day
+**Open (Alex, 17 Nov 2026):** the intake calendar shows one dot per day; unclear for medication taken 2–3 times a day.
+
+**Direction:** keep the calendar, split the day dot into one segment per planned dose (morning / noon / evening); a missed dose is a hollow segment. Tap shows "Thu 30 Oct · morning ✓ · noon skipped · evening ✓". One line under the calendar names a repeated gap: "Noon dose missed on 4 of 8 Thursdays."
+
+#### Trial screens: feedback of 19 Nov 2026
+- The helper flow is "really solid"; details later. It still has an **"Excel vibe"** in places, most of all the "You'll need" list. He is unsure whether better design would only clutter a flow that is already complicated for a user; Claude's line: turn only the list of physical things into pictures, leave the rest plain.
+- Wording: "Choose how" sounds wrong; "Fill by plan" instead of "Fill by the plan".
+- The orange for Magnesium in the organizer only looks right in Sky; in the other themes the organizer's colours do not fit, and even in Sky it could be better.
+- After a trial is started, the Trials section should have an "Add" at the right of its heading, like "Your protocols" in Wire.
+- Setup: questionnaires chosen specially for this trial, kept abstract for now ("Instrument Q1, Q2, Q3"); which ones is a separate branch of the project (the outcome-measures work).
+- Setup: Apple Health data can be ticked. His purpose for ticking: the person takes special care to wear and charge the tracker during the trial. Data that was not ticked can still be evaluated afterwards. What else ticking should mean he does not know yet. Claude's reading, not yet answered by him: ticked = fixed before the start and part of the result; not ticked = looked at afterwards, a hint at most.
+
+#### Personal placebo-controlled trial (N-of-1)
+
+**Idea (Alex, 17 Nov 2026):** Find out whether one substance really helps *this* person. A helper fills opaque capsules, some with the substance (A), some with placebo (B). The user logs intake and symptoms as usual without knowing which is which. After about two months the app unblinds and shows the result, e.g. "Your fatigue is measurably better in A weeks."
+
+**Roles**
+- Participant: blinded. Sees only "study capsule taken / missed".
+- Helper: unblinded. Fills the capsules from a fill plan and never tells.
+
+**How the secret is kept**
+- The app draws the random order, not the helper (people randomize badly).
+- The fill plan is shown only in a helper view: opened on the helper's phone via link or QR, or behind a helper PIN on the user's phone.
+- The app locks the allocation and all A/B comparisons until the trial ends. No peeking.
+
+**Design choices to make**
+- Period length and count: e.g. 8 one-week periods in 4 pairs, order randomized within each pair. Pairs keep A and B balanced over time.
+- Carry-over: substances that act slowly or linger blur the periods. Option to ignore the first 1–2 days of each period; warn that some substances are unsuitable.
+- One primary outcome chosen before the start (e.g. fatigue), others shown as secondary. Prevents picking the best-looking score afterwards.
+- Blinding check: at the end of each period ask "A or B this week?" If guesses are right most of the time, the blind failed and the result says so.
+
+**Daily use**
+- No new habit: the study capsule is one protocol item, check-ins are the outcome data.
+- Missed doses are logged, not hidden; the analysis reports adherence.
+
+**Result**
+- Compare period averages, not single days (days within a week are not independent).
+- Randomization test over the possible A/B orders gives an honest p-value for few periods.
+- Show effect size with uncertainty first, "significant or not" second. With 8 periods only clear effects will show; say that up front.
+
+**Limits to state in the app**
+- Suited to supplements and optional add-ons. Swapping a prescribed drug for placebo needs the doctor.
+- One person's result, not general evidence.
+
+**Open questions**
+- Helper view: second device or PIN on the same phone?
+- Can the trial be stopped early, and what is shown then?
+- Fixed templates (4, 8, 12 weeks) or free configuration?
+
+#### Framework: minimum block length per intervention (Alex, 27 Nov 2026; concept only, not UI)
+Pure concept item: plan it well first. It decides which options users get later and then shapes several parts of the app flow; how it is shown comes later.
+
+**Goal:** for every intervention in the database (substance, protocol, therapy, physical therapy) it is fixed how long one block in the with/without alternation must be at least. From this the app recommends a block scheme (block length, number of block pairs) and leaves the transition days out of the analysis automatically.
+
+**Background:** at the start of each block there are transition days in which the effect builds up or still lingers. They do not count in the analysis. Recommendation to users: at least 2 block pairs, rather more block pairs than longer blocks; the order inside each block pair is drawn by lot.
+
+**To clarify / to framework:**
+1. **Properties per intervention in the database:** half-life of the substance and its active metabolites; time to full effect (onset); time until the effect wears off (offset). Caution: the half-life does not say when the effect starts or ends. Onset and offset decide; the half-life is only a fallback when they are missing.
+2. **Derived, fixed property: minimum block length.** Provisional rule of thumb: at least twice the longer of onset and offset. Not a norm; still to be checked.
+3. **Distinguish cases:** substances, protocols (e.g. HBOT), therapies, physical therapy. Plus a category "not alternable" for interventions whose effect does not wear off or lasts long (e.g. training effects, lasting changes): with/without alternation does not fit, no block recommendation.
+4. **Decision:** is the block length fixed centrally per intervention in the database, or does the app compute it from the properties and hand it to the user?
+5. **Open:** may users enter their own values (e.g. half-life), or only pick interventions already in the database? Both were said. Proposal: only pick from the database; own values at most as a suggestion for review.
+6. **Requirement for `ANALYSIS.md`:** the transition days per block are excluded from the analysis based on these properties.
+
+Ignore special cases such as combination products or dose changes for now.
+
+#### Ambient sound
+Soft background sound in the real app (Alex, 17 Nov 2026: calm, focus-music feel). Not in the browser prototype; sound does not start reliably there. Needs an off switch and must never start on its own. Addition (Alex, 24 Nov 2026): the switch lives in Settings; later the person picks the kind of music, like Brain.fm.
+
+#### Insights that stay hidden until a set time (Alex, 21 Nov 2026)
+On a protocol the person can choose to see its insights only after a number of weeks from the start, e.g. "show me after 6 weeks". Until then the insight sits in Insights as a locked, hidden card: it is there, you can look forward to it, but its result stays covered.
+- **Why:** so as not to fall for the placebo effect while still taking it; the person does not watch the numbers every day and talk themselves into an effect.
+- **Difference to trials:** placebo-controlled trials are locked anyway and show their result only at the end. This is the same idea for ordinary protocol insights, without a trial.
+- **Open:** where it is set (when adding the protocol or later on its detail screen), whether it can be opened early, how the locked card looks.
+
+#### Insights tab
+Empty in the prototype. Needs a first screen.
+
+#### Add flow shows no result
+After "Add to Morning" the Morning fold is still empty. The prototype has no state; decide whether a second "after" screen is worth it.
+
+#### Reason for every protocol change: one question at start, stop or dose change (from another chat, 29 Nov 2026)
+- The analysis concept classifies every change by its reason: chosen by the user = level 2, independent of how the user feels = level 3.
+- Today the app only stores protocols as versions, without a reason. That makes level 3 impossible to detect.
+- Fix: one question whenever the user starts, stops or changes the dose of something. Possible answers:
+  - planned step (titration plan, doctor)
+  - forgot it, or a supply gap
+  - because I felt worse or better
+  - because of side effects
+- **When to ask (Alex, 29 Nov 2026):**
+  - Not during the first setup ("Set up your protocols"). New users enter things they have taken for a long time; a "why did you start this?" for every item would annoy them.
+  - Ask right away only for users who have used the app for a while and add a new protocol or change an existing one.
+  - Protocols from the first setup get a flag "reason missing". The agent sees it in the database. At a fitting moment it asks casually, e.g. "Übrigens, ich bin neugierig: Hast du X deshalb angefangen oder deshalb? Erzähl mal, wie das kam." This needs an opportunity model in the background.
+  - The agent fills a fixed template for this and asks as few questions as possible. That way the reason is added later, without overloading the first setup.
+
+#### Long-term safety: one general follow-up question instead of side-effect categories per substance (from another chat, 29 Nov 2026)
+- No substance-specific side-effect categories. Instead the app asks all users the same question every few months: "Hast du seit dem letzten Mal eine neue ärztliche Diagnose bekommen oder warst du im Krankenhaus?" → free text plus date.
+- Later the free texts are mapped to a standard catalogue (MedDRA is the authorities' standard; a simpler list is enough at the start).
+- Benefit: cancer, diabetes, heart attack and everything else are captured without knowing beforehand what to look for. Long-term studies do it the same way.
+
+#### Late reports: a personal report code instead of proving account ownership (from another chat, 29 Nov 2026)
+- Proving account ownership is hard, especially after the account was deleted. Deleted data are gone under the GDPR, and that is intended.
+- Instead: every user gets a personal code when sharing their data, similar to a recovery key.
+- With this code they can add an entry years later, e.g. "Krebsdiagnose 2031", even without an active account, as long as the pseudonymised dataset still exists.
+- Whether a dataset stays open for late reports is the user's own choice at consent.
+
+#### Role models and competing apps (Alex, 29 Nov 2026)
+- **StuffThatWorks**
+- **PatientsLikeMe**
+- **Visible** ("Pacing for illness" is its App Store subtitle)
+- **Juno** (Alex knows it already; our design is partly close to it, see B)
+
+**Task: a profile per app** so we know where our niche is and where our strengths could be (who it is for, how it earns money, what happens to the data, what it does well, what it lacks).
+
+**First check from another chat (29 Nov 2026; not checked by a second AI or a human):**
+
+| App | For patients | How it earns money | Data public? |
+|---|---|---|---|
+| StuffThatWorks | free | company (Ltd.), own offer for pharma and life sciences | no, analyses only inside the app |
+| PatientsLikeMe | free | sells anonymised data access and research services to companies, mostly pharma | summarised insights free for the community; data access for money |
+| Visible | free without membership or band; membership with arm band costs | subscription plus arm band | no; users can opt in to studies and volunteer their data |
+
+- All three are for-profit companies. None publishes datasets openly; one demonstrably sells data to pharma.
+- Our approach differs: non-profit, explicitly no sale of data, only anonymised and aggregated results that are public, plus self-experiments (N-of-1). A real gap, not a copy.
+- Side finding: "We do not sell data" is only credible and binding with a non-profit legal entity, written into the statutes (gUG or Verein still open, not urgent; see G).
+
+### B Design
+**Goal:** an own look (Wire and Studio themes, clay icons) that is no longer too close to the app "Juno".  
+**Blocked by:** nothing for prototype work; replacing the Juno-like parts waits for the team (Phase 4).  
+**Unlocks:** C (colours, tokens, icons and images go into `shared/`), I (no foreign artwork may ship).
+
+#### Replace design parts that are too close to "Juno" (Alex, 24 Nov 2026, postponed to Phase 4)
+Adapt the clay design and replace the places that are still too close to the app "Juno". Done together with the team, after the presentation.
+
+#### Insights tab icon from the Swift app (Alex, 24 Nov 2026; moved here from "Real app: start the implementation")
+- Keep from the Swift app: its **Insights tab icon** is perfect; Alex sends it to the designer.
+
+#### Wire Today: a new colour for "Check-in now" (Alex, 24 Nov 2026)
+In the Wire design, the "Check-in now" card at the top of Today is a pink-lilac. Alex wants a different colour; which shade is still open. Benefit: the most important card on Today fits Wire's calm, neutral look. Not started; do not build yet.
+
+#### Protocol month view: redesign the intake calendar (Alex, 23 Nov 2026)
+The "Last 8 weeks" calendar on a protocol's page (e.g. Naltrexon) is hard to read: each day is a circle split by thin bars for morning, noon and evening, and a skipped dose is only a lighter bar. Redesign it in the technical style of the "Protocols · Week" frame (protocols/week): one row per dose or one clear mark per day, a filled dot for taken and a struck-through circle for skipped. Benefit: a missed dose stands out at a glance, and patterns like "noon missed on Saturdays" become visible without reading the legend. Not started; do not build yet.
+
+#### Themes (Alex, 18 Nov 2026)
+- **Only three themes are maintained (Alex, 21 Nov 2026): Cozy, Studio, Wire.** Sky, Dusk and Meadow are set aside: no longer selectable in Play, their CSS and code stay so they can come back (`lib/play.js` THEMES, `#p-theme` in `wireframes.html`).
+- Cozy archived (21 Nov 2026); Studio still uses its decorator.
+- A sixth theme, "Studio", is being built from an inspiration he found (a calm consumer health app): neutral stage, grey cards, black pills for the main action, the area colour only in pastel icon tiles, soft dimensional icons, floating tab bar. Not a copy; principles only. Plan: several themes exist side by side, later the best parts are mixed into one look of our own.
+- Cozy: "not bad, but can be developed further".
+- A really beautiful sky as a background picture: he wants to pick reference graphics himself first.
+- Icons he is unsure about: the capsule on the pattern cards (being replaced by an Insights icon in the source area's colour) and the flask on the Trials tile (left as it is for now).
+- No visible scrollbar inside the phone in the prototype (done).
+
+#### Icons of our own: the Icon Lab (Alex, 18 Nov 2026)
+**How it works:** for each icon he sees the reference cut out of the inspiration next to three to five variants of our own, and approves one or rejects all. "Inspired, not copied": he wants to keep working on the variants himself. When every icon is approved, the set goes into Studio and the other themes. Everything is in `icon-lab/` (references, variants as modules and as single SVG files, generators, decisions); see `icon-lab/README.md`.
+
+**Round 1 (15 icons), decided:** tab-today B, tab-checkins D, tab-protocols A, tab-insights D; protocol-pill, sleep, pain, evaluation in clay (A); steps as a footprint (E); calendar soft flat (B). For tiles, clay is clearly his direction.
+
+**Clay method found and in use (state 21 Nov 2026):** the tiles are rendered in Blender (one material, one light, `icon-lab/blender/`); tab and control icons are a soft-solid glyph family (`icon-lab/glyphs/`). Both are built into the Studio theme of the prototype.
+- **Built in:** protocol pill and injection, check-in, log-scores, wellbeing, pain, sleep, steps, calendar, guide, scores, the four games, ask; round 3: Morning, Noon, Evening (variant B, each on its own colour), fatigue, thirst, resting heart rate, HRV, finding (pattern cards), flask (Trials).
+- **Alex on round 3:** flask and battery very good. He wondered whether all tiles should share one, more neutral colour, or a more minimal look, maybe as in Wire; not decided, to be compared side by side.
+
+**Open:**
+- **Protocol tablet: new orientation (Alex, 21 Nov 2026).** Keep the clay tablet exactly as in the reference, but lying flat and seen from slightly above, with the score line running at a slant, as in the rough sketch of 21 Nov.
+  - The sketch is the tablet tile in the capsule and group sketches.
+  - It is a decision; it needs no further discussion.
+- **Kinds of protocol, each with its own tile (Alex, 21 Nov 2026):** a medication is the tablet (Naltrexon), a supplement is a capsule (Taurine), an injection keeps the injection tile, and a group (Morning supplements) needs its own tile.
+  - For the capsule, the two-tone capsule and the amber softgel both please him.
+  - For the group, the dish, the stack and the bundle are rejected. The pill-box cell is close, but it still looks like a lunch box. Gather good examples online before drawing again.
+- Empty-state illustration, the companion, control glyphs.
+- Detail heads for resting heart rate and HRV once those screens exist.
+- **Mood emblem as a plant: rework later (Alex, 22 Nov 2026, not in the current sprint).** The `mood-plant` emblem is accepted as it is for now. Later, the side leaves should look less flat and stiff, more cupped and three-dimensional, with the soft central vein on every leaf, not only the middle one. Low priority: the current sprint is about getting the app finished once.
+- The references are another app's artwork: never ship them, remove them before the repository becomes public.
+
+#### Emblems for patterns on the Insights tab (Alex, 19 Nov 2026)
+Part of the design area, not thought through yet. The pattern cards have no real icons. He likes the icon of the Today line ("More active than your usual today": a small graph with a star) and wants something in that style. Patterns come in kinds that could each wear their own emblem: one from Apple Health (the exertion pattern), one about a protocol event and symptoms (the skipped Naltrexon dose, "a special feature: hey, you skipped"), one overall evaluation (Rapamycin). Whether the kinds are really these three is open ("erstmal egal, Design-Prototyp").
+
+**Feedback on the Apple Health screens (Alex, 19 Nov 2026):** "Bin schon sehr, sehr glücklich mit allem", "wirklich richtig gute Arbeit". Corrected after it: step numbers lowered twice (3,400 steps by 14:00 is too much for someone chronically ill; now 950 today against a usual of 300 to 500 a day, his figures: 950 and 400), only one gap in the Health graphs on a presentation page, the explanation sheet for gentle reminders removed (not well designed, superfluous; the line with the bell stays, "sehr gut"), "Used in 1 pattern" reworded ("used" sounds as if the user had used it), the 0 to 10 scale named under score differences. Still open from his walk-through: only Steps has a detail page (accepted for now).
+
+#### Design: a theory of our own from comparable apps (Alex, 19 Nov 2026)
+Belongs to the design area (clay tiles, Icon Lab, backgrounds). Analyse the design of other, comparable apps; find out what we like; from that develop a kind of theory of our design requirements, the ones that resonate with Alex as project manager; then apply these principles ourselves. Order: collect and look (with him, since resonance is his call), name what works and why, write it down as principles, only then draw. Not started.
+
+#### Design work that is not SVG: backgrounds, pictures, avatars (Alex, 19 Nov 2026)
+When the icons are taken up again with Blender or another program (the clay look, see the Icon Lab below), a second, separate piece of design work belongs next to it: **really beautiful backgrounds.** His example: at a certain time of day an orange and pink evening sky, not a sunset as a motif, just the clouds and the sky, running in a gradient into a slightly beige white. More of the same kind is needed: backgrounds, pictures, avatars; "a lot of design work that is not SVG".
+- The style he means for the cloud pictures is the **Sky theme as it is now**, with its clouds and its moon: "der Mond, die Wolken, herrlich". That is the reference for skies, not for the clay objects.
+- Related, already noted: a real sky as a background picture (he wants to pick references first), time of day in Cozy, the real companion illustration.
+- How it is made is open, together with the tool question for the intro and the clay icons (video and image models, Blender, animation programs).
+
+#### Meadow: background shapes
+(Alex, 17 Nov 2026; being done 18 Nov.) The moving discrete blobs in the Meadow background distract. Replace with very soft gradient fields that shift slowly. Keep the shape inside the "Check-in now" card; he likes how it frames the button.
+
+#### The app follows the time of day
+Dark blue at night, lighter in the morning, more colour during the day (Alex, 17 Nov 2026). The Sky theme already does this; open how it combines with one colour per area in Cozy. Goes with: a loving companion that is always there, and soft background sound (see Ambient sound).
+
+#### Intro: a real animation with a story
 **Alex, 17 Nov 2026:** the seven storyboards are nice but none shows what he wants to say: everyone contributes their part of the data to the whole, and together that changes something and brings light into the dark. No literal cloud. The animated Hands intro is "a bit annoying" and stays only until this is done. He wants to think about the story himself first.
 
 Picture ideas to start from:
@@ -188,33 +471,58 @@ Cautions: historical props (torches, monks) turn into pathos quickly; stay abstr
 
 Making it: Claude has no image or video model; the storyboards are hand-written SVG. External services are an option (he is open to it). Video from a start and end frame: Kling about $0.07–0.14 per second, Veo 3.1 Fast about $0.10–0.12, Veo 3.1 Standard $0.40 (prices read 17 Nov 2026); an experiment of 20–30 clips is roughly $10–30. Generated video garbles text, so the wordmark is always laid over in code.
 
-## Protocol month view: redesign the intake calendar (Alex, 23 Nov 2026)
-The "Last 8 weeks" calendar on a protocol's page (e.g. Naltrexon) is hard to read: each day is a circle split by thin bars for morning, noon and evening, and a skipped dose is only a lighter bar. Redesign it in the technical style of the "Protocols · Week" frame (protocols/week): one row per dose or one clear mark per day, a filled dot for taken and a struck-through circle for skipped. Benefit: a missed dose stands out at a glance, and patterns like "noon missed on Saturdays" become visible without reading the legend. Not started; do not build yet.
+#### Intro: several concepts to choose from
+**Idea (Alex, 17 Nov 2026, not to build yet):** the intro should say "many people together". His picture: cartoon hands come together in a circle, stacked, go up together, then a warm orange sun and the wordmark MEjority. Plan: work out several different concepts, he picks a few, those get built as animations, then compare.
 
-## Wire Today: a new colour for "Check-in now" (Alex, 24 Nov 2026)
-In the Wire design, the "Check-in now" card at the top of Today is a pink-lilac. Alex wants a different colour; which shade is still open. Benefit: the most important card on Today fits Wire's calm, neutral look. Not started; do not build yet.
+Seeds:
+- Hands huddle → hands go up → sun rises behind them → wordmark.
+- Many small lights, one per person, drift together and become the sun.
+- A town at dusk: windows light up one by one (people at home, each alone), until the lit windows form the wordmark. Speaks to being housebound and unseen.
+- One cloud, joined by more, parting to show the sun (grows out of the current intro).
 
-## Decisions on voice (Alex, 17 Nov 2026)
-- Opening one draft card and saving it returns to the remaining drafts, not to the page.
-- An unsure value may be saved without forcing the user, but the stored entry carries a flag (`inferred` / unconfirmed).
-- Uncertainty is shown visually, not as text or a hard progress bar. Direction: a small sky sign per entry (clear sun = all confirmed, sun behind a cloud = partly inferred, cloud = mostly guessed).
-  - Update 23 Nov 2026: the sky sign was removed; unconfirmed drafts are now shown greyed instead, colour comes back with the saved entry.
-- The guided mode asks all scores, not only the likely changes.
-- The prototype is also used for presentations; example texts should read well aloud.
+### C App code & platforms
+**Goal:** the real iOS app in SwiftUI, built from the prototype; Android later from the same shared source.  
+**Blocked by:** A (prototype finished).  
+**Unlocks:** H (a working app to present), I (TestFlight).
 
-## Send a voice message to the app
-**Idea (Alex, 17 Nov 2026):** not always in the mood to open the app. Record a voice message anywhere (WhatsApp chat with yourself, Voice Memos, even one sent to a friend), then share it to MEjority; the app builds the entries from it and shows the usual draft cards. Technically a share target for audio. He calls it over-engineered but wants it as a user.
+#### Platforms and one shared source (proposal: Claude, 24 Nov 2026; shared-source idea: Alex)
+- iOS in SwiftUI first; Android in Jetpack Compose later (Phase 4).
+- `shared/` is the only source for texts, icons, colours / tokens, images and games; it is generated into both apps.
+- A lint rule forbids hard-coded texts, colours and icons in the app code.
+- Structural changes stay in sync: each one creates an automatic "port to Android" (Android nachziehen) entry; an agent ports it and a screenshot comparison checks both apps.
 
-Addition (18 Nov 2026): the check-in should carry the time the message was recorded, not the time it was shared, if the timestamp survives sharing (to be checked for WhatsApp and Voice Memos). Some people keep a WhatsApp group with themselves for exactly this.
+#### Real app: start the implementation (Alex, 24 Nov 2026)
+The dummy prototype is nearly done; next comes the real implementation.
+- **Start fresh:** the current Swift app ("Untitled Project 2") does not look good enough; the new app starts from the prototype rather than from it. Alex: in the age of AI, quality over quantity.
+- Benefit: the prototype's flows become a real app, and the model cost stays low once the credit is used up.
+- Moved out on 24 Nov 2026: voice and language model to block E, data model to block D, Insights tab icon to block B.
 
-## Apple Health data
+### D Backend & data
+**Goal:** Phase 2 keeps all data on the device with only a stateless AI proxy; a backend with database and sync follows in Phase 4.  
+**Blocked by:** Phase 4 backend: hosting decision (OPEN), DPA with the hoster (G).  
+**Unlocks:** E (the proxy carries the API keys); later data sharing ("Together") and Apple Health in analyses.
+**OPEN in this block:** hosting Supabase vs. Hetzner; iCloud / CloudKit as backup.
+
+#### Storage, server and data model (Alex, 24 Nov 2026)
+- **Phase 2:** all data is stored locally on the device. No own database backend, no cloud sync.
+- **AI proxy:** the only server in Phase 2, tiny and stateless. It exists because the API keys for OpenAI Realtime and Claude must not ship inside the app. It stores no data.
+- **Phase 4 (postponed):** backend with database, cloud sync, Apple Health sync to the server.
+- **Hosting for Phase 4: OPEN.** Supabase or an own VM at Hetzner. Finding out the Supabase costs is a to-do in section 1 (lower priority).
+- **Data model:** parts of the existing app's data model can be taken over; it is not designed from scratch.
+- **Apple Health:** in Phase 2 only read and displayed on the device; in analyses only in Phase 4.
+- **OPEN, note only:** an iCloud / CloudKit private database as a backup without an own server.
+
+#### Data model (Alex, 24 Nov 2026; moved here from "Real app: start the implementation", corrected)
+- **Data model:** parts of the existing app's data model can be taken over. (Correction 24 Nov 2026: the earlier line "designed and implemented again" was wrong.)
+
+#### Apple Health data
 Asked for again on 18 Nov 2026 as a backlog item of its own: connect the app with Apple Health. The Rapamycin evaluation in the prototype already shows three Health measures (sleep duration, recovery, steps) with their source.
 
 Show imported data (sleep, steps, heart rate variability and the like) in the UI in a realistic way. For the prototype this is a display question only; the import is the technical side.
 
 Feeds Patterns without any logging effort: steps above the personal usual → fatigue two days later (the overexertion crash), short sleep → brain fog next day, resting heart rate / HRV as early warning. Makes an exertion slider in the check-in optional.
 
-### Concept (Claude, 19 Nov 2026; judged by Alex the same day: accepted with the changes under "Alex's verdict")
+##### Concept (Claude, 19 Nov 2026; judged by Alex the same day: accepted with the changes under "Alex's verdict")
 **What it is for, three jobs.**
 1. *Scores without effort.* Steps, sleep, resting heart rate, heart rate variability stand next to the check-in scores as measures of their own.
 2. *Exertion for the crash pattern.* "More than your usual, worse for two days" needs a measure of exertion; the tracker gives it without asking. **There is no Apple Health crash detector of its own: one model reads everything that is tracked** (check-in scores and Health measures), and a crash shows in both (see "One model over all data").
@@ -235,94 +543,81 @@ Feeds Patterns without any logging effort: steps above the personal usual → fa
 
 **Privacy.** Only ticked measures are read; everything stays on the phone until the "Together" step exists, and then only with explicit consent.
 
-### Drawn (19 Nov 2026, not yet judged by Alex)
+##### Drawn (19 Nov 2026, not yet judged by Alex)
 Flow "Apple Health" in the prototype, start `insights/home` (the connect card sits on the normal Insights tab; "Not now" leads to `insights/home-no-health`): connect card and sheet (`health/connect`), the Insights tab after connecting with the crash pattern (`insights/home-health-on`, `insights/pattern-exertion`: check-ins and tracker data on one page), the group in Check-ins (`checkins/overview-health`) and the Steps detail (`health/steps`), three Today lines (`today/home-health`, `today/home-trial-nudge`, `today/home-trial-week`), days worn on `trials/running`, a Health card on `trials/result`. New widgets `usual`, `usualchart`, `brief`. Open: only Steps has a detail page; the switch 4 weeks / 3 months / 1 year is drawn but does nothing; the × on the Today line does nothing; Apple's own permission sheet is not drawn; the flow map has 107 screens because it follows every link.
 
-### Alex's verdict (19 Nov 2026)
+##### Alex's verdict (19 Nov 2026)
 - **One model, not two.** The crash is visible in the scores as well as in the tracker data, so crash detection takes all data. Agreed by both; now written into job 2.
 - **Today: try it.** We draw the line and decide later how Today is built.
 - **Pacing by heart rate: separate and far later.** He would not base pacing on pulse; "for experts, I cannot say". Not part of this piece.
 - **Medications from Apple Health: dropped.** "Hardly anyone uses Apple Health for medications." Writing symptoms to Health is not asked for either.
 - Still open: how Health measures fit the general model of scores and rhythms (see "How scores and check-ins are structured").
 
-## One model over all data (Alex, 19 Nov 2026)
+#### One model over all data (Alex, 19 Nov 2026)
 Patterns, the crash above all, come from one model that processes every tracked score and every Apple Health measure together. No detector per source. On a screen this means: an evidence page lists what was different in the check-ins and in the tracker data side by side (as the Rapamycin evaluation already does).
 
-## Measuring exertion: tracker, check-in or log (Alex, 19 Nov 2026, open)
-The tracker measures exertion well, but it is not the only way. Ideas he threw in, none decided:
-- **Asked several times a day:** "How active were you in the last two hours?" Five times over the day is much more precise than one question in the evening about the whole day.
-- **The scale drifts.** A subjective 1 to 5 for activity can shift completely over the years: what was a 5 then is a 2 or 3 once the person is better. (Known as response shift.) Speaks against subjective activity as the only measure, for the tracker or for counted things.
-- **Just talk, the agent extracts.** The person speaks into the log and the agent pulls out measures such as "read for one hour". Open what counts (what was read, how demanding).
+### E AI & voice
+**Goal:** voice through the OpenAI Realtime API and a language model that can be swapped.  
+**Blocked by:** the AI proxy (D); DPA and consent for data sent to OpenAI / Anthropic (G).  
+**Unlocks:** Talk-only mode (A), voice flows in the real app.
 
-## Trial: how well it is kept, and a gentle heads-up (Alex, 19 Nov 2026)
-While a trial runs, check-ins (and the tracker) can be filled in too rarely. There must be a criterion; it could be set in the trial setup (which adherence one wants to reach). If the person falls below it: a heads-up, careful and never pushy, that can be ignored and swiped away or opened. Framed as "about your trial: what we noticed", with what could be done better or a small piece of information about the trial, nothing boring. **Only when needed:** if the person keeps to everything, the trial stays silent in the background. Milestones may speak ("week 2 done"). Tone matters doubly with this illness: no word that sounds like "try harder".
+#### Voice and language model (Alex, 24 Nov 2026; moved here from "Real app: start the implementation")
+- **Voice:** OpenAI's live voice API (Realtime API).
+- **Language model:** Claude. First Claude Sonnet, to use up the Anthropic API credit that comes with Alex's Max subscription; afterwards switch to "Neon" because it is cheaper (Alex's word; which model exactly is still open). So the model must be **swappable**.
+- Path: the person speaks → OpenAI Realtime API → language model understands what is meant → draft cards, saved only after confirmation. The model sits behind one interface, so switching it is a setting.
 
-**Refined (Alex, 19 Nov 2026, later the same day):** the criterion follows what was chosen in the trial setup. The scores (and Health measures, questionnaires) picked there are the ones the app reminds about, very carefully; they are the ones that are best tracked consistently. The setup says so where they are chosen: a small sign with an explanation. The explanation also says that other scores are still evaluated afterwards, but the app does not remind about them. Drawn: a line with a bell on step 2 (`trials/measure`); a separate explanation sheet was drawn and removed again (superfluous). Still open: how often is "missed often", and whether the person sets it.
+#### Decisions on voice (Alex, 17 Nov 2026)
+- Opening one draft card and saving it returns to the remaining drafts, not to the page.
+- An unsure value may be saved without forcing the user, but the stored entry carries a flag (`inferred` / unconfirmed).
+- Uncertainty is shown visually, not as text or a hard progress bar. Direction: a small sky sign per entry (clear sun = all confirmed, sun behind a cloud = partly inferred, cloud = mostly guessed).
+  - Update 23 Nov 2026: the sky sign was removed; unconfirmed drafts are now shown greyed instead, colour comes back with the saved entry.
+- The guided mode asks all scores, not only the likely changes.
+- The prototype is also used for presentations; example texts should read well aloud.
 
-## Today is the reception (Alex, 19 Nov 2026)
-Everything else is the back office; Today is what a good personal assistant who manages it all would tell you: not the details, only what you need or profit from most, with emotional intelligence and knowing the person. So Today carries a short briefing (a heads-up line or a careful banner, dismissible), and stays quiet when nothing is due. Examples: more active than your usual today; about your trial; a milestone.
+#### Send a voice message to the app
+**Idea (Alex, 17 Nov 2026):** not always in the mood to open the app. Record a voice message anywhere (WhatsApp chat with yourself, Voice Memos, even one sent to a friend), then share it to MEjority; the app builds the entries from it and shows the usual draft cards. Technically a share target for audio. He calls it over-engineered but wants it as a user.
 
-**Scores as a fold (Alex, 19 Nov 2026):** "Scores · 7 days" threw four rows in the face, and there can be more scores. It becomes a fold like Morning / Noon in Protocols: a heading row that opens and closes, open by default so the page does not look empty. An emptier Today is fine; it fills up over time. Drawn: `today/home`, `today/home-scores-closed`.
+Addition (18 Nov 2026): the check-in should carry the time the message was recorded, not the time it was shared, if the timestamp survives sharing (to be checked for WhatsApp and Voice Memos). Some people keep a WhatsApp group with themselves for exactly this.
 
-Later idea: Today is modular and the agent asks after a while "Does the Today page annoy you? Shall we trim it? Just say it", then changes it.
+#### MCP connector for Claude, ChatGPT and others (Alex, 26 Nov 2026, very late, small detail)
+MEjority offers an MCP connector. People chatting with their own AI (Claude, ChatGPT, …) can say in passing: "Ach so, übrigens, ich habe mein Supplement heute vergessen. Trag das doch bitte kurz bei mir in MEjority ein." The AI writes the entry into the app.
 
-## The app follows the time of day
-Dark blue at night, lighter in the morning, more colour during the day (Alex, 17 Nov 2026). The Sky theme already does this; open how it combines with one colour per area in Cozy. Goes with: a loving companion that is always there, and soft background sound (see Ambient sound).
+#### "Ask AI about this" on results (Alex, 30 Nov 2026; for later, once the reports are built)
+More interactive elements where a person can ask a language model about what they are looking at, e.g. a card or a chart in a treatment report ("what does this mean for me?"). Not designed yet.
 
-## How the app hangs together (frame, 17 Nov 2026)
-Three steps, one per area:
-1. **Log** – Check-ins, Protocols, and later activity ("did too much today").
-2. **Understand** – the Insights tab. Three sections:
-   - *Patterns*: found automatically, one sentence each (see below).
-   - *Ask*: the agent. It picks from a fixed set of built analyses and shows the result as a chart card; the language model only chooses and words, the numbers come from the built functions. "Pin to Insights" turns an answer into a widget, so every user's Insights tab becomes their own.
-   - *Trials*: where a personal placebo-controlled trial lives (see below). Started from a pattern ("Want to know for sure?") or from a protocol's detail screen ("Test this").
-3. **Together** – later: users share data on a privacy-compliant server so statistics across people become possible. This is what the name MEjority points at.
+#### The general "Methods" page in Sharing (Alex, 30 Nov 2026; for later, not important now)
+One page that names the analysis methods we use and explains each in a didactic way: N-of-1 trial, random-effects meta-analysis, before–after comparison, responder analysis, evidence level. Per method one picture and two sentences, below it "Ask AI". Not a learning repository (Alex: too much for an app). Until then the page `v2/share-methods` is a stub that links to the Methods & data pages of the reports. Not to be confused with "Methods & data" per report: that page holds the numbers and the calculation of that one report.
 
-Activity matters most for step 2: the crash one or two days after overdoing it is the hallmark of ME/CFS, so "did too much → worse two days later" is the first pattern worth building. Needs an exertion score in the check-in.
+### F Content: questionnaires and games
+**Goal:** questionnaires that may be used legally, and games that load into the app.  
+**Blocked by:** licences (to-dos in section 1); final questionnaire selection (OPEN, Phase 4).  
+**Unlocks:** questionnaires in the app; games already in Phase 2.
+**OPEN in this block:** questionnaire selection.
 
-## Intro: several concepts to choose from
-**Idea (Alex, 17 Nov 2026, not to build yet):** the intro should say "many people together". His picture: cartoon hands come together in a circle, stacked, go up together, then a warm orange sun and the wordmark MEjority. Plan: work out several different concepts, he picks a few, those get built as animations, then compare.
+#### Questionnaire selection (OPEN, 24 Nov 2026)
+Not decided. **Proposal (Claude):** the first test runs only with the own daily scores; questionnaires come later as a module. The final selection is made after the presentation (Phase 4).
 
-Seeds:
-- Hands huddle → hands go up → sun rises behind them → wordmark.
-- Many small lights, one per person, drift together and become the sun.
-- A town at dusk: windows light up one by one (people at home, each alone), until the lit windows form the wordmark. Speaks to being housebound and unseen.
-- One cloud, joined by more, parting to show the sun (grows out of the current intro).
+#### Games as HTML5 in a WebView (Alex, 24 Nov 2026)
+Games are built as HTML5 / web, shown in a WebView and can be loaded later without an app update. Pulled forward: they are already built in Phase 2.
 
-## Patterns on the protocol detail screen
-**Idea (Alex, 17 Nov 2026, brainstorm only):** on a protocol's detail screen, show what goes along with intake events, e.g. "skipped noon dose" as a predictor of worse fatigue, pain, brain fog. Too many possible statistics to expose directly.
+#### Pill icons per protocol item, built in Blender (Alex, 26 Nov 2026, later)
+A reference shows each medication with its own icon: a white oval tablet on a teal tile, a white heart-shaped pill on a lilac tile. Build these as 3D clay icons with the Blender pipeline (`icon-lab/blender`), close to the reference, and show them on the single protocol items (Naltrexon, Magnesium …). Benefit: the list is recognisable at a glance. The reference screenshot is in Alex's chat of 26 Nov 2026, not in the repo (public repo).
 
-**Direction**
-- The app looks for a small fixed set of events: skips, dose changes, start/stop of a course, as-needed intakes.
-- Each finding is one plain sentence in a "Patterns" section, at most three, ranked: "After a skipped noon dose your fatigue was 1.4 higher the next day (6 times)."
-- Tap opens the evidence: "days after a skip" next to "other days", the single days listed, a plain confidence label (hint / likely / strong). Numbers like n, effect size and method sit behind "Details".
-- Wording stays "goes along with", never "causes". Skips happen more often on bad days, so the direction is unclear; say that on the screen.
-- A pattern can offer the next step: "Want to know for sure? Run a trial" → N-of-1 trial below.
-- The Insights tab collects the patterns of all protocols.
+#### Play the games against each other (Alex, 25 Nov 2026, idea, later)
+The cognitive games could be played against other app users. Benefit: people get to know each other in the app, which fits the self-help-as-a-group idea and makes them come back. Open: how this fits pacing (no pressure to win) and privacy (who sees whom).
 
-## Several doses per day
-**Open (Alex, 17 Nov 2026):** the intake calendar shows one dot per day; unclear for medication taken 2–3 times a day.
+#### Request the FSS-9 licence (Alex, 24 Nov 2026, small task)
+The FSS-9 (Fatigue Severity Scale, 9 items) is freely accessible and free of charge, but the licence must be requested before using it in the app.
+- To do: find the rights holder's request form or contact, send the request (non-commercial, NGO, volunteer-run), file the answer.
+- Benefit: the FSS-9 can be used in the app legally.
 
-**Direction:** keep the calendar, split the day dot into one segment per planned dose (morning / noon / evening); a missed dose is a hollow segment. Tap shows "Thu 30 Oct · morning ✓ · noon skipped · evening ✓". One line under the calendar names a repeated gap: "Noon dose missed on 4 of 8 Thursdays."
+#### Clarify the CFQ-11 and MFI-20 licences (Alex, 24 Nov 2026)
+Status: unclear for both. Neither has a published licence text; the written statement of the developer is missing in each case: Trudie Chalder (King's College London) for the CFQ-11 (Chalder Fatigue Questionnaire, 11 items), Ellen Smets (Amsterdam UMC) for the MFI-20 (Multidimensional Fatigue Inventory, 20 items). The catalogue that may hold the binding text (Mapi ePROVIDE) has been in maintenance since 19 Nov 2026.
+- Way A, deeper research: check ePROVIDE again once it is back; look for licence notes in validation papers, translations and other apps or studies that use the instruments.
+- Way B, email to-do: write to both developers directly (non-commercial, NGO, volunteer-run, use in an app), ask for written permission and file the answer.
+- Benefit: the CFQ-11 and MFI-20 can be used in the app legally; same pattern as "Request the FSS-9 licence".
 
-## Themes (Alex, 18 Nov 2026)
-- **Only three themes are maintained (Alex, 21 Nov 2026): Cozy, Studio, Wire.** Sky, Dusk and Meadow are set aside: no longer selectable in Play, their CSS and code stay so they can come back (`lib/play.js` THEMES, `#p-theme` in `wireframes.html`).
-- Cozy archived (21 Nov 2026); Studio still uses its decorator.
-- A sixth theme, "Studio", is being built from an inspiration he found (a calm consumer health app): neutral stage, grey cards, black pills for the main action, the area colour only in pastel icon tiles, soft dimensional icons, floating tab bar. Not a copy; principles only. Plan: several themes exist side by side, later the best parts are mixed into one look of our own.
-- Cozy: "not bad, but can be developed further".
-- A really beautiful sky as a background picture: he wants to pick reference graphics himself first.
-- Icons he is unsure about: the capsule on the pattern cards (being replaced by an Insights icon in the source area's colour) and the flask on the Trials tile (left as it is for now).
-- No visible scrollbar inside the phone in the prototype (done).
-
-## Emblems for patterns on the Insights tab (Alex, 19 Nov 2026)
-Part of the design area, not thought through yet. The pattern cards have no real icons. He likes the icon of the Today line ("More active than your usual today": a small graph with a star) and wants something in that style. Patterns come in kinds that could each wear their own emblem: one from Apple Health (the exertion pattern), one about a protocol event and symptoms (the skipped Naltrexon dose, "a special feature: hey, you skipped"), one overall evaluation (Rapamycin). Whether the kinds are really these three is open ("erstmal egal, Design-Prototyp").
-
-**Feedback on the Apple Health screens (Alex, 19 Nov 2026):** "Bin schon sehr, sehr glücklich mit allem", "wirklich richtig gute Arbeit". Corrected after it: step numbers lowered twice (3,400 steps by 14:00 is too much for someone chronically ill; now 950 today against a usual of 300 to 500 a day, his figures: 950 and 400), only one gap in the Health graphs on a presentation page, the explanation sheet for gentle reminders removed (not well designed, superfluous; the line with the bell stays, "sehr gut"), "Used in 1 pattern" reworded ("used" sounds as if the user had used it), the 0 to 10 scale named under score differences. Still open from his walk-through: only Steps has a detail page (accepted for now).
-
-## Design: a theory of our own from comparable apps (Alex, 19 Nov 2026)
-Belongs to the design area (clay tiles, Icon Lab, backgrounds). Analyse the design of other, comparable apps; find out what we like; from that develop a kind of theory of our design requirements, the ones that resonate with Alex as project manager; then apply these principles ourselves. Order: collect and look (with him, since resonance is his call), name what works and why, write it down as principles, only then draw. Not started.
-
-## Play: games from other platforms instead of building them all (Alex, 19 Nov 2026)
+#### Play: games from other platforms instead of building them all (Alex, 19 Nov 2026)
 For the games section (cognitive benchmarks): we do not have to build every game in our app.
 - **Roblox:** if someone builds a game there that really challenges (concentrate, jump, time it: a good brain fog and endurance benchmark), the person could connect their Roblox account and simply play in Roblox; or the Play section holds a link, a tap opens the game in Roblox. The results come back into the app. "Falls Roblox sowas bietet, wäre das sehr geil."
 - **Other platforms:** check which games and platforms offer an interface so that results land in the app directly.
@@ -335,92 +630,86 @@ For the games section (cognitive benchmarks): we do not have to build every game
 - **Game cards (Alex, 19 Nov 2026):** each game gets a calm hero design of its own on its card: not stressful in colour, nobody overwhelmed by looking, "embryonale Schutzumgebung". A dummy for Dual n-back; a card for a word-grouping game in the manner of Connections ("auch ein cooles Spiel"), as our own "Word groups".
 - **Added by Alex (19 Nov 2026):** it could also be a computer game or any phone game; cards for NYT Wordle, crosswords, chess, Sudoku; brain training (arithmetic); standardised cognitive tests; real games of our own in the direction of runners, tap-to-fly and slingshot games (own design, not the named originals); own games perhaps as plugins.
 
-## Design work that is not SVG: backgrounds, pictures, avatars (Alex, 19 Nov 2026)
-When the icons are taken up again with Blender or another program (the clay look, see the Icon Lab below), a second, separate piece of design work belongs next to it: **really beautiful backgrounds.** His example: at a certain time of day an orange and pink evening sky, not a sunset as a motif, just the clouds and the sky, running in a gradient into a slightly beige white. More of the same kind is needed: backgrounds, pictures, avatars; "a lot of design work that is not SVG".
-- The style he means for the cloud pictures is the **Sky theme as it is now**, with its clouds and its moon: "der Mond, die Wolken, herrlich". That is the reference for skies, not for the clay objects.
-- Related, already noted: a real sky as a background picture (he wants to pick references first), time of day in Cozy, the real companion illustration.
-- How it is made is open, together with the tool question for the intro and the clay icons (video and image models, Blender, animation programs).
+### G Privacy & law
+**Goal:** the app may process health data legally, and Alex is not personally liable.  
+**Blocked by:** for donations and App Store release: legal form Verein or UG (OPEN); hoster choice for the DPA (D, Phase 4). TestFlight with 10–20 testers does not wait for the legal form (Claude's decision, 24 Nov 2026).  
+**Unlocks:** TestFlight with outside testers, the AI proxy in use, donations, App Store release.
+**OPEN in this block:** Verein or UG.
 
-## Trial screens: feedback of 19 Nov 2026
-- The helper flow is "really solid"; details later. It still has an **"Excel vibe"** in places, most of all the "You'll need" list. He is unsure whether better design would only clutter a flow that is already complicated for a user; Claude's line: turn only the list of physical things into pictures, leave the rest plain.
-- Wording: "Choose how" sounds wrong; "Fill by plan" instead of "Fill by the plan".
-- The orange for Magnesium in the organizer only looks right in Sky; in the other themes the organizer's colours do not fit, and even in Sky it could be better.
-- After a trial is started, the Trials section should have an "Add" at the right of its heading, like "Your protocols" in Wire.
-- Setup: questionnaires chosen specially for this trial, kept abstract for now ("Instrument Q1, Q2, Q3"); which ones is a separate branch of the project (the outcome-measures work).
-- Setup: Apple Health data can be ticked. His purpose for ticking: the person takes special care to wear and charge the tracker during the trial. Data that was not ticked can still be evaluated afterwards. What else ticking should mean he does not know yet. Claude's reading, not yet answered by him: ticked = fixed before the start and part of the result; not ticked = looked at afterwards, a hint at most.
+#### Privacy and law (Alex and Claude, 24 Nov 2026)
+- **GDPR (DSGVO):** health data are a special category (Art. 9). Needed: DPIA (DSFA), DPA (AVV) with the hoster, consent also from testers, deleting data, no health data in logs.
+- **Data that leaves the device:** health data sent to OpenAI / Anthropic through the AI proxy still needs a DPA and consent.
+- **Validation on three levels (Claude's proposal):** automatic tests; a review agent checks against a GDPR checklist; human expert review.
+- **Legal form: OPEN.** Found a Verein (registered association) or a UG so that Alex is not personally liable.
+- **DSA trader status** (asked by Apple): expected "not a trader"; decide before the first submission.
+- **Donations in the app** (Claude's proposal) only for recognised non-profits; check before building it in.
+- **Trademark protection at the DPMA.**
 
-## Icons of our own: the Icon Lab (Alex, 18 Nov 2026)
-**How it works:** for each icon he sees the reference cut out of the inspiration next to three to five variants of our own, and approves one or rejects all. "Inspired, not copied": he wants to keep working on the variants himself. When every icon is approved, the set goes into Studio and the other themes. Everything is in `icon-lab/` (references, variants as modules and as single SVG files, generators, decisions); see `icon-lab/README.md`.
+#### Misuse: fake accounts that skew the shared data (Alex, 26 Nov 2026, very late; just remember, not to discuss now)
+- **Risk:** a therapy provider creates 10–20 accounts, tracks data with each and answers the questionnaires as if the therapy worked very well. That skews the shared data in his interest; a little money could buy strong returns.
+- **Idea, verified identity:** people can confirm once with an external service that they really exist (e.g. scan their ID). In the database they stay anonymous.
+- **Anonymity also as protection:** some people take things that are not approved yet, and importing them is not always legal. Even after sharing their identity once, people must stay anonymous and not become attackable through sensitive data.
+- **Thought (Alex):** data structures that allow verified and anonymous at the same time; possibly built with blockchain.
 
-**Round 1 (15 icons), decided:** tab-today B, tab-checkins D, tab-protocols A, tab-insights D; protocol-pill, sleep, pain, evaluation in clay (A); steps as a footprint (E); calendar soft flat (B). For tiles, clay is clearly his direction.
+### H Team & community
+**Goal:** people who join the team after seeing a working app.  
+**Blocked by:** a working app (Phase 2) for the presentation.  
+**Unlocks:** Phase 4 work with the team (Juno replacement, Android).
 
-**Clay method found and in use (state 21 Nov 2026):** the tiles are rendered in Blender (one material, one light, `icon-lab/blender/`); tab and control icons are a soft-solid glyph family (`icon-lab/glyphs/`). Both are built into the Studio theme of the prototype.
-- **Built in:** protocol pill and injection, check-in, log-scores, wellbeing, pain, sleep, steps, calendar, guide, scores, the four games, ask; round 3: Morning, Noon, Evening (variant B, each on its own colour), fatigue, thirst, resting heart rate, HRV, finding (pattern cards), flask (Trials).
-- **Alex on round 3:** flask and battery very good. He wondered whether all tiles should share one, more neutral colour, or a more minimal look, maybe as in Wire; not decided, to be compared side by side.
+#### Presentation (Alex, 24 Nov 2026)
+Build and give the presentation (Phase 3): show a finished, working app, win people for the team, then work together.
 
-**Open:**
-- **Protocol tablet: new orientation (Alex, 21 Nov 2026).** Keep the clay tablet exactly as in the reference, but lying flat and seen from slightly above, with the score line running at a slant, as in the rough sketch of 21 Nov.
-  - The sketch is the tablet tile in the capsule and group sketches.
-  - It is a decision; it needs no further discussion.
-- **Kinds of protocol, each with its own tile (Alex, 21 Nov 2026):** a medication is the tablet (Naltrexon), a supplement is a capsule (Taurine), an injection keeps the injection tile, and a group (Morning supplements) needs its own tile.
-  - For the capsule, the two-tone capsule and the amber softgel both please him.
-  - For the group, the dish, the stack and the bundle are rejected. The pill-box cell is close, but it still looks like a lunch box. Gather good examples online before drawing again.
-- Empty-state illustration, the companion, control glyphs.
-- Detail heads for resting heart rate and HRV once those screens exist.
-- **Mood emblem as a plant: rework later (Alex, 22 Nov 2026, not in the current sprint).** The `mood-plant` emblem is accepted as it is for now. Later, the side leaves should look less flat and stiff, more cupped and three-dimensional, with the soft central vein on every leaf, not only the middle one. Low priority: the current sprint is about getting the app finished once.
-- The references are another app's artwork: never ship them, remove them before the repository becomes public.
+**Point for the presentation: difference to Apple Research (Alex, 25 Nov 2026; just remember, build nothing)**
+- Apple Research is top-down: researchers ask the question, people join as participants. It serves research.
+- We are bottom-up: the patient asks the question himself ("Hilft mir LDN?") and decides whether to share his data. He wants to understand himself better, pool data with others and make it public.
+- Core sentence: "Wir helfen uns zusammen selbst" – self-help as a group.
 
-## Meadow: background shapes
-(Alex, 17 Nov 2026; being done 18 Nov.) The moving discrete blobs in the Meadow background distract. Replace with very soft gradient fields that shift slowly. Keep the shape inside the "Check-in now" card; he likes how it frames the button.
+**Point for the presentation: show the backlog, ask for helpers (Alex, 26 Nov 2026)**
+- Show in the presentation how much is waiting: e.g. the moodboard with many designs Alex wants to bring into the app; it is too much work for one person.
+- Goal: find people who take over parts of it. With more people working on it, the app makes real progress.
+- Fits "Work with universities" and "Mascot" below: concrete tasks that volunteers or students can pick up.
 
-## Personal placebo-controlled trial (N-of-1)
+**Point for the presentation and the website: who owns the data, what is public (Alex, 28 Nov 2026)**
+- The data are public property in the sense that anonymised, aggregated analyses are public: posted on websites, in the app, and open to researchers. That is the value.
+- Raw data stay closed: even with users only as IDs, raw data still identify people and are never released.
+- Anonymised datasets are also offered for data science and AI, e.g. on Kaggle (Alex said "Dribbble"; probably Kaggle meant), if legally possible.
 
-**Idea (Alex, 17 Nov 2026):** Find out whether one substance really helps *this* person. A helper fills opaque capsules, some with the substance (A), some with placebo (B). The user logs intake and symptoms as usual without knowing which is which. After about two months the app unblinds and shows the result, e.g. "Your fatigue is measurably better in A weeks."
+**Wording for presentation, video, website: "Datenspende" (Alex, 28 Nov 2026)**
+- Use the word "Datenspende" / "Spende deine Daten" as the spin when sharing data comes up.
 
-**Roles**
-- Participant: blinded. Sees only "study capsule taken / missed".
-- Helper: unblinded. Fills the capsules from a fill plan and never tells.
+**Use case for the presentation: Alex's own N-of-1 trial on the LDN dose (Alex, 30 Nov 2026; small circle only, not for YouTube)**
+- Alex would vary his low-dose naltrexone (LDN) dose in a personal N-of-1 trial. His impression so far: 8 or 9 mg work better for him than 6 mg.
+- This is the hypothetical use case that shows why the app makes sense: users can test questions like this themselves, with their own data.
+- Present it only in a small circle, framed as a personal example. Not for a public video, since it is a dose question outside usual guidance.
 
-**How the secret is kept**
-- The app draws the random order, not the helper (people randomize badly).
-- The fill plan is shown only in a helper view: opened on the helper's phone via link or QR, or behind a helper PIN on the user's phone.
-- The app locks the allocation and all A/B comparisons until the trial ends. No peeking.
+#### Alex's brother: his Roblox game as a web version? (Alex, 24 Nov 2026, open)
+Win the brother for the team; possibly port his Roblox game as a web version (fits the HTML5 games in block F).
 
-**Design choices to make**
-- Period length and count: e.g. 8 one-week periods in 4 pairs, order randomized within each pair. Pairs keep A and B balanced over time.
-- Carry-over: substances that act slowly or linger blur the periods. Option to ignore the first 1–2 days of each period; warn that some substances are unsuitable.
-- One primary outcome chosen before the start (e.g. fatigue), others shown as secondary. Prevents picking the best-looking score afterwards.
-- Blinding check: at the end of each period ask "A or B this week?" If guesses are right most of the time, the blind failed and the result says so.
+#### Work with universities: student projects (Alex, 24 Nov 2026, very important)
+Partner with universities and offer students real projects on the app, e.g. as a semester project, internship or thesis.
+- **Media informatics / design:** improve the frontend, design a new theme for the app (next to Wire and Studio).
+- **Computer science / data science:** implement analyses (e.g. patterns, trials, outcome measures), statistics on the shared research data, other technologies.
+- **Theses we advertise (Alex, 26 Nov 2026, important):** the Verein writes out thesis topics; students write their bachelor thesis on one of them for this project (e.g. media informatics: improve the design; data science: analyses).
+- **Not cybersecurity:** security stays with us, not with students (Alex, 26 Nov 2026).
+- Benefit: more hands and expertise for a non-profit, volunteer-run app; students get a real project with real users.
+- Open: which universities to approach first; how students get access to code and data (anonymised test data only, privacy and contracts, see "Real app"); who supervises.
 
-**Daily use**
-- No new habit: the study capsule is one protocol item, check-ins are the outcome data.
-- Missed doses are logged, not hidden; the analysis reports adherence.
+#### Mascot: describe the task and find someone who wants to do it (Alex, 24 Nov 2026)
+The app needs a well-designed mascot. This needs no design professional, only someone who enjoys it: research how people design in certain styles, find out which styles come into question and what the wanted style is called, find the tools with AI, and develop the mascot together with AI through prompting.
+- Step 1: write a short task description for volunteers (goal, the app's look in Wire and Studio, what to deliver, how to iterate).
+- Step 2: look for someone who wants to do it (e.g. volunteers, community, students; see "Work with universities").
+- Benefit: a recognisable character for the app, e.g. for the voice agent, onboarding and empty states.
+- Open: where the mascot appears in the app; whether it is tied to the voice agent.
 
-**Result**
-- Compare period averages, not single days (days within a week are not independent).
-- Randomization test over the possible A/B orders gives an honest p-value for few periods.
-- Show effect size with uncertainty first, "significant or not" second. With 8 periods only clear effects will show; say that up front.
+### I Release
+**Goal:** the app reaches testers through TestFlight, later the App Store.  
+**Blocked by:** C (a build), G (consent, DSA status).  
+**Unlocks:** test data from real users; publication.
 
-**Limits to state in the app**
-- Suited to supplements and optional add-ons. Swapping a prescribed drug for placebo needs the doctor.
-- One person's result, not general evidence.
+#### TestFlight (Phase 2, 24 Nov 2026)
+Test with 10 to 20 selected people. Steps: upload a build, fill in the test information, pass the Beta App Review, collect the testers' consent.
 
-**Open questions**
-- Helper view: second device or PIN on the same phone?
-- Can the trial be stopped early, and what is shown then?
-- Fixed templates (4, 8, 12 weeks) or free configuration?
+#### App Store names: DONE (24 Nov 2026)
+MEjority, N-Trials, Study ME and ScoreME are reserved, all in German and English (UK); MEjority and N-Trials also in English (US). Study ME and ScoreME are taken in the US. Bundle IDs `org.mecfs.*`.
 
-## Ambient sound
-Soft background sound in the real app (Alex, 17 Nov 2026: calm, focus-music feel). Not in the browser prototype; sound does not start reliably there. Needs an off switch and must never start on its own. Addition (Alex, 24 Nov 2026): the switch lives in Settings; later the person picks the kind of music, like Brain.fm.
-
-## Insights that stay hidden until a set time (Alex, 21 Nov 2026)
-On a protocol the person can choose to see its insights only after a number of weeks from the start, e.g. "show me after 6 weeks". Until then the insight sits in Insights as a locked, hidden card: it is there, you can look forward to it, but its result stays covered.
-- **Why:** so as not to fall for the placebo effect while still taking it; the person does not watch the numbers every day and talk themselves into an effect.
-- **Difference to trials:** placebo-controlled trials are locked anyway and show their result only at the end. This is the same idea for ordinary protocol insights, without a trial.
-- **Open:** where it is set (when adding the protocol or later on its detail screen), whether it can be opened early, how the locked card looks.
-
-## Insights tab
-Empty in the prototype. Needs a first screen.
-
-## Add flow shows no result
-After "Add to Morning" the Morning fold is still empty. The prototype has no state; decide whether a second "after" screen is worth it.
+#### App Store release (postponed to Phase 4)

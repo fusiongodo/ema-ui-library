@@ -1,0 +1,301 @@
+<title>MEjority Fahrplan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one column of panels — (1) Jetzt-Liste neben der Phasen-Kette, (2) Architektur-Bausteine A–I als Spalten, (3)+(4) Einstellungen und Datenteilen unverändert */
+:root{
+  --bg:#F6F7F6; --card:#FFFFFF; --ink:#16201F; --muted:#5E6B69; --line:#DCE3E1;
+  --teal:#1F5A59; --teal-soft:#A9DAD3; --teal-tint:#E5F3F0;
+  --now:#C2410C; --now-tint:#FDEBDD; --done:#2F7D4F; --done-tint:#E2F2E8; --later:#7A8583; --later-tint:#EEF1F0;
+  --open:#8A5A00; --open-tint:#FFF3D6;
+  --f-display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Inter",ui-sans-serif,system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1515; --card:#172020; --ink:#E7EEEC; --muted:#9AA8A5; --line:#2A3634;
+  --teal:#7FCBBF; --teal-soft:#2C5652; --teal-tint:#1A2D2B;
+  --now:#FB923C; --now-tint:#3A2416; --done:#6CC891; --done-tint:#173023; --later:#9AA8A5; --later-tint:#1E2827;
+  --open:#F2C04A; --open-tint:#33290F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1515; --card:#172020; --ink:#E7EEEC; --muted:#9AA8A5; --line:#2A3634;
+  --teal:#7FCBBF; --teal-soft:#2C5652; --teal-tint:#1A2D2B;
+  --now:#FB923C; --now-tint:#3A2416; --done:#6CC891; --done-tint:#173023; --later:#9AA8A5; --later-tint:#1E2827;
+  --open:#F2C04A; --open-tint:#33290F; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body)}
+.wrap{max-width:1080px;margin:0 auto;padding-block:32px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+h1{font-size:2rem;letter-spacing:-.01em}
+h2{font-size:1.25rem}
+h3{font-size:1rem}
+p{margin:0}
+.lead{color:var(--muted);max-width:70ch;margin-top:6px}
+.eyebrow{font:600 .72rem/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:16px;min-width:0}
+.sec-head{display:grid;gap:4px}
+.sec-head p{color:var(--muted);max-width:70ch}
+.arrow{align-self:center;color:var(--muted);font-size:1.2rem}
+.chip{font:600 .7rem/1 var(--f-body);padding:4px 7px;border-radius:999px;white-space:nowrap}
+.chip.now{background:var(--now);color:var(--card)}
+.chip.open{background:var(--open-tint);color:var(--open)}
+.chip.new{background:var(--teal);color:var(--card)}
+.chip.later{background:var(--later-tint);color:var(--later)}
+.chip.done{background:var(--done-tint);color:var(--done)}
+.chip.prop{border:1px dashed var(--open);color:var(--open);padding:3px 6px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:.85rem}
+
+/* 1 · Jetzt + Reihenfolge */
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+.nowbox{border:2px solid var(--now);background:var(--now-tint);border-radius:12px;padding:16px;display:grid;gap:12px;min-width:0}
+.nowbox .hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.nowbox small{color:var(--muted);font-size:.85rem}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.todo li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;font-size:.92rem}
+.todo li::before{content:"";width:14px;height:14px;margin-top:3px;border:2px solid var(--now);border-radius:4px;background:var(--card)}
+.todo li.opt::before{border-style:dashed}
+.todo .sub{display:block;color:var(--muted);font-size:.85rem}
+.tag{font:600 .68rem/1 var(--f-body);letter-spacing:.04em;color:var(--teal);background:var(--teal-tint);border-radius:4px;padding:3px 5px;white-space:nowrap}
+
+.chain{display:grid;gap:0;min-width:0}
+.chain .quote{font-size:.9rem;color:var(--muted);margin-bottom:12px}
+.ph{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px}
+.rail{display:grid;grid-template-rows:auto 1fr;justify-items:center}
+.dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 .9rem/1 var(--f-display);border:2px solid var(--line);background:var(--card);color:var(--muted)}
+.rail .ln{width:2px;background:var(--line);margin-top:4px;position:relative;min-height:18px}
+.rail .ln::after{content:"";position:absolute;bottom:0;left:50%;width:8px;height:8px;border-right:2px solid var(--line);border-bottom:2px solid var(--line);transform:translate(-50%,0) rotate(45deg)}
+.ph .body{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);display:grid;gap:6px;margin-bottom:12px;min-width:0}
+.ph .t{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.ph .goal{color:var(--muted);font-size:.9rem}
+.ph ul{margin:0;padding-left:18px;font-size:.88rem;display:grid;gap:3px}
+.ph.now .dot{background:var(--now);border-color:var(--now);color:var(--card)}
+.ph.now .body{border:2px solid var(--now)}
+.ph.later .body{border-style:dashed;background:transparent}
+.ph.later .dot{border-style:dashed}
+
+/* 2 · Architektur */
+.blocks{columns:3 280px;column-gap:12px}
+.blk{break-inside:avoid;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);display:grid;gap:8px;margin-bottom:12px;min-width:0}
+.blk .t{display:flex;gap:10px;align-items:center}
+.letter{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font:700 .95rem/1 var(--f-display);background:var(--teal);color:var(--card);flex:none}
+.blk .goal{font-size:.9rem}
+.meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;font-size:.82rem;color:var(--muted);margin:0}
+.meta dt{font-weight:600}
+.meta dd{margin:0}
+.items{margin:0;padding-left:18px;font-size:.86rem;display:grid;gap:4px;border-top:1px solid var(--line);padding-top:8px}
+.items .d{color:var(--muted);font-variant-numeric:tabular-nums}
+.flowline{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:.82rem}
+.flowline b{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:3px 6px;font-weight:600}
+
+/* settings map */
+.settings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.group{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;align-content:start;background:var(--bg);min-width:0}
+.group.focus{border:2px solid var(--teal)}
+.opt{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.92rem}
+.opt span:first-child{min-width:0}
+.toggle{width:34px;height:20px;border-radius:999px;background:var(--line);position:relative;flex:none}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--card)}
+.toggle.on{background:var(--teal)}
+.toggle.on::after{left:16px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:.8rem}
+.seg span{padding:4px 8px}
+.seg span.on{background:var(--teal);color:var(--card)}
+
+/* consent */
+.consent{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.6fr);gap:12px;align-items:center}
+.ask{display:grid;gap:8px}
+.choice{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);display:grid;gap:4px}
+.choice.def{border:2px solid var(--teal)}
+.choice .k{font:600 .72rem/1.2 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.scopes{display:grid;gap:8px}
+.scope{border-radius:12px;padding:14px;display:grid;gap:6px;border:1px solid var(--line);background:var(--bg)}
+.scope .flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.88rem;color:var(--muted)}
+.scope .flow b{color:var(--ink);font-weight:600}
+.scope.b{border-style:dashed}
+.example{background:var(--teal-tint);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:.9rem}
+.rule{display:flex;gap:10px;align-items:flex-start;font-size:.9rem}
+.bars{display:flex;gap:3px;align-items:flex-end;height:28px;flex:none}
+.bars i{display:block;width:6px;border-radius:2px;background:var(--teal-soft)}
+.bars i.x{background:var(--line)}
+.open-q{background:var(--open-tint);color:var(--open);border-radius:10px;padding:10px 12px;font-size:.9rem}
+
+@media (max-width:860px){
+  .top{grid-template-columns:1fr}
+  .settings{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .consent{grid-template-columns:1fr}
+  .consent .arrow{justify-self:center;transform:rotate(90deg)}
+}
+@media (max-width:480px){.settings{grid-template-columns:1fr}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">MEjority · Arbeitsplan · Stand 24. November 2026</div>
+    <h1>Was jetzt, was danach, was wohin</h1>
+    <p class="lead">Drei Ansichten: <b>Jetzt</b> (kleine To-dos, sofort möglich), <b>Reihenfolge</b> (Phasen nacheinander), <b>Architektur</b> (Bausteine A–I, unabhängig von der Reihenfolge). Quelle ist <code>BACKLOG.md</code>.</p>
+  </header>
+
+  <section aria-labelledby="h-now">
+    <div class="sec-head">
+      <h2 id="h-now">1 · Jetzt und Reihenfolge</h2>
+      <p>Links: was heute geht und nichts blockiert. Rechts: die Phasen in der Reihenfolge, in der sie kommen.</p>
+    </div>
+    <div class="top">
+      <div class="nowbox">
+        <div class="hd"><h3>Jetzt · kleine To-dos</h3><span class="chip now">jetzt möglich</span></div>
+        <ul class="todo">
+          <li><span><b>Lizenzanfragen verschickt (25.11.):</b> FSS-9 (Lauren Krupp), CFQ-11 (Trudie Chalder), MFI-20 (Ellen Smets). <span class="chip done">erledigt</span>
+            <span class="sub">Antworten abwarten. Noch offen: PSQI, HADS, RAND-36 (siehe 2).</span></span></li>
+        </ul>
+        <small>Blockiert nichts und wartet auf nichts. Läuft parallel zu Phase 1.</small>
+      </div>
+
+      <div class="chain" aria-label="Reihenfolge der Phasen">
+        <p class="quote">Alex: „Prototyp fertig bringen, (fertige App), präsentieren, Leute gewinnen.“</p>
+        <div class="ph now">
+          <div class="rail"><span class="dot">1</span><span class="ln"></span></div>
+          <div class="body">
+            <div class="t"><h3>Prototyp fertig machen</h3><span class="chip now">jetzt möglich</span></div>
+            <p class="goal">Dummy-Wireframe vollständig; fehlende Teile wie Einstellungen ergänzen.</p>
+          </div>
+        </div>
+        <div class="ph">
+          <div class="rail"><span class="dot">2</span><span class="ln"></span></div>
+          <div class="body">
+            <div class="t"><h3>Fertige App bauen (iOS, SwiftUI)</h3><span class="chip new">danach</span></div>
+            <p class="goal">Eine lauffähige App auf dem Handy, die man präsentieren kann.</p>
+            <ul>
+              <li>App aus dem Prototyp</li>
+              <li>Alle Daten lokal auf dem Gerät; kein eigenes Datenbank-Backend, kein Cloud-Sync</li>
+              <li>Nur ein winziger KI-Proxy ohne Speicher, damit die API-Schlüssel nicht in der App stecken</li>
+              <li>Apple Health nur lesen und auf dem Gerät anzeigen, noch nicht in Analysen</li>
+              <li>Spiele vorgezogen: HTML5 in einer WebView, nachladbar</li>
+              <li>TestFlight-Test mit 10–20 ausgewählten Leuten</li>
+            </ul>
+          </div>
+        </div>
+        <div class="ph">
+          <div class="rail"><span class="dot">3</span><span class="ln"></span></div>
+          <div class="body">
+            <div class="t"><h3>Präsentation bauen und halten</h3><span class="chip new">danach</span></div>
+            <p class="goal">Leute fürs Team gewinnen, auch den Bruder (sein Roblox-Spiel als Web-Version portieren?).</p>
+          </div>
+        </div>
+        <div class="ph later">
+          <div class="rail"><span class="dot">4</span></div>
+          <div class="body">
+            <div class="t"><h3>Nach der Präsentation</h3><span class="chip later">aufgeschoben</span></div>
+            <p class="goal">Mit dem Team weiterbauen.</p>
+            <ul>
+              <li>Clay-Design adaptieren; Stellen ersetzen, die noch zu nah an der App „Juno“ sind</li>
+              <li>Android</li>
+              <li>Backend mit Datenbank, Cloud-Sync, Apple-Health-Sync zum Server</li>
+              <li>Apple Health in Analysen</li>
+              <li>Finale Fragebogen-Auswahl <span class="chip open">offen</span></li>
+              <li>Supabase-Kosten herausfinden; zum Vergleich eigene VM (virtuelle Maschine, gemieteter Server) bei Hetzner</li>
+              <li>App-Store-Veröffentlichung</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-q">
+    <div class="sec-head">
+      <h2 id="h-q">2 · Fragebögen für die App</h2>
+      <p>Stand 24.11.2026, aus dem Entscheidungs-Chat. Grundsatz: Die App stellt den ganzen RAND-36 (36 Fragen) alle 4 Wochen.</p>
+    </div>
+    <div class="blocks">
+      <div class="blk">
+        <div class="t"><span class="letter">A</span><h3>Aufgaben</h3></div>
+        <ul class="items">
+          <li>Anfragen per E-Mail (Was kostet es? Ausnahme für eine nicht-kommerzielle App?): PSQI (kostenpflichtig); HADS (HADS-D und HADS-A, kostenpflichtig); RAND-36: Was kostet die deutsche Fassung? Und die Lizenz für die Berechnung des körperlichen Summenwerts (PCS).</li>
+          <li>Rechtliche Recherche: Darf man einen Fragebogen selbst übersetzen oder eine deutsche Fassung leicht umformulieren? Fälle: PSQI, HADS. Ergebnis fließt in B2.</li>
+        </ul>
+      </div>
+      <div class="blk">
+        <div class="t"><span class="letter">B</span><h3>Diskussion</h3></div>
+        <ul class="items">
+          <li>Fragebögen, die es nur auf Englisch gibt: selbst ins Deutsche übersetzen (und umgekehrt)?</li>
+          <li>Deutsche Fassung vorhanden, aber zu teuer: leicht abgewandelte eigene Fassung schreiben? (wartet auf A2)</li>
+          <li>Fragebögen, die fast nur in Long-COVID-Studien stehen, auch ME/CFS-Patienten anbieten? Fälle: EQ-5D-5L (Studien ME/CFS : Long COVID bei Schmerz 1 : 11, Stimmung 1 : 12, dazu Lebensqualität), PHQ-9 (3 : 22, überhaupt aufnehmen?).</li>
+        </ul>
+      </div>
+      <div class="blk">
+        <div class="t"><span class="letter">C</span><h3>Später noch einmal ansehen</h3></div>
+        <p class="goal">Entscheidung offen, nicht dringend.</p>
+        <ul class="items">
+          <li>MFI-20 bei Fatigue: Wackelkandidat; im Gesamtbild neu bewerten; Abstand offen (wöchentlich, alle 2 oder alle 4 Wochen). Für Kognition ist die Teilskala Mental Fatigue (Fragen 7, 11, 13, 19; nur diese 4 Fragen, nur ME/CFS) schon gewählt.</li>
+          <li>COMPASS-31, Teilskala Orthostatische Intoleranz (Fragen 1–4), Kreislauf/Orthostase: Abstand/Zeitfenster nicht klar.</li>
+        </ul>
+      </div>
+      <div class="blk">
+        <div class="t"><span class="letter">D</span><h3>Website (Präsentations-Chat)</h3></div>
+        <ul class="items">
+          <li>Steckbriefe: je Teilskala angeben, welche Fragen des PDFs dazugehören. Stand: 11 Steckbriefe zeigen es, bei 13 fehlen Daten; von den gewählten Fragebögen betrifft die Lücke nur DSQ-PEM. Instruments hat inzwischen 9 Karten nachgetragen, sichtbar erst nach Neubau der Seiten.</li>
+          <li>App-Modell Bild 3: Studienzahl des ganzen Fragebogens je Karte <span class="chip done">erledigt</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-set">
+    <div class="sec-head">
+      <h2 id="h-set">3 · Einstellungen: was hineinkommt</h2>
+      <p>Vier Bereiche. Was es heute noch nicht gibt, ist als neu markiert.</p>
+    </div>
+    <div class="settings">
+      <div class="group">
+        <h3>Aussehen</h3>
+        <div class="opt"><span>Look</span><span class="seg"><span class="on">Studio</span><span>Wire</span></span></div>
+        <div class="opt"><span>Dark Mode <span class="chip new">neu</span></span><span class="toggle"></span></div>
+      </div>
+      <div class="group">
+        <h3>Klang</h3>
+        <div class="opt"><span>Ambient-Musik</span><span class="toggle"></span></div>
+        <div class="opt"><span>Musik auswählen, wie bei Brain.fm <span class="chip later">später</span></span></div>
+      </div>
+      <div class="group">
+        <h3>Sprache</h3>
+        <div class="opt"><span>App-Sprache</span><span class="seg"><span class="on">Deutsch</span><span>English</span></span></div>
+      </div>
+      <div class="group focus">
+        <h3>Datenteilen</h3>
+        <div class="opt"><span>Fragen, ob ich Daten teile</span><span class="toggle on"></span></div>
+        <div class="opt"><span>Umfang, wenn ich teile</span></div>
+        <div class="opt"><span class="seg"><span class="on">Nur Forschung</span><span>+ Statistik</span></span></div>
+        <small style="color:var(--muted)">Ablauf siehe 4</small>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-share">
+    <div class="sec-head">
+      <h2 id="h-share">4 · Datenteilen: Frage und Umfang</h2>
+      <p>Standardmäßig wird die Person gefragt. Sie kann die Frage ganz abschalten. Sagt sie Ja, wählt sie, wie weit ihre Daten gehen.</p>
+    </div>
+    <div class="consent">
+      <div class="ask">
+        <div class="choice def"><span class="k">Standard</span><b>Ich werde gefragt</b><small style="color:var(--muted)">Bei jeder Gelegenheit zum Teilen</small></div>
+        <div class="choice"><span class="k">Abschaltbar</span><b>Nie fragen</b><small style="color:var(--muted)">Es wird nichts geteilt, und es kommt keine Frage mehr</small></div>
+      </div>
+      <div class="arrow" aria-hidden="true">→ Ja</div>
+      <div class="scopes">
+        <div class="scope">
+          <h3>A · Nur Forschung</h3>
+          <div class="flow"><b>Meine Daten</b> → <b>Forschende</b> → werten in einer Studie aus → veröffentlichen</div>
+        </div>
+        <div class="scope b">
+          <h3>B · Zusätzlich öffentliche Statistik</h3>
+          <div class="flow"><b>Meine Daten</b> → anonymisiert → <b>öffentliche Website</b> für alle in der App</div>
+          <div class="example">Beispiel: „x % unserer Nutzer nehmen Epitalon, ein nicht zugelassenes Peptid. Bei ihnen zeigen Wohlbefinden und Schlaf aus Apple Health diese Veränderung.“</div>
+          <div class="rule">
+            <span class="bars" aria-hidden="true"><i class="x" style="height:8px"></i><i class="x" style="height:10px"></i><i style="height:18px"></i><i style="height:24px"></i><i style="height:28px"></i></span>
+            <span><b>Mindestgruppe:</b> Eine Zahl erscheint erst, wenn genug Menschen dabei sind, dass niemand zuzuordnen ist. Gruppen mit 2 oder 3 Leuten werden nie gezeigt.</span>
+          </div>
+        </div>
+        <div class="open-q"><b>Offen:</b> Sind zwei Stufen überhaupt sinnvoll, oder reicht eine?</div>
+      </div>
+    </div>
+  </section>
+</div>

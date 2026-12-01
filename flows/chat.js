@@ -1,0 +1,2 @@
+FLOWS.push({ id:"chat", title:"Chat · ask by voice", status:"idea", start:"chat/record",
+  note:"The mic in the tab bar records a voice message (waveform, running time, Send). Send opens the chat full screen over a Hiroshige print: the question with its transcript, the answer from a built analysis (Naltrexon since 3 Sep: fatigue −18 %, brain fog −9 %, pain unchanged) with its chart, then 'Compare me with others' → 1,240 people, −11 % on average, where you sit → 'Set up a trial' (trials/intro) or 'Pin to Insights' (insights/home-pinned-naltrexon)." });

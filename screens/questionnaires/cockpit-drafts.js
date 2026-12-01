@@ -28,10 +28,9 @@
      DSQ-PEM belongs to it (every 6 months); symptom areas are optional extras; Calendar opens checkins/q-calendar.
      Next, calendar and the bell (today/updates) name the same questionnaire on the same day. Drafts A and B keep COCKPIT above. */
   const QL = window.QLEVEL, SP = QL.SAMPLE, SET = QL.set(SP.ill, SP.lv), D0 = QL.days(SP.ill, SP.lv, SP.split);
-  const COCKPIT_PAGE = [
-    {t:"nset", line:true, l:"Next", rows:[
-      {l:D0[0][0].name, sub:`Due today · ${D0[0][0].n} questions` + (D0[1] ? `, then ${D0[1][0].name} tomorrow` : ""), drop:"Fill in", go:D0[0][0].go},
-      {l:"Calendar", sub:"Which questionnaire is due when", v:"", go:"checkins/q-calendar"}]},
+  /* the settings that were the cockpit page until 26 Nov 2026, now their own page checkins/q-settings (the ⚙ on the
+     Questionnaires page). "Next" became the cards of the Questionnaires page; Calendar its link next to "Current". */
+  const SETTINGS = [
     {t:"nset", line:true, l:"Recommended set", rows:[
       {l:"Fill in the recommended questionnaires", sub:`Set from your illness and level: ${QL.ILL[SP.ill]} · ${QL.LEVEL[SP.lv]}`, on:true},
       ...SET.map(q=>({l:q.name, sub:`${q.n} questions · every 4 weeks`})),
@@ -46,14 +45,52 @@
       ...(SET.some(q=>q.k === "rand") ? [{l:"Long questionnaires", sub:"Split RAND-36 into portions over several days", drop:D0.length > 1 ? `${D0.length} days` : "One day"}] : []),
       COCKPIT[3].rows[2]]},
   ];
-  const WHY_COCKPIT = "The cockpit: what is due next, the calendar, the recommended set from the level of the onboarding (with DSQ-PEM every 6 months), optional extra symptom areas, and how to fill them in (one day or spread out, long ones in portions, how you are told).";
 
-  /* the cockpit as its own page (B and C open it) */
-  SCREENS.push({ id:"checkins/q-cockpit", area:"Check-ins", status:"idea", title:"Questionnaires · cockpit (own page)", of:"checkins/overview-next",
+  /* the Questionnaires page (product owner, 26 Nov 2026: "looks like a settings page"; model: the Tasks page of Apple's
+     Research app). Two big numbers, then the questionnaires as cards: Current (due now, Start opens its fill flow; the next
+     one of the round with the day it opens) and Completed. Numbers: questionnaires and the start date are the ones of
+     Sharing (share/home: 18 questionnaires since 3 Sep, about 12 weeks to today). Due day, next one and DSQ-PEM done today
+     from window.QLEVEL, the same as the calendar and the bell. Area and rhythm from window.QPLAN. Assumption (dummy): a
+     questionnaire stays open 7 days from its due day. About 20 seconds per question. */
+  const QP = k => window.QPLAN.find(d=>d.k === (k === "pf" || /^rand\d/.test(k) ? "rand" : k));
+  const mins = n => { const m = Math.max(1, Math.round(n/3)); return `about ${m} minute${m > 1 ? "s" : ""}`; };
+  const card = (q, more) => { const d = QP(q.k); return {t:"taskcard", k:`${d.area} · ${d.every}`, l:q.name, n:`${q.n} question${q.n > 1 ? "s" : ""} · ${mins(q.n)}`, ...more}; };
+  /* the two open states, shared with the bell (screens/today/updates.js) so both show the same cards (26 Nov 2026) */
+  const due = q => card(q, {act:"Start", go:q.go, r:"7 days remaining"}), soon = q => card(q, {r:"Opens tomorrow"});
+  window.QCARD = { card, due, soon };
+  const BELL = QP("bell");
+  const QPAGE = [
+    {t:"shead", left:"‹", l:"", right:"", goLeft:"back"},
+    {t:"head", l:"Questionnaires", r:"⚙", go:"checkins/q-settings"},
+    {t:"bigstats", items:[["18", "", "Questionnaires filled in"], ["12", "weeks", "Sharing since 3 Sep"]]},
+    {t:"sec", l:"Current", act:"Calendar", go:"checkins/q-calendar"},
+    due(D0[0][0]),
+    ...(D0[1] ? [soon(D0[1][0])] : []),
+    {t:"sec", l:"Completed"},
+    card(QL.DSQ, {r:"Completed · today", go:"checkins/qp-dsq-done"}),
+    card({k:"bell", name:BELL.name, n:BELL.items.length}, {r:"Completed · today", go:"checkins/qp-bell-done"}),
+  ];
+  const WHY_COCKPIT = "The questionnaires as tasks, after the Tasks page of Apple's Research app: how much the person has given (the numbers of Sharing), what is due now with Start, the next one of the round, and what was done today. All settings sit behind the ⚙ (checkins/q-settings).";
+
+  /* the cockpit as its own page (B and C open it; Today's Questionnaires tile). No `of`: it shared checkins/overview-next with
+     q-calendar, so in Play its Calendar link replaced it in the stack and Back skipped it (review, 26 Nov 2026) */
+  SCREENS.push({ id:"checkins/q-cockpit", area:"Check-ins", status:"idea", title:"Questionnaires · cockpit (own page)",
     tabs:"idea", tab:"Check-ins", why:WHY_COCKPIT,
+    concept:[
+      "<b>Tasks, not settings:</b> each questionnaire is a card (area and rhythm, name, length) with one Start; nothing to switch here.",
+      "<b>Two big numbers</b> make the effort visible (GOALS: volume): questionnaires filled in and how long the person has been contributing, the same as on Sharing.",
+      "<b>Current</b> = due now, with the days left before it closes; the next one of the round says when it opens. <b>Completed</b> = the latest ones, a tap shows the result.",
+      "<b>Settings</b> (the set, optional areas, how and when) live behind the ⚙ on their own page.",
+    ],
+    w:QPAGE});
+
+  /* the settings of the Questionnaires page (moved off it, 26 Nov 2026) */
+  SCREENS.push({ id:"checkins/q-settings", area:"Check-ins", status:"idea", title:"Questionnaires · settings",
+    tabs:"idea", tab:"Check-ins",
+    why:"Everything that was on the cockpit page before it became a task list: the recommended set from the level of the onboarding (with DSQ-PEM every 6 months), optional extra symptom areas, and how to fill them in (one day or spread out, long ones in portions, how you are told).",
     w:[{t:"shead", left:"‹", l:"", right:"", goLeft:"back"},
-       {t:"head", l:"Questionnaires", n:"Longer questions every few weeks; you choose which and how"},
-       ...COCKPIT_PAGE]});
+       {t:"head", l:"Settings", n:"Questionnaires: longer questions every few weeks; you choose which and how"},
+       ...SETTINGS]});
 
   /* A: segment at the top of the tab */
   const SEG_A = ["checkins/q-place-a-ci","checkins/q-place-a"];

@@ -13,6 +13,11 @@
 <link rel="stylesheet" href="lib/cozy.css">
 <link rel="stylesheet" href="lib/studio.css">
 <link rel="stylesheet" href="lib/splash.css">
+<link rel="stylesheet" href="lib/chat.css">
+<link rel="stylesheet" href="lib/chat-bg.css"><!-- the chat background as a data URI (works from file:// and in the bundle) -->
+<link rel="stylesheet" href="lib/variants.css"><!-- Play: the "Styles" panel -->
+<link rel="stylesheet" href="lib/report.css"><!-- the HBOT report layouts (screens/v2/report.js) -->
+<script src="lib/variants.js"></script><!-- style variants registry, before render.js, screens and cozy.js -->
 <script src="lib/render.js"></script>
 </head>
 <body>
@@ -39,6 +44,11 @@
     <button id="p-back" type="button">‹ Back</button>
     <button id="p-restart" type="button">↺ Restart</button>
     <button id="p-intro" type="button">✦ Intro</button>
+    <span id="p-introk" role="radiogroup" aria-label="Intro"><label><input type="radio" name="p-introk" value="cloud"> Cloud</label><label><input type="radio" name="p-introk" value="hands"> Hände</label></span>
+    <details id="p-introv"><summary>Intro-Werte</summary>
+      <textarea id="p-introvt" spellcheck="false" aria-label="Intro values line"></textarea>
+      <div class="row"><button id="p-introvs" type="button">Übernehmen und abspielen</button><button id="p-introvr" type="button">Standard</button><span class="n" id="p-introvn">Zeile aus „Werte kopieren“ der Cloud einfügen</span></div>
+    </details>
     <code id="p-id"></code>
     <label><input type="checkbox" id="p-hot"> Hotspots</label>
     <a id="p-map" href="#flows">Flows</a>
@@ -47,7 +57,7 @@
     <!-- Sky, Dusk, Meadow set aside (21 Nov 2026): restore with <option value="sky">Sky</option><option value="dusk">Dusk</option><option value="meadow">Meadow</option> and in lib/play.js THEMES -->
     <!-- Cozy archived (21 Nov 2026), its code stays (Studio runs on its decorator): restore with <option value="cozy">Cozy</option> before Studio, and in lib/play.js THEMES (plus the default and the stored-value fallback) -->
     <label id="p-todl">Time <select id="p-tod"><option value="auto">Auto</option><option value="morning">Morning</option><option value="noon">Noon</option><option value="evening">Evening</option><option value="night">Night</option></select></label>
-    <label id="p-eml">Emblems <select id="p-em"><option value="a">A</option><option value="b">B</option><option value="c">C</option></select></label>
+    <label id="p-eml">Pattern emblems <select id="p-em"><option value="a">A</option><option value="b">B</option><option value="c">C</option></select></label>
     <label id="p-pall">Palette <select id="p-pal"><option value="soft">Soft</option><option value="white">White</option><option value="cool">Cool</option><option value="cream">Cream (old)</option></select></label>
     <label id="p-wsl">Style <select id="p-ws"><option value="calm">Calm</option><option value="middle">Middle</option><option value="lattice">Lattice</option></select></label>
   </div>
@@ -122,6 +132,9 @@
 <script src="screens/insights/ask-weeks.js"></script>
 <script src="screens/insights/home-pinned-skip.js"></script>
 <script src="screens/insights/home-pinned-weeks.js"></script>
+<script src="screens/chat/chat.js"></script>
+<script src="screens/insights/home-pinned-naltrexon.js"></script>
+<script src="screens/share/home.js"></script>
 <script src="screens/trials/intro.js"></script>
 <script src="screens/trials/terms.js"></script>
 <script src="screens/trials/guide.js"></script>
@@ -211,6 +224,14 @@
 <script src="screens/questionnaires/calendar.js"></script>
 <script src="screens/onboarding/onboarding.js"></script>
 <script src="screens/today/updates.js"></script>
+<!-- concept v2 ("Vorschlag", Concept switch): override screens, after all originals they copy from -->
+<script src="screens/v2/today.js"></script>
+<script src="screens/v2/insights.js"></script>
+<script src="screens/v2/protocols.js"></script>
+<script src="screens/v2/share.js"></script>
+<script src="screens/v2/report.js"></script><!-- HBOT report: four switchable layouts (Styles "Report: Layout") + Methods & data -->
+<script src="screens/v2/chat.js"></script>
+<script src="screens/v2/onboarding.js"></script>
 
 <!-- ====== FLOWS: one line per file ====== -->
 <script src="flows/add-protocol.js"></script>
@@ -224,6 +245,8 @@
 <script src="flows/trial-helper.js"></script>
 <script src="flows/health.js"></script>
 <script src="flows/play.js"></script>
+<script src="flows/chat.js"></script>
+<script src="flows/share.js"></script>
 <script src="flows/voice-free.js"></script>
 <script src="flows/voice-guided.js"></script>
 <script src="flows/voice-add-protocol.js"></script>
@@ -237,6 +260,7 @@
 <script src="lib/buddy.js"></script>
 <script src="lib/clay-icons.js"></script>
 <script src="lib/cozy.js"></script>
+<script src="lib/intro-cloud.js"></script><!-- generated: lib/intro-cloud/build.mjs -->
 <script src="lib/splash.js"></script>
 <script src="lib/app.js"></script>
 <script>boot();</script>

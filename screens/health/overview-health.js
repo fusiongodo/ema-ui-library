@@ -20,14 +20,7 @@ SCREENS.push({ id:"checkins/overview-health", area:"Check-ins", status:"idea", t
       {t:"trend", l:"Pain"},{t:"trend", l:"Thirst"},{t:"trend", l:"Brain fog"}]},
     {t:"note", l:"good ━━━━ bad"},
     {t:"sec", l:"From Apple Health", r:"against your usual"},
-    {t:"grid2", items:[
-      {t:"usual", l:"Steps", v:"950", sub:"today so far", word:"higher than your usual", mark:true, band:[300,500], go:"health/steps", series:HEALTH_STEPS},
-      {t:"usual", l:"Sleep", v:"7 h 10", sub:"last night", word:"as usual", band:[410,460],
-        series:[436,421,398,404,447,452,428,415,433,441,458,432,397,388,426,449,437,402,419,455,434,412,446,393,410,438,429,430]},
-      {t:"usual", l:"Resting heart rate", v:"61", sub:"bpm", word:"as usual", band:[58,63],
-        series:[60,61,60,64,65,61,60,59,61,60,62,61,65,64,60,59,61,62,66,64,60,61,59,60,65,63,61,61]},
-      {t:"usual", l:"Heart rate variability", v:"41", sub:"ms", word:"as usual", band:[38,46],
-        series:[43,42,44,36,34,41,44,45,42,42,43,42,35,37,44,46,42,41,33,36,42,43,45,42,36,38,44,41]}]},
+    {t:"grid2", items:HEALTH_USUAL},   // the four tiles: screens/health/shared.js
     {t:"note", l:"Your usual is the middle half of your last four weeks. It is not a goal."},
     {t:"list", rows:[["Benchmarks · 1 per day","›"]], go:"checkins/games"},
   ]});

@@ -312,10 +312,42 @@
 .frame[data-theme="studio"] .stage .cz-fold .ft .cv{grid-area:cv;width:16px;text-align:center;color:var(--muted);font-weight:600}
 .frame[data-theme="studio"] .stage .cz-fold .item{margin-left:66px}
 .frame[data-theme="studio"] .stage .cz-fold .item:first-of-type{border-top-color:transparent}
+/* variant emb=wire (cozy.js todEmblems): a slot fold's head as in Wire (lib/style.css .stage .fold .ft): one 52 pt row, chevron
+   and text glyph before the name, the count at the right; the open rows from the card's edge, a hairline under the head */
+.frame[data-theme="studio"] .stage .cz-fold.st-tod-w .ft{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:0}
+.frame[data-theme="studio"] .stage .cz-fold.st-tod-w .ft .m{flex:1;text-align:right}
+.frame[data-theme="studio"] .stage .cz-fold.st-tod-w .ft .cv{width:auto;color:inherit;font-weight:inherit;text-align:left}
+.frame[data-theme="studio"] .stage .cz-fold.st-tod-w .item{margin-left:0}
+.frame[data-theme="studio"] .stage .cz-fold.st-tod-w .item:first-of-type{border-top-color:var(--line)}
 .frame[data-theme="studio"] .stage .pill{background:var(--st-chip);color:var(--ink);font-weight:600}
 .frame[data-theme="studio"] .stage .fold .item[data-go]{justify-content:flex-start}
 .frame[data-theme="studio"] .stage .fold .item[data-go] > span:last-child{margin-left:auto}
 .frame[data-theme="studio"] .stage .fold .item[data-go]:after{content:"›";flex:none;width:16px;text-align:center;color:var(--muted);font-weight:600}
+/* variant srows=lattice (lib/variants.js, Alex 27 Nov 2026): the open rows hang on a dot line as in Wire · Lattice (lib/style.css),
+   the line runs under the fold's icon tile, the names stay in line with the fold's title; filled dot = taken, ring = planned,
+   blue ⌀ = skipped (name struck, "skipped" under it); a tap on the dot strikes / unstrikes the row (lib/play.js). Head unchanged. */
+.frame[data-theme="studio"] .stage .fold.rail.st-lat .item{display:grid;grid-template-columns:52px minmax(0,1fr) auto;grid-template-areas:"d n r" "d k r";column-gap:14px;row-gap:1px;
+  align-items:center;margin-left:0;border-top:0;padding:9px 0}
+.frame[data-theme="studio"] .stage .fold.rail.st-lat .item:first-of-type{padding-top:4px}
+.frame[data-theme="studio"] .stage .fold.rail.st-lat .item:last-child{padding-bottom:16px}
+.frame[data-theme="studio"] .stage .fold.rail.st-lat .item > span:nth-of-type(2){grid-area:n}
+.frame[data-theme="studio"] .stage .fold.rail.st-lat .item > span:last-child{grid-area:r;margin-left:0}
+.frame[data-theme="studio"] .stage .fold.rail.st-lat .item[data-go]{grid-template-columns:52px minmax(0,1fr) auto 16px;grid-template-areas:"d n r c" "d k r c"}
+.frame[data-theme="studio"] .stage .fold.rail.st-lat .item[data-go]:after{grid-area:c}
+.frame[data-theme="studio"] .stage .fold.rail.st-lat .fdot{display:block;grid-area:d;align-self:stretch;position:relative;cursor:pointer;margin:-9px 0}
+.frame[data-theme="studio"] .stage .fold.rail.st-lat .fdot:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1.5px solid var(--line);transform:translateX(-50%)}
+.frame[data-theme="studio"] .stage .fold.rail.st-lat .item:first-of-type .fdot:before{top:50%}
+.frame[data-theme="studio"] .stage .fold.rail.st-lat .item:last-child .fdot:before{bottom:50%}
+.frame[data-theme="studio"] .stage .fold.rail.st-lat .item:first-of-type .fdot{margin-top:-4px}
+.frame[data-theme="studio"] .stage .fold.rail.st-lat .item:last-child .fdot{margin-bottom:-16px}
+.frame[data-theme="studio"] .stage .fold.rail.st-lat .fdot:after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);
+  box-sizing:border-box;border:1.5px solid var(--muted);background:var(--st-card)}
+.frame[data-theme="studio"] .stage .fold.rail.st-lat.fr-taken .fdot:after{background:var(--ink);border-color:var(--ink)}
+.frame[data-theme="studio"] .stage .fold.rail.st-lat .item.sk .fdot:after{width:16px;height:16px;border-color:var(--skip);
+  background:linear-gradient(135deg,transparent 44%,var(--skip) 44%,var(--skip) 56%,transparent 56%),var(--st-card)}
+.frame[data-theme="studio"] .stage .fold.rail.st-lat .item:not(.sk) .strike{text-decoration:none;color:inherit}
+.frame[data-theme="studio"] .stage .fold.rail.st-lat .item.sk > span:nth-of-type(2),.frame[data-theme="studio"] .stage .fold.rail.st-lat .item.sk > span:last-child{text-decoration:line-through;color:var(--muted)}
+.frame[data-theme="studio"] .stage .fold.rail.st-lat .item.sk .fsk{display:block;grid-area:k;color:var(--skip);font-size:var(--t-sub)}
 
 /* ---------- controls: black pill for the main action, light-grey pills, white chips on grey ---------- */
 .frame[data-theme="studio"] .stage .btn{min-height:56px;border-radius:999px;font-size:var(--t-body);font-weight:600;background:var(--st-black);color:#fff;box-shadow:none}
@@ -704,3 +736,36 @@
 /* "Check-in now" on Today: the same grey as every other block, not a tint (Alex, 24 Nov 2026: "nicht abheben, zu messy");
    the black arrow button still marks it as the one thing to do */
 .frame[data-theme="studio"] .stage .tile.tint.cta[data-label="Check-in now"]{background:var(--st-card)!important}
+
+/* ---------- tab bar, minimal (Alex, 25 Nov 2026: "das minimalistische Design in der unteren Zeile … setz das so um"): Studio
+   takes Wire's bar. No coloured capsule behind the active tab, glyphs 22 px, active in ink, the others at 45 %; the agent as a
+   white circle with the line mic (MIC_SVG) to the right of the pill (lib/style.css, tab bar). Overrides the tab bar block above. */
+.frame[data-theme="studio"] .stage .tabs{height:56px;padding:0 6px 0 6px;border-radius:28px}
+.frame[data-theme="studio"] .stage .tabs:before{border-radius:28px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.frame[data-theme="studio"] .stage .tabs:has(> .fab){padding-right:0}
+.frame[data-theme="studio"] .stage .tabs > span{margin:0 1px;opacity:.45}
+.frame[data-theme="studio"] .stage .tabs > span.on{opacity:1}
+.frame[data-theme="studio"] .stage .tabs .cz-ti{width:22px;height:22px}
+.frame[data-theme="studio"] .stage .tabs > span.on .cz-ti{background:none}
+.frame[data-theme="studio"] .stage .tabs .cz-ti svg{width:22px;height:22px}
+.frame[data-theme="studio"] .stage .tabs .fab{width:56px;height:56px;margin:0 0 0 18px;color:var(--ink);box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.frame[data-theme="studio"] .stage .tabs .fab .cz-g{width:24px;height:24px;color:var(--ink)}
+
+/* ---------- Questionnaires page (render.js bigstats, taskcard; checkins/q-cockpit), after Apple Research's Tasks:
+   the big numbers rounded and heavy with a gradient (purple → blue, pink → orange), the only gradients of the page;
+   cards warm grey as every card, the icon a pastel tile of the area, Start a small near-black pill ---------- */
+.frame[data-theme="studio"] .stage .bigstats .bs{border-left-color:rgba(20,20,22,.10)}
+.frame[data-theme="studio"] .stage .bigstats .bs-n{font-family:ui-rounded,"SF Pro Rounded",var(--st-font);font-size:46px;font-weight:800;letter-spacing:-.01em;
+  width:max-content;max-width:100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.frame[data-theme="studio"] .stage .bigstats .bs-n.g1{background-image:linear-gradient(100deg,#A05CF0 0%,#5B6CF2 55%,#2F8BF0 100%)}
+.frame[data-theme="studio"] .stage .bigstats .bs-n.g2{background-image:linear-gradient(100deg,#EC4E9A 0%,#F2706A 50%,#F79A3E 100%)}
+.frame[data-theme="studio"] .stage .bigstats .bs-n small{font-size:.5em;font-weight:800;margin-left:5px}
+.frame[data-theme="studio"] .stage .bigstats .bs-l{color:var(--muted);font-weight:500}
+.frame[data-theme="studio"] .stage .tcard{background:var(--st-card);border-radius:28px;padding:18px var(--pad) 0}
+.frame[data-theme="studio"] .stage .tcard .tc-ic{background:var(--st-tile);color:var(--st-ink)}
+.frame[data-theme="studio"] .stage .tcard .tc-k{color:var(--muted);font-weight:500}
+.frame[data-theme="studio"] .stage .tcard .tc-t{font-weight:600;color:var(--ink);letter-spacing:-.01em}
+.frame[data-theme="studio"] .stage .tcard .tc-n{color:var(--muted)}
+.frame[data-theme="studio"] .stage .tcard .tc-f{border-top-color:rgba(20,20,22,.08)}
+.frame[data-theme="studio"] .stage .tcard .tc-go{background:var(--st-black);color:#fff;font-family:var(--st-font)}
+.frame[data-theme="studio"] .stage .tcard .tc-s{color:var(--muted)}

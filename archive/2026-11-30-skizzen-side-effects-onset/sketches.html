@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Report card sketches</title>
+<style>
+:root{--ink:#2B2B2B;--card:#F3F2EF;--c:#2f6f8f;--l:#dcebf2;
+  --tr:color-mix(in srgb,var(--ink) 12%,transparent);--g:color-mix(in srgb,var(--ink) 58%,var(--card));--m:color-mix(in srgb,var(--ink) 74%,var(--card))}
+*{box-sizing:border-box}
+body{margin:0;padding:28px 32px 40px;background:#fff;color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;width:1592px}
+h1{font-size:24px;margin:0 0 4px}
+.pick{margin:0 0 18px;font-size:15px;max-width:1100px}.pick b{color:var(--c)}
+section{margin-bottom:44px}
+.cols{display:grid;grid-template-columns:repeat(4,361px);column-gap:28px;align-items:start}
+.lab{font-size:15px;font-weight:700;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.lab span{font-weight:600;font-size:13px;color:#666}
+.lab.p{color:var(--c)}
+.tr{margin:10px 2px 0;font-size:13px;line-height:1.4;color:#444}.tr b{color:var(--ink)}
+/* ---- copied from lib/report.css (Story) ---- */
+.card{background:var(--card);border-radius:24px;padding:24px 20px 16px;width:361px}
+.kick{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--c)}
+.say{margin:6px 0 0;font-size:22px;line-height:1.22;font-weight:700;letter-spacing:-.015em}
+.ch{margin-top:24px}
+.help{margin:16px 0 0;font-size:12.5px;line-height:1.4;color:var(--m)}
+.calc{text-align:right;margin-top:8px;font-size:12.5px;color:var(--m)}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--m);margin-bottom:4px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c);vertical-align:-1px}
+.key .b i{background:var(--g)}
+.pr{display:grid;grid-template-columns:1fr 44px;row-gap:4px;column-gap:8px;align-items:center;margin-top:12px}
+.hl{grid-column:1/-1;font-size:13.5px}
+.ht{position:relative;display:block;height:14px;border-radius:7px;background:var(--tr)}
+.ht i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--c)}
+.ht.b i{background:var(--g)}
+.pr b{font-size:13.5px;text-align:right}.pr b.b{font-weight:600;color:var(--m)}
+/* ---- A1 paired dots ---- */
+.key.dots i{border-radius:50%;width:11px;height:11px}.key.dots .b i{background:var(--card);border:2px solid var(--g)}
+.dr{display:grid;grid-template-columns:104px 1fr;align-items:center;height:32px;border-top:1px solid var(--tr)}
+.dr:first-of-type{border-top:0}
+.dr .n{font-size:13.5px;font-weight:600}
+.dt{position:relative;height:32px;margin-right:40px}
+.dt .cn{position:absolute;top:50%;height:3px;margin-top:-1.5px;background:var(--c);opacity:.35;border-radius:2px}
+.dt .d{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2.5px var(--card)}
+.dt .d.p{background:var(--card);border:2px solid var(--g);box-shadow:none;width:12px;height:12px;margin:-6px 0 0 -6px}
+.dt b{position:absolute;top:50%;transform:translateY(-50%);font-size:12.5px;white-space:nowrap}
+.dt b.p{font-weight:600;color:var(--m);transform:translate(-100%,-50%)}
+.ax{position:relative;height:16px;margin:4px 40px 0 104px;font-size:11.5px;color:var(--m)}
+.ax span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.ax span.l{transform:none}.ax span.r{transform:translateX(-100%)}
+/* ---- A2 one bar with tick ---- */
+.tb{margin-top:11px}.tb:first-of-type{margin-top:6px}
+.tb .t{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px}
+.tb .t b{font-weight:700}.tb .t em{font-style:normal;font-size:12.5px;color:var(--m)}
+.tb .bar{position:relative;height:8px;border-radius:4px;background:var(--tr);margin-top:5px}
+.tb .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--c)}
+.tb .bar s{position:absolute;top:-4px;bottom:-4px;width:2.5px;margin-left:-1.25px;background:var(--ink);border-radius:1px;box-shadow:0 0 0 1.5px var(--card)}
+.key.tick .b i{width:2.5px;height:12px;border-radius:1px;background:var(--ink);vertical-align:-2px}
+.key.tick span:first-child i{height:8px;width:16px;border-radius:4px;vertical-align:0}
+/* ---- A3 above placebo large ---- */
+.big2{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+.big2 > div{border-top:2px solid var(--c);padding-top:8px}
+.big2 .n{font-size:13.5px;font-weight:600}
+.big2 .v{display:block;font-size:34px;line-height:1.1;font-weight:700;color:var(--c);letter-spacing:-.02em;margin-top:2px}
+.big2 .v small{font-size:16px;font-weight:700}
+.big2 .p{font-size:12.5px;color:var(--m)}
+.quiet{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--tr);font-size:13px;line-height:1.4;color:var(--m)}
+.quiet b{color:var(--ink);font-weight:600}
+/* ---- curves ---- */
+svg{display:block;overflow:visible}
+.ln{fill:none;stroke:var(--c);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.ar{fill:var(--l);opacity:.75}
+.zl{stroke:var(--g);stroke-width:1.2;stroke-dasharray:4 3}
+.mk{stroke:#7d878e;stroke-width:1.5;stroke-dasharray:4 3}
+svg text{font-size:11.5px;fill:var(--m)}
+svg text.t{font-size:12px;font-weight:600}
+svg text.a{font-size:12px;font-weight:600;fill:var(--c)}
+.hv{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+.hvt{display:block;white-space:nowrap;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--m)}
+.st{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--m);margin-bottom:4px}
+.st em{font-style:normal;font-weight:400}
+</style></head><body>
+
+<section id="A">
+<h1>A · Side effects</h1>
+<p class="pick"><b>Pick: A1 Paired dots.</b> It nearly halves the chart, keeps every number visible, and uses the same dot vocabulary as Effects, Dose and Groups, so the gap between the two dots reads directly as “more than on placebo”.</p>
+<div class="cols">
+
+<div><p class="lab">Now · paired bars <span data-h></span></p>
+<div class="card"><span class="kick">Side effects</span>
+<p class="say">Vivid dreams were reported twice as often on Naltrexon weeks as on placebo weeks.</p>
+<div class="ch"><div class="key"><span><i></i>Naltrexon weeks</span><span class="b"><i></i>placebo weeks</span></div>
+<div class="pr"><span class="hl">Vivid dreams</span><span class="ht"><i style="width:18%"></i></span><b>18 %</b><span class="ht b"><i style="width:9%"></i></span><b class="b">9 %</b></div>
+<div class="pr"><span class="hl">Sleep problems</span><span class="ht"><i style="width:14%"></i></span><b>14 %</b><span class="ht b"><i style="width:6%"></i></span><b class="b">6 %</b></div>
+<div class="pr"><span class="hl">Headache</span><span class="ht"><i style="width:11%"></i></span><b>11 %</b><span class="ht b"><i style="width:10%"></i></span><b class="b">10 %</b></div>
+<div class="pr"><span class="hl">Nausea</span><span class="ht"><i style="width:5%"></i></span><b>5 %</b><span class="ht b"><i style="width:4%"></i></span><b class="b">4 %</b></div></div>
+<p class="help">Share of the 96 people in blinded trials who reported it. Reported means: people believe Naltrexon caused it. Headache was reported about as often on placebo weeks.</p>
+<div class="calc">How it’s calculated ›</div></div>
+<p class="tr">Reference. Three lines per side effect; bars on a 0–100 % track stay short, so the comparison is mostly read from the numbers.</p></div>
+
+<div><p class="lab p">A1 · Paired dots <span data-h></span></p>
+<div class="card"><span class="kick">Side effects</span>
+<p class="say">Vivid dreams were reported twice as often on Naltrexon weeks as on placebo weeks.</p>
+<div class="ch"><div class="key dots"><span><i></i>Naltrexon weeks</span><span class="b"><i></i>placebo weeks</span></div>
+<div id="a1"></div>
+<div class="ax"><span class="l">0 %</span><span style="left:50%">10 %</span><span class="r" style="left:100%">20 %</span></div></div>
+<p class="help">Share of the 96 people in blinded trials who reported it. Reported means: people believe Naltrexon caused it. Headache was reported about as often on placebo weeks.</p>
+<div class="calc">How it’s calculated ›</div></div>
+<p class="tr"><b>Gains:</b> one 32 px row per side effect, the distance between the dots is the message, same vocabulary as the other charts. <b>Costs:</b> axis is zoomed to 0–20 %, so differences look larger than on the 0–100 % bars; close pairs (Headache, Nausea) touch.</p></div>
+
+<div><p class="lab">A2 · One bar, placebo tick <span data-h></span></p>
+<div class="card"><span class="kick">Side effects</span>
+<p class="say">Vivid dreams were reported twice as often on Naltrexon weeks as on placebo weeks.</p>
+<div class="ch"><div class="key tick"><span><i></i>Naltrexon weeks</span><span class="b"><i></i>placebo weeks</span></div>
+<div id="a2"></div>
+<div class="ax" style="margin-left:0;margin-right:0"><span class="l">0 %</span><span class="r" style="left:100%">25 %</span></div></div>
+<p class="help">Share of the 96 people in blinded trials who reported it. Reported means: people believe Naltrexon caused it. Headache was reported about as often on placebo weeks.</p>
+<div class="calc">How it’s calculated ›</div></div>
+<p class="tr"><b>Gains:</b> numbers sit in the name line as plain text, the bar past the tick is the surplus over placebo; closest to the current card. <b>Costs:</b> a tick is a new mark that exists nowhere else in the report and needs the key; still two lines per side effect.</p></div>
+
+<div><p class="lab">A3 · Above placebo large <span data-h></span></p>
+<div class="card"><span class="kick">Side effects</span>
+<p class="say">Vivid dreams were reported twice as often on Naltrexon weeks as on placebo weeks.</p>
+<div class="ch"><div class="big2">
+<div><span class="n">Vivid dreams</span><span class="v">18 <small>%</small></span><span class="p">placebo weeks 9 %</span></div>
+<div><span class="n">Sleep problems</span><span class="v">14 <small>%</small></span><span class="p">placebo weeks 6 %</span></div></div>
+<p class="quiet">About as frequent on placebo weeks: <b>Headache</b> 11&nbsp;% (placebo 10&nbsp;%), <b>Nausea</b> 5&nbsp;% (placebo 4&nbsp;%).</p></div>
+<p class="help">Share of the 96 people in blinded trials who reported it on Naltrexon weeks. Reported means: people believe Naltrexon caused it.</p>
+<div class="calc">How it’s calculated ›</div></div>
+<p class="tr"><b>Gains:</b> shortest card, one glance shows what is more frequent than on placebo; no chart to decode. <b>Costs:</b> needs a fixed rule for “above placebo” (the intervals in Methods overlap for all four); no drawn comparison any more; grows awkwardly with 3 or 5 highlighted items.</p></div>
+</div></section>
+
+<section id="B">
+<h1>B · Onset &amp; duration</h1>
+<p class="pick"><b>Pick: B1 One axis with named anchors.</b> It is the only one that shows the story of the sentence as one line (build-up, plateau, fading), and “start” / “stop” as words remove the “6 0” seam without adding height.</p>
+<div class="cols">
+
+<div><p class="lab">Now · two halves <span data-h></span></p>
+<div class="card"><span class="kick">Onset &amp; duration</span>
+<p class="say">The change built up over the first weeks after starting and was gone about three weeks after stopping.</p>
+<div class="ch"><div class="hv"><div><span class="hvt">weeks after starting</span><div id="b0a"></div></div><div><span class="hvt">weeks after stopping</span><div id="b0b"></div></div></div></div>
+<p class="help">Average change in fatigue, lined up at each person’s start (1,020 people) and, separately, at the stop of the 340 people who stopped. Higher is better. Observed in daily life, not blinded.</p>
+<div class="calc">How it’s calculated ›</div></div>
+<p class="tr">Reference. The last tick of the left half (“6”) and the first of the right half (“0”) sit 18 px apart and read as “60”; units only in the small titles.</p></div>
+
+<div><p class="lab p">B1 · One axis, named anchors <span data-h></span></p>
+<div class="card"><span class="kick">Onset &amp; duration</span>
+<p class="say">The change built up over the first weeks after starting and was gone about three weeks after stopping.</p>
+<div class="ch" id="b1"></div>
+<p class="help">Average change in fatigue, lined up at each person’s start (1,020 people) and, separately, at the stop of the 340 people who stopped. The gap stands for the time in between, which differs per person. Higher is better. Observed in daily life, not blinded.</p>
+<div class="calc">How it’s calculated ›</div></div>
+<p class="tr"><b>Gains:</b> one curve, read left to right; anchors are words with units, the band says which phase you are in. <b>Costs:</b> suggests one group followed through, although start (1,020) and stop (340) are different sets of people; the gap needs one more help sentence.</p></div>
+
+<div><p class="lab">B2 · Two titled charts, stacked <span data-h></span></p>
+<div class="card"><span class="kick">Onset &amp; duration</span>
+<p class="say">The change built up over the first weeks after starting and was gone about three weeks after stopping.</p>
+<div class="ch"><div class="st"><span>After starting</span><em>1,020 people</em></div><div id="b2a"></div>
+<div class="st" style="margin-top:14px"><span>After stopping</span><em>340 people</em></div><div id="b2b"></div></div>
+<p class="help">Average change in fatigue, lined up at each person’s start and, separately, at each person’s stop. Both charts use the same scales. Higher is better. Observed in daily life, not blinded.</p>
+<div class="calc">How it’s calculated ›</div></div>
+<p class="tr"><b>Gains:</b> most honest: two analyses, two charts, each with its people count and own “wk” axis; one week is equally wide in both. <b>Costs:</b> tallest version; the “one story” of the sentence is split in two and the eye has to carry the level from the first chart to the second.</p></div>
+
+<div><p class="lab">B3 · Annotated curve, no numbers <span data-h></span></p>
+<div class="card"><span class="kick">Onset &amp; duration</span>
+<p class="say">The change built up over the first weeks after starting and was gone about three weeks after stopping.</p>
+<div class="ch" id="b3"></div>
+<p class="help">Average change in fatigue, lined up at each person’s start (1,020 people) and, separately, at the stop of the 340 people who stopped. Higher is better. Observed in daily life, not blinded.</p>
+<div class="calc">How it’s calculated ›</div></div>
+<p class="tr"><b>Gains:</b> calmest; nothing to decode, the two facts are written on the curve, only three ticks. <b>Costs:</b> the annotations repeat the statement sentence; single weeks can no longer be read off; annotation texts must be written per treatment.</p></div>
+</div></section>
+
+<script>
+/* real data from screens/v2/report.js (NAL) */
+const SIDE=[["Vivid dreams",18,9],["Sleep problems",14,6],["Headache",11,10],["Nausea",5,4]];
+const START=[0,.05,.18,.32,.45,.52,.55,.55];   /* index 0 = week -1, index 1 = week 0 (start) ... index 7 = week 6 */
+const STOP=[.55,.40,.15,.05,0];                /* weeks 0..4 after stopping */
+const MIN=-0.16, MAX=0.66;
+const $=id=>document.getElementById(id);
+/* A1: axis 0-20 % */
+$("a1").innerHTML=SIDE.map(([l,a,b])=>{const A=a/20*100,B=b/20*100;
+  return `<div class="dr"><span class="n">${l}</span><div class="dt"><i class="cn" style="left:${B}%;width:${A-B}%"></i><i class="d p" style="left:${B}%"></i><i class="d" style="left:${A}%"></i>`
+  +`<b class="p" style="left:calc(${B}% - 11px)">${b}</b><b style="left:calc(${A}% + 11px)">${a} %</b></div></div>`}).join("");
+/* A2: bar 0-25 % with placebo tick */
+$("a2").innerHTML=SIDE.map(([l,a,b])=>`<div class="tb"><div class="t"><span>${l}</span><span><b>${a} %</b> <em>· placebo ${b} %</em></span></div>`
+  +`<div class="bar"><i style="width:${a*4}%"></i><s style="left:${b*4}%"></s></div></div>`).join("");
+/* curve helper: points [[x,v]...] */
+const Yf=(h,mn,mx)=>v=>h-(v-mn)/(mx-mn)*h;
+function curve(pts,Y){const d=pts.map(([x,v],i)=>(i?"L":"M")+x.toFixed(1)+","+Y(v).toFixed(1)).join(" ");
+  return `<path class="ar" d="${d} V${Y(0).toFixed(1)} H${pts[0][0].toFixed(1)} Z"/><path class="ln" d="${d}"/>`}
+/* B0: now */
+{const W=151.5,h=160,Y=Yf(h,MIN,MAX);
+ const half=(v,labs,yl)=>{const X=i=>i/(v.length-1)*W;
+  return `<svg width="${W}" height="${h+21}" viewBox="0 0 ${W} ${h+21}">${curve(v.map((y,i)=>[X(i),y]),Y)}<line class="zl" x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}"/>`
+  +(yl?`<text x="4" y="10">better ↑</text><text x="4" y="${Y(0)+14}">no change</text>`:"")
+  +labs.map(([i,t,an])=>`<text x="${X(i)}" y="${h+17}" text-anchor="${an||"middle"}">${t}</text>`).join("")+`</svg>`};
+ $("b0a").innerHTML=half(START,[[1,"0"],[3,"2"],[5,"4"],[7,"6","end"]],true);
+ $("b0b").innerHTML=half(STOP,[[0,"0","start"],[1,"1"],[2,"2"],[3,"3"]],false);}
+/* shared layout for B1/B3: 26 px per week, start weeks -1..6 = 0..182, gap 182..217, stop weeks 0..4 = 217..321 */
+const U=26, XS=w=>(w+1)*U, XP=w=>217+w*U;
+function joined(Y){
+  return curve(START.map((v,i)=>[XS(i-1),v]),Y)+curve(STOP.map((v,i)=>[XP(i),v]),Y)
+   +`<rect x="182" y="${Y(.55)}" width="35" height="${Y(0)-Y(.55)}" fill="var(--l)" opacity=".35"/>`
+   +`<line x1="186" x2="213" y1="${Y(.55)}" y2="${Y(.55)}" stroke="var(--c)" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round"/>`;}
+/* B1 */
+{const top=26,h=132,Y=v=>top+Yf(h,MIN,MAX)(v), H=top+h+20;
+ $("b1").innerHTML=`<svg width="321" height="${H}" viewBox="0 0 321 ${H}">`
+  +`<rect x="${XS(0)}" y="0" width="${217-XS(0)-2}" height="18" rx="9" fill="var(--c)"/><text x="${(XS(0)+215)/2}" y="13" text-anchor="middle" style="fill:#fff;font-weight:600">on Naltrexon</text>`
+  +`<rect x="218" y="0.75" width="102.25" height="16.5" rx="8.25" fill="none" stroke="var(--g)" stroke-width="1.5"/><text x="269" y="13" text-anchor="middle" style="font-weight:600">after stopping</text>`
+  +joined(Y)
+  +`<line class="zl" x1="0" x2="182" y1="${Y(0)}" y2="${Y(0)}"/><line class="zl" x1="217" x2="321" y1="${Y(0)}" y2="${Y(0)}"/>`
+  +`<line class="mk" x1="${XS(0)}" x2="${XS(0)}" y1="18" y2="${top+h}"/><line class="mk" x1="217" x2="217" y1="18" y2="${top+h}"/>`
+  +`<text x="194" y="${Y(0)+4}" style="font-size:13px;letter-spacing:1px">⁄⁄</text>`
+  +`<text x="${XS(0)+5}" y="${top+12}">better ↑</text><text x="${XS(0)+5}" y="${Y(0)+14}">no change</text>`
+  +[[XS(0),"start","t"],[XS(2),"wk 2"],[XS(4),"wk 4"],[XS(6),"wk 6"],[217,"stop","t"],[XP(3),"+3 wk"]].map(([x,t,c,an])=>`<text class="${c||""}" x="${x}" y="${H-4}" text-anchor="${an||"middle"}">${t}</text>`).join("")
+  +`</svg>`;}
+/* B2: 321/7 px per week in both charts */
+{const u=321/7,h=84,Y=Yf(h,MIN,MAX),H=h+20;
+ const zl=(x2)=>`<line class="zl" x1="0" x2="${x2}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+ $("b2a").innerHTML=`<svg width="321" height="${H}" viewBox="0 0 321 ${H}">${curve(START.map((v,i)=>[i*u,v]),Y)}${zl(321)}`
+  +`<line class="mk" x1="${u}" x2="${u}" y1="0" y2="${h}"/><text x="${u+5}" y="10">better ↑</text><text x="${u+5}" y="${Y(0)+13}">no change</text>`
+  +[[1,"start","t"],[3,"wk 2"],[5,"wk 4"],[7,"wk 6","","end"]].map(([i,t,c,an])=>`<text class="${c}" x="${i*u}" y="${H-4}" text-anchor="${an||"middle"}">${t}</text>`).join("")+`</svg>`;
+ const w=4*u;
+ $("b2b").innerHTML=`<svg width="321" height="${H}" viewBox="0 0 321 ${H}">${curve(STOP.map((v,i)=>[i*u,v]),Y)}${zl(w)}`
+  +`<line class="mk" x1="0" x2="0" y1="0" y2="${h}"/><text x="${w+10}" y="${Y(0)+4}">no change</text>`
+  +[[0,"stop","t","start"],[1,"wk 1"],[2,"wk 2"],[3,"wk 3"],[4,"wk 4"]].map(([i,t,c,an])=>`<text class="${c}" x="${i*u}" y="${H-4}" text-anchor="${an||"middle"}">${t}</text>`).join("")+`</svg>`;}
+/* B3 */
+{const top=22,h=128,Y=v=>top+Yf(h,-0.2,MAX)(v), H=top+h+20;
+ $("b3").innerHTML=`<svg width="321" height="${H}" viewBox="0 0 321 ${H}">`+joined(Y)
+  +`<line class="zl" x1="0" x2="321" y1="${Y(0)}" y2="${Y(0)}"/>`
+  +`<line class="mk" x1="${XS(0)}" x2="${XS(0)}" y1="${top}" y2="${Y(0)}"/><line class="mk" x1="217" x2="217" y1="${top}" y2="${Y(0)}"/>`
+  +`<circle cx="${XS(5)}" cy="${Y(.55)}" r="5" fill="var(--c)" stroke="var(--card)" stroke-width="2.5"/>`
+  +`<text class="a" x="${XS(5)}" y="${Y(.55)-12}" text-anchor="middle">levelled off after about 5 weeks</text>`
+  +`<circle cx="${XP(3)}" cy="${Y(.05)}" r="5" fill="var(--c)" stroke="var(--card)" stroke-width="2.5"/>`
+  +`<text class="a" x="321" y="${Y(0)+16}" text-anchor="end">gone about 3 weeks after stopping</text>`
+  +`<text x="${XS(0)+5}" y="${Y(0)+15}">no change</text>`
+  +[[XS(0),"start","t"],[217,"stop","t"],[XP(3),"+3 weeks","t"]].map(([x,t,c])=>`<text class="${c}" x="${x}" y="${H-4}" text-anchor="middle">${t}</text>`).join("")
+  +`</svg>`;}
+/* heights + single-section mode for screenshots (?s=A / ?s=B) */
+document.querySelectorAll("[data-h]").forEach(s=>s.textContent=s.closest("div").querySelector(".card").offsetHeight+" px");
+const s=new URLSearchParams(location.search).get("s");
+if(s){document.querySelectorAll("section").forEach(x=>{if(x.id!==s)x.style.display="none";else x.style.marginBottom=0});document.body.style.paddingBottom="28px"}
+document.documentElement.dataset.h=Math.ceil(document.body.getBoundingClientRect().height);
+document.documentElement.dataset.hs=[...document.querySelectorAll("span[data-h]")].map(x=>x.textContent).join(",");
+</script></body></html>

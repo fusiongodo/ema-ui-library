@@ -13,7 +13,7 @@ SCREENS.push({ id:"insights/eval-rapamycin", area:"Insights", status:"idea", tit
     "<b>Evaluation, not a single pattern:</b> an as-needed protocol is looked at as a whole: every check-in score and the Apple Health measures, the two days after a dose vs. all other days. Only what differs is listed.",
     "<b>The strip</b> shows the 8 weeks as dots: a ring on each dose, the two days after filled. It explains 'the two days after' without a sentence.",
     "<b>Better and worse at a glance,</b> not by colour alone: own heads, a filled circle vs. a ring around the arrow, and the word ('lower', 'shorter'). The arrow says which way the measure went; better is not always down (steps went up).",
-    "<b>Source per row:</b> a small label, 'Check-in' (mint, PRINCIPLES 9) or 'Apple Health' (neutral grey). This is the first place where Health data appears in Insights.",
+    "<b>Source per row:</b> a small label, 'Check-in' (mint, PRINCIPLES 9) or 'Apple Health' (neutral grey).",
     "<b>How sure, per row:</b> the same quiet word as on the pattern cards. With 5 doses most are 'hint'.",
     "<b>Honest line</b> under the card; Details and Run a trial as on the pattern screen."
   ],
