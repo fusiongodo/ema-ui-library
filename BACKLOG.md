@@ -682,6 +682,9 @@ Build and give the presentation (Phase 3): show a finished, working app, win peo
 - This is the hypothetical use case that shows why the app makes sense: users can test questions like this themselves, with their own data.
 - Present it only in a small circle, framed as a personal example. Not for a public video, since it is a dose question outside usual guidance.
 
+#### Team workflow: tickets to the resource holder (Alex, 4 Dec 2026; later, Phase 4)
+Team members with cheap plans hand heavy runs as GitHub issues (fixed template) to one person with a large plan; that person checks and approves each ticket, the agent works it in the project repo. Contributions stay attributed to their authors (commit author, timeline per person). The role is open to anyone with a plan from Max upwards. **OPEN:** Team plan vs private subscriptions, mixed use of one seat, funding through donations, Ultra vs Max plus API. Details and open decisions: `team-workflow/README.md`.
+
 #### Alex's brother: his Roblox game as a web version? (Alex, 24 Nov 2026, open)
 Win the brother for the team; possibly port his Roblox game as a web version (fits the HTML5 games in block F).
 
